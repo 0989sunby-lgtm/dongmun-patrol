@@ -3191,44 +3191,43 @@ async function downloadA4Image() {
       if (!target) return;
 
       const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-      const safeScale = isMobile ? (isA4Landscape ? 2 : 2.5) : 3;
+      const safeScale = isMobile ? 2 : 2.5;
       const captureWidth = isA4Landscape ? 1123 : 794;
 
-      // 1. 부모 박스 너비 제한을 100% 피하기 위해 복제본을 body 최상단에 띄워서 캡처
-      const clone = target.cloneNode(true);
-      clone.id = 'a4-print-clone';
-      clone.style.cssText = `
-        position: fixed !important;
-        left: -9999px !important;
-        top: 0 !important;
-        width: ${captureWidth}px !important;
-        min-width: ${captureWidth}px !important;
-        max-width: ${captureWidth}px !important;
-        zoom: 1 !important;
-        transform: none !important;
-        margin: 0 !important;
-        padding: 36px 40px !important;
-        background: #ffffff !important;
-        box-sizing: border-box !important;
-        z-index: -1 !important;
-      `;
-
-      // 복제본 안의 모든 테이블과 박스를 가로폭 100%로 확장
-      clone.querySelectorAll('table, div').forEach((el) => {
-        if (el.style.maxWidth && el.style.maxWidth !== 'none') {
-          el.style.setProperty('max-width', '100%', 'important');
-        }
+      // 1. 캡처 직전 기존 스타일 백업
+      const prevStyle = target.getAttribute('style') || '';
+      const childBackups = [];
+      target.querySelectorAll('*').forEach((el) => {
+        childBackups.push({ el, style: el.getAttribute('style') || '' });
       });
-      clone.querySelectorAll('table').forEach((tbl) => {
+
+      // 2. 화면에 보이는 실제 요소를 가로보기 폭(1123px)으로 강제 확장 (mm 제한 해제)
+      target.style.setProperty('zoom', '1', 'important');
+      target.style.setProperty('transform', 'none', 'important');
+      target.style.setProperty('width', captureWidth + 'px', 'important');
+      target.style.setProperty('min-width', captureWidth + 'px', 'important');
+      target.style.setProperty('max-width', captureWidth + 'px', 'important');
+
+      target.querySelectorAll('div, table, thead, tbody, tr').forEach((el) => {
+        el.style.setProperty('max-width', 'none', 'important');
+      });
+      target.querySelectorAll('table').forEach((tbl) => {
         tbl.style.setProperty('width', '100%', 'important');
       });
 
-      document.body.appendChild(clone);
+      const restoreAll = () => {
+        target.setAttribute('style', prevStyle);
+        childBackups.forEach(({ el, style }) => {
+          if (style) el.setAttribute('style', style);
+          else el.removeAttribute('style');
+        });
+      };
 
       try {
-        await new Promise((r) => setTimeout(r, 80));
+        await new Promise((r) => setTimeout(r, 100));
 
-        const canvas = await html2canvas(clone, {
+        // 3. windowWidth를 1600으로 넓혀 모바일 브라우저가 가로 폭을 자르지 못하게 고정
+        const canvas = await html2canvas(target, {
           scale: safeScale,
           useCORS: true,
           backgroundColor: '#ffffff',
@@ -3237,15 +3236,17 @@ async function downloadA4Image() {
           x: 0,
           y: 0,
           width: captureWidth,
-          windowWidth: captureWidth + 100
+          height: target.scrollHeight,
+          windowWidth: 1600,
+          windowHeight: target.scrollHeight + 200
         });
 
-        document.body.removeChild(clone);
+        restoreAll();
 
         const fileName = `동문자율방범대_결산보고서_${new Date().toISOString().slice(0, 10)}.png`;
         const dataUrl = canvas.toDataURL('image/png');
 
-        // 1. 일반 브라우저 파일 다운로드 시도
+        // 일반 다운로드 시도
         try {
           const link = document.createElement('a');
           link.href = dataUrl;
@@ -3255,7 +3256,7 @@ async function downloadA4Image() {
           document.body.removeChild(link);
         } catch (dlErr) {}
 
-        // 2. 모바일 공유 시트(카톡 바로 전송) 시도
+        // 모바일 공유 또는 미리보기 창
         canvas.toBlob(async (blob) => {
           if (blob && navigator.canShare && isMobile) {
             const file = new File([blob], fileName, { type: 'image/png' });
@@ -3269,13 +3270,11 @@ async function downloadA4Image() {
               } catch (shareErr) {}
             }
           }
-
-          // 3. 카톡 인앱브라우저 등 다운로드가 막힌 환경을 위한 이미지 미리보기 창 열기
           openImageSaveFallbackModal(dataUrl, fileName);
         }, 'image/png');
 
       } catch (err) {
-        if (document.body.contains(clone)) document.body.removeChild(clone);
+        restoreAll();
         console.error(err);
         alert('이미지 생성 중 오류가 발생했습니다: ' + err.message);
       }
