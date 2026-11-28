@@ -3191,10 +3191,7 @@ async function downloadA4Image() {
       const target = document.getElementById('a4-print-area');
       if (!target) return;
 
-      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-      const safeScale = isMobile ? 2 : 2.5;
       const captureWidth = isA4Landscape ? 1123 : 794;
-
       const prevStyle = target.getAttribute('style') || '';
       const childBackups = [];
       target.querySelectorAll('*').forEach((el) => {
@@ -3225,8 +3222,9 @@ async function downloadA4Image() {
       try {
         await new Promise((r) => setTimeout(r, 100));
 
+        // 모바일 카톡 브라우저 메모리 차단 방지를 위해 scale 1.8 + 고화질 JPEG 변환
         const canvas = await html2canvas(target, {
-          scale: safeScale,
+          scale: 1.8,
           useCORS: true,
           backgroundColor: '#ffffff',
           scrollX: 0,
@@ -3241,24 +3239,13 @@ async function downloadA4Image() {
 
         restoreAll();
 
-        const fileName = `동문자율방범대_결산보고서_${new Date().toISOString().slice(0, 10)}.png`;
-        const dataUrl = canvas.toDataURL('image/png');
+        currentReportFileName = `동문자율방범대_결산보고서_${new Date().toISOString().slice(0, 10)}.jpg`;
+        currentReportDataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
-        // 자동 다운로드("다운로드 하시겠습니까?") 없이 클립보드 자동 복사 후 전용 창 열기
-        canvas.toBlob(async (blob) => {
-          let copied = false;
-          if (blob && navigator.clipboard && window.ClipboardItem) {
-            try {
-              await navigator.clipboard.write([
-                new ClipboardItem({ 'image/png': blob })
-              ]);
-              copied = true;
-            } catch (clipErr) {
-              copied = false;
-            }
-          }
-          openImageSaveFallbackModal(dataUrl, fileName, blob, copied);
-        }, 'image/png');
+        canvas.toBlob((blob) => {
+          currentReportBlob = blob;
+          openFullScreenImageView();
+        }, 'image/jpeg', 0.92);
 
       } catch (err) {
         restoreAll();
@@ -3269,76 +3256,36 @@ async function downloadA4Image() {
 
     let currentReportBlob = null;
     let currentReportDataUrl = '';
-    let currentReportFileName = '동문자율방범대_결산보고서.png';
+    let currentReportFileName = '동문자율방범대_결산보고서.jpg';
 
-    function openImageSaveFallbackModal(dataUrl, fileName, blob, autoCopied) {
-      currentReportBlob = blob;
-      currentReportDataUrl = dataUrl;
-      currentReportFileName = fileName;
-
-      let modal = document.getElementById('image-save-fallback-modal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'image-save-fallback-modal';
-        modal.className = 'fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4';
-        modal.innerHTML = `
-          <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">🖼️ 결산서 이미지 복사 · 저장</h3>
-              <button type="button" onclick="document.getElementById('image-save-fallback-modal').style.display='none'" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
-            </div>
-            <p id="copy-status-banner" class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg font-medium">
-              ✅ 클립보드에 이미지가 복사되었습니다. 카톡 입력창을 길게 눌러 <strong>[붙여넣기]</strong> 하세요.
-            </p>
-            <div class="overflow-auto border border-slate-200 rounded-xl bg-slate-100 p-2 flex-1">
-              <img id="fallback-preview-img" src="" alt="결산서 미리보기" class="w-full h-auto block rounded shadow" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="copyReportImageToClipboard()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
-                📋 이미지 다시 복사
-              </button>
-              <button type="button" onclick="shareOrSaveReportImage()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
-                💬 카톡 공유 / 저장
-              </button>
-            </div>
+    function openFullScreenImageView() {
+      let fullView = document.getElementById('fullscreen-report-image-view');
+      if (!fullView) {
+        fullView = document.createElement('div');
+        fullView.id = 'fullscreen-report-image-view';
+        fullView.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;';
+        fullView.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1e293b;color:#fff;gap:8px;">
+            <span style="font-size:12px;font-weight:700;line-height:1.3;">👇 아래 결산서 사진을 1초간 길게 눌러<br><span style="color:#fde047;">[이미지 저장] 또는 [공유 → 카톡]</span>을 누르세요</span>
+            <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;">닫기 ✕</button>
+          </div>
+          <div style="flex:1;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center;">
+            <img id="fullscreen-report-img" src="" alt="결산서" style="width:100%;max-width:900px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);-webkit-touch-callout:default !important;user-select:auto !important;" />
+          </div>
+          <div style="padding:10px 14px;background:#1e293b;display:flex;gap:8px;">
+            <button type="button" onclick="shareOrSaveReportImage()" style="flex:1;background:#10b981;color:#022c22;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;">💬 카톡으로 바로 공유하기</button>
           </div>
         `;
-        document.body.appendChild(modal);
+        document.body.appendChild(fullView);
       }
-
-      const banner = document.getElementById('copy-status-banner');
-      if (autoCopied) {
-        banner.className = 'text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg font-medium';
-        banner.innerHTML = '✅ <strong>클립보드에 이미지가 자동 복사되었습니다!</strong> 카톡 대화창을 길게 눌러 <strong>[붙여넣기]</strong> 하거나 아래 버튼을 누르세요.';
-      } else {
-        banner.className = 'text-xs text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-lg font-medium';
-        banner.innerHTML = '💡 아래 <strong>[💬 카톡 공유 / 저장]</strong> 버튼을 누르거나, 이미지를 <strong>길게 눌러 [복사 · 저장]</strong> 하세요.';
-      }
-
-      document.getElementById('fallback-preview-img').src = dataUrl;
-      modal.style.display = 'flex';
-    }
-
-  
-
-async function copyReportImageToClipboard() {
-      if (!currentReportBlob) return;
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': currentReportBlob })
-        ]);
-        alert('✅ 클립보드에 복사되었습니다. 카톡 입력창에 붙여넣기 하세요!');
-      } catch (err) {
-        // 카톡 인앱브라우저 등 클립보드 이미지 복사가 차단된 경우 즉시 전체화면 이미지 모드로 전환
-        openFullScreenImageView();
-      }
+      document.getElementById('fullscreen-report-img').src = currentReportDataUrl;
+      fullView.style.display = 'flex';
     }
 
     async function shareOrSaveReportImage() {
-      // 1. 모바일 기본 공유 시트(카톡 전송 / 갤러리 저장) 시도
       if (currentReportBlob && navigator.share && navigator.canShare) {
         try {
-          const file = new File([currentReportBlob], currentReportFileName, { type: 'image/png' });
+          const file = new File([currentReportBlob], currentReportFileName, { type: 'image/jpeg' });
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
@@ -3350,33 +3297,8 @@ async function copyReportImageToClipboard() {
           if (e.name === 'AbortError') return;
         }
       }
-
-      // 2. 공유 시트가 작동하지 않는 모든 앱(카톡 인앱브라우저 등)에서는 전체화면 이미지 뷰로 즉시 전환
-      openFullScreenImageView();
+      alert('카톡 내부 창에서는 보안상 아래 초록 버튼 대신,\n\n위 결산서 사진 위를 손가락으로 1초간 꾹 누르시면 뜨는 [이미지 저장] 또는 [이미지 공유]를 선택해 주세요!');
     }
-
-    function openFullScreenImageView() {
-      let fullView = document.getElementById('fullscreen-report-image-view');
-      if (!fullView) {
-        fullView = document.createElement('div');
-        fullView.id = 'fullscreen-report-image-view';
-        fullView.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;';
-        fullView.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#1e293b;color:#fff;">
-            <span style="font-size:13px;font-weight:700;">👇 아래 사진을 길게 눌러 [저장] 또는 [카톡 공유]</span>
-            <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;">닫기 ✕</button>
-          </div>
-          <div style="flex:1;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center;">
-            <img id="fullscreen-report-img" src="" alt="결산서" style="width:100%;max-width:900px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);" />
-          </div>
-        `;
-        document.body.appendChild(fullView);
-      }
-      document.getElementById('fullscreen-report-img').src = currentReportDataUrl;
-      fullView.style.display = 'flex';
-    }
-
-
 
 
 
