@@ -3190,47 +3190,45 @@ async function downloadA4Image() {
       const target = document.getElementById('a4-print-area');
       if (!target) return;
 
-      const prevZoom = target.style.zoom;
-      const prevWidth = target.style.width;
-      const prevMinWidth = target.style.minWidth;
-      const prevMaxWidth = target.style.maxWidth;
-      const prevMargin = target.style.margin;
-
-      const captureWidth = isA4Landscape ? 1123 : 794;
       const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
       const safeScale = isMobile ? (isA4Landscape ? 2 : 2.5) : 3;
+      const captureWidth = isA4Landscape ? 1123 : 794;
 
-      // 가로보기 시 max-width 제한을 해제하여 오른쪽 빈 여백 없이 용지 전체를 꽉 채움
-      target.style.zoom = '1';
-      target.style.width = captureWidth + 'px';
-      target.style.minWidth = captureWidth + 'px';
-      target.style.maxWidth = captureWidth + 'px';
-      target.style.margin = '0';
+      // 1. 부모 박스 너비 제한을 100% 피하기 위해 복제본을 body 최상단에 띄워서 캡처
+      const clone = target.cloneNode(true);
+      clone.id = 'a4-print-clone';
+      clone.style.cssText = `
+        position: fixed !important;
+        left: -9999px !important;
+        top: 0 !important;
+        width: ${captureWidth}px !important;
+        min-width: ${captureWidth}px !important;
+        max-width: ${captureWidth}px !important;
+        zoom: 1 !important;
+        transform: none !important;
+        margin: 0 !important;
+        padding: 36px 40px !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+        z-index: -1 !important;
+      `;
 
-      // 내부 표와 컨테이너가 늘어난 가로폭(1123px)에 맞춰 100% 확장되도록 강제
-      const tables = target.querySelectorAll('table');
-      const prevTableWidths = [];
-      tables.forEach((tbl, idx) => {
-        prevTableWidths[idx] = tbl.style.width;
-        tbl.style.width = '100%';
+      // 복제본 안의 모든 테이블과 박스를 가로폭 100%로 확장
+      clone.querySelectorAll('table, div').forEach((el) => {
+        if (el.style.maxWidth && el.style.maxWidth !== 'none') {
+          el.style.setProperty('max-width', '100%', 'important');
+        }
+      });
+      clone.querySelectorAll('table').forEach((tbl) => {
+        tbl.style.setProperty('width', '100%', 'important');
       });
 
-      const restoreStyles = () => {
-        target.style.zoom = prevZoom;
-        target.style.width = prevWidth;
-        target.style.minWidth = prevMinWidth;
-        target.style.maxWidth = prevMaxWidth;
-        target.style.margin = prevMargin;
-        tables.forEach((tbl, idx) => {
-          tbl.style.width = prevTableWidths[idx];
-        });
-      };
+      document.body.appendChild(clone);
 
       try {
-        // 브라우저가 1123px 레이아웃을 다시 그릴 시간을 잠깐 대기
         await new Promise((r) => setTimeout(r, 80));
 
-        const canvas = await html2canvas(target, {
+        const canvas = await html2canvas(clone, {
           scale: safeScale,
           useCORS: true,
           backgroundColor: '#ffffff',
@@ -3242,7 +3240,7 @@ async function downloadA4Image() {
           windowWidth: captureWidth + 100
         });
 
-        restoreStyles();
+        document.body.removeChild(clone);
 
         const fileName = `동문자율방범대_결산보고서_${new Date().toISOString().slice(0, 10)}.png`;
         const dataUrl = canvas.toDataURL('image/png');
@@ -3277,7 +3275,7 @@ async function downloadA4Image() {
         }, 'image/png');
 
       } catch (err) {
-        restoreStyles();
+        if (document.body.contains(clone)) document.body.removeChild(clone);
         console.error(err);
         alert('이미지 생성 중 오류가 발생했습니다: ' + err.message);
       }
