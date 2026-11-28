@@ -3186,6 +3186,7 @@ function populateA4MonthlyReport() {
 
       if (typeof adjustA4Scale === 'function') adjustA4Scale();
     }
+
 async function downloadA4Image() {
       const target = document.getElementById('a4-print-area');
       if (!target) return;
@@ -3194,14 +3195,12 @@ async function downloadA4Image() {
       const safeScale = isMobile ? 2 : 2.5;
       const captureWidth = isA4Landscape ? 1123 : 794;
 
-      // 1. 캡처 직전 기존 스타일 백업
       const prevStyle = target.getAttribute('style') || '';
       const childBackups = [];
       target.querySelectorAll('*').forEach((el) => {
         childBackups.push({ el, style: el.getAttribute('style') || '' });
       });
 
-      // 2. 화면에 보이는 실제 요소를 가로보기 폭(1123px)으로 강제 확장 (mm 제한 해제)
       target.style.setProperty('zoom', '1', 'important');
       target.style.setProperty('transform', 'none', 'important');
       target.style.setProperty('width', captureWidth + 'px', 'important');
@@ -3226,7 +3225,6 @@ async function downloadA4Image() {
       try {
         await new Promise((r) => setTimeout(r, 100));
 
-        // 3. windowWidth를 1600으로 넓혀 모바일 브라우저가 가로 폭을 자르지 못하게 고정
         const canvas = await html2canvas(target, {
           scale: safeScale,
           useCORS: true,
@@ -3246,31 +3244,20 @@ async function downloadA4Image() {
         const fileName = `동문자율방범대_결산보고서_${new Date().toISOString().slice(0, 10)}.png`;
         const dataUrl = canvas.toDataURL('image/png');
 
-        // 일반 다운로드 시도
-        try {
-          const link = document.createElement('a');
-          link.href = dataUrl;
-          link.download = fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        } catch (dlErr) {}
-
-        // 모바일 공유 또는 미리보기 창
+        // 자동 다운로드("다운로드 하시겠습니까?") 없이 클립보드 자동 복사 후 전용 창 열기
         canvas.toBlob(async (blob) => {
-          if (blob && navigator.canShare && isMobile) {
-            const file = new File([blob], fileName, { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              try {
-                await navigator.share({
-                  files: [file],
-                  title: '동문자율방범대 결산 보고서'
-                });
-                return;
-              } catch (shareErr) {}
+          let copied = false;
+          if (blob && navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob })
+              ]);
+              copied = true;
+            } catch (clipErr) {
+              copied = false;
             }
           }
-          openImageSaveFallbackModal(dataUrl, fileName);
+          openImageSaveFallbackModal(dataUrl, fileName, blob, copied);
         }, 'image/png');
 
       } catch (err) {
@@ -3279,7 +3266,16 @@ async function downloadA4Image() {
         alert('이미지 생성 중 오류가 발생했습니다: ' + err.message);
       }
     }
-    function openImageSaveFallbackModal(dataUrl, fileName) {
+
+    let currentReportBlob = null;
+    let currentReportDataUrl = '';
+    let currentReportFileName = '동문자율방범대_결산보고서.png';
+
+    function openImageSaveFallbackModal(dataUrl, fileName, blob, autoCopied) {
+      currentReportBlob = blob;
+      currentReportDataUrl = dataUrl;
+      currentReportFileName = fileName;
+
       let modal = document.getElementById('image-save-fallback-modal');
       if (!modal) {
         modal = document.createElement('div');
@@ -3288,26 +3284,92 @@ async function downloadA4Image() {
         modal.innerHTML = `
           <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">🖼️ 결산서 이미지 저장</h3>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">🖼️ 결산서 이미지 복사 · 저장</h3>
               <button type="button" onclick="document.getElementById('image-save-fallback-modal').style.display='none'" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
             </div>
-            <p class="text-xs text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg font-medium">
-              자동 저장이 안 된 경우 아래 이미지를 <strong>손가락으로 길게 눌러 [이미지 저장] 또는 [공유]</strong>를 선택하세요.
+            <p id="copy-status-banner" class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg font-medium">
+              ✅ 클립보드에 이미지가 복사되었습니다. 카톡 입력창을 길게 눌러 <strong>[붙여넣기]</strong> 하세요.
             </p>
             <div class="overflow-auto border border-slate-200 rounded-xl bg-slate-100 p-2 flex-1">
               <img id="fallback-preview-img" src="" alt="결산서 미리보기" class="w-full h-auto block rounded shadow" />
             </div>
-            <a id="fallback-direct-download" href="" download="" class="block w-full text-center py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">📥 파일 다시 다운로드</a>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="copyReportImageToClipboard()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
+                📋 이미지 다시 복사
+              </button>
+              <button type="button" onclick="shareOrSaveReportImage()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
+                💬 카톡 공유 / 저장
+              </button>
+            </div>
           </div>
         `;
         document.body.appendChild(modal);
       }
+
+      const banner = document.getElementById('copy-status-banner');
+      if (autoCopied) {
+        banner.className = 'text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg font-medium';
+        banner.innerHTML = '✅ <strong>클립보드에 이미지가 자동 복사되었습니다!</strong> 카톡 대화창을 길게 눌러 <strong>[붙여넣기]</strong> 하거나 아래 버튼을 누르세요.';
+      } else {
+        banner.className = 'text-xs text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-lg font-medium';
+        banner.innerHTML = '💡 아래 <strong>[💬 카톡 공유 / 저장]</strong> 버튼을 누르거나, 이미지를 <strong>길게 눌러 [복사 · 저장]</strong> 하세요.';
+      }
+
       document.getElementById('fallback-preview-img').src = dataUrl;
-      const dlLink = document.getElementById('fallback-direct-download');
-      dlLink.href = dataUrl;
-      dlLink.download = fileName;
       modal.style.display = 'flex';
     }
+
+    async function copyReportImageToClipboard() {
+      if (!currentReportBlob) return;
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': currentReportBlob })
+        ]);
+        showToast('📋 결산서 이미지가 클립보드에 복사되었습니다!');
+      } catch (err) {
+        alert('이 브라우저에서는 버튼 복사가 제한됩니다. 위 이미지를 손가락으로 길게 눌러 [이미지 복사] 또는 [저장]을 선택해 주세요.');
+      }
+    }
+
+    async function shareOrSaveReportImage() {
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      if (currentReportBlob && navigator.canShare && isMobile) {
+        const file = new File([currentReportBlob], currentReportFileName, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: '동문자율방범대 결산 보고서'
+            });
+            return;
+          } catch (e) {}
+        }
+      }
+      const link = document.createElement('a');
+      link.href = currentReportDataUrl;
+      link.download = currentReportFileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     function copyTextUniversal(text, successMsg, modalTitle) {
       const fallbackCopy = () => {
         try {
