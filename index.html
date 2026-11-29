@@ -850,19 +850,60 @@
 
   <!-- 일반 스크립트 -->
   <script>
+    function parseAmount(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').replace(/[^0-9.-]/g, '');
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
     function formatKRW(num) {
-      return '₩' + (Number(num) || 0).toLocaleString('ko-KR');
+      return '₩' + parseAmount(num).toLocaleString('ko-KR');
     }
 
     function normalizeTextKey(val) {
       return String(val || '').replace(/\s+/g, ' ').trim();
     }
 
-    function isSameEventCategory(txCategory, eventTitle) {
-      const a = normalizeTextKey(txCategory);
-      const b = normalizeTextKey(eventTitle);
-      if (!a || !b) return false;
-      return a === b;
+    function compactTextKey(val) {
+      return String(val || '').replace(/[\s·\-_/()\[\]]+/g, '').toLowerCase();
+    }
+
+    function isExpenseTx(tx) {
+      const t = String(tx?.type || '').toLowerCase();
+      return t === 'expense' || t === 'out' || t === '지출';
+    }
+
+    function isTransactionForEvent(tx, ev) {
+      if (!tx || !ev) return false;
+      if (tx.eventId && ev.id && String(tx.eventId) === String(ev.id)) return true;
+
+      const evNorm = normalizeTextKey(ev.title);
+      const evCompact = compactTextKey(ev.title);
+      if (!evNorm || !evCompact) return false;
+
+      const candidates = [tx.category, tx.eventTitle, tx.eventName].filter(Boolean);
+      for (const c of candidates) {
+        if (normalizeTextKey(c) === evNorm || compactTextKey(c) === evCompact) {
+          return true;
+        }
+      }
+
+      // 기존 구조 호환: category가 '행사'/'행사비' 등으로 저장되고 항목명이나 메모에 행사명이 포함된 경우
+      const catCompact = compactTextKey(tx.category);
+      if (catCompact === '행사' || catCompact === '행사비' || catCompact === '특별행사' || catCompact === '행사정산') {
+        const titleCompact = compactTextKey(tx.title);
+        const memoCompact = compactTextKey(tx.memo);
+        if (
+          titleCompact.includes(evCompact) ||
+          evCompact.includes(titleCompact) && titleCompact.length >= 2 ||
+          memoCompact.includes(evCompact)
+        ) {
+          return true;
+        }
+      }
+
+      return false;
     }
 
     function showToast(msg) {
@@ -937,7 +978,7 @@
 
     function calculateFinancialSummary(year, month) {
       const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
-      const fee = Number(appData.settings.monthlyFee) || 30000;
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       const regularMembers = getRegularMembers();
       let prevBalance = 0;
       let monthDues = 0;
@@ -956,14 +997,15 @@
       (appData.transactions || []).forEach(tx => {
         if (!tx.date) return;
         const txYm = tx.date.slice(0, 7);
-        const amt = Number(tx.amount) || 0;
+        const amt = parseAmount(tx.amount);
         if (txYm < ymPrefix) {
-          if (tx.type === 'expense') prevBalance -= amt;
+          if (isExpenseTx(tx)) prevBalance -= amt;
           else prevBalance += amt;
         } else if (txYm === ymPrefix) {
           if (tx.type === 'dues') monthDues += amt;
           else if (tx.type === 'donation') { monthDonation += amt; donationCount++; }
-          else if (tx.type === 'expense') { monthExpense += amt; expenseCount++; }
+          else if (isExpenseTx(tx)) { monthExpense += amt; expenseCount++; }
+          else { monthDonation += amt; donationCount++; }
         }
       });
 
@@ -1083,7 +1125,7 @@
     }
 
     function getMemberDuesSummary(member) {
-      const fee = Number(appData.settings.monthlyFee) || 30000;
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       let paidMonthsCount = 0;
       let unpaidMonthsCount = 0;
       const unpaidMonthNumbers = [];
@@ -1284,7 +1326,7 @@
           payKey: ym,
           title: `${member.name} 정기회비 (${month}월)`,
           memo: `${month}월 정기회비 납부`,
-          amount: Number(appData.settings.monthlyFee)
+          amount: parseAmount(appData.settings.monthlyFee)
         });
         showToast(`✅ ${member.name} ${month}월 회비 납부 처리 완료`);
       } else {
@@ -1416,7 +1458,10 @@
             if (!tx.date.startsWith(ymPrefix)) return false;
           }
 
-          if (ledgerFilter !== 'all' && tx.type !== ledgerFilter) return false;
+          if (ledgerFilter !== 'all') {
+            if (ledgerFilter === 'expense' && !isExpenseTx(tx)) return false;
+            if (ledgerFilter !== 'expense' && tx.type !== ledgerFilter) return false;
+          }
 
           if (hasKeyword) {
             const haystack = `${tx.title} ${tx.memo || ''} ${tx.category || ''}`.toLowerCase();
@@ -1449,8 +1494,8 @@
 
       let sumIncome = 0, sumExpense = 0;
       filtered.forEach(tx => {
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === 'expense') sumExpense += amt;
+        const amt = parseAmount(tx.amount);
+        if (isExpenseTx(tx)) sumExpense += amt;
         else sumIncome += amt;
       });
       const netTotal = sumIncome - sumExpense;
@@ -1476,7 +1521,7 @@
       }
 
       tbody.innerHTML = filtered.map(tx => {
-        const isExp = tx.type === 'expense';
+        const isExp = isExpenseTx(tx);
         const catLabel = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '찬조' : '수입'));
         const badge = isExp
           ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${catLabel}</span>`
@@ -1543,10 +1588,10 @@
 
       document.getElementById('edit-tx-id').value = tx.id;
       document.getElementById('edit-tx-date').value = tx.date || '';
-      document.getElementById('edit-tx-type').value = tx.type || 'expense';
+      document.getElementById('edit-tx-type').value = isExpenseTx(tx) ? 'expense' : (tx.type || 'donation');
       catSel.value = normalizedCat;
       document.getElementById('edit-tx-title').value = tx.title || '';
-      document.getElementById('edit-tx-amount').value = tx.amount || 0;
+      document.getElementById('edit-tx-amount').value = parseAmount(tx.amount);
       document.getElementById('edit-tx-memo').value = tx.memo || '';
       document.getElementById('edit-tx-modal').style.display = 'flex';
     }
@@ -1558,7 +1603,7 @@
       const type = document.getElementById('edit-tx-type').value;
       const category = normalizeTextKey(document.getElementById('edit-tx-category').value);
       const title = document.getElementById('edit-tx-title').value.trim();
-      const amount = Number(document.getElementById('edit-tx-amount').value);
+      const amount = parseAmount(document.getElementById('edit-tx-amount').value);
       const memo = document.getElementById('edit-tx-memo').value.trim();
 
       if (!date || !title || !amount) return alert('일자, 항목, 금액을 모두 입력해 주세요.');
@@ -1566,9 +1611,11 @@
       const tx = (appData.transactions || []).find(item => item.id === id);
       if (!tx) return;
 
+      const matchedEvent = (appData.events || []).find(ev => isSameEventName(ev.title, category));
       tx.date = date;
       tx.type = type;
       tx.category = category;
+      tx.eventId = matchedEvent ? matchedEvent.id : '';
       tx.title = title;
       tx.amount = amount;
       tx.memo = memo;
@@ -1576,6 +1623,13 @@
       await saveToCloud();
       document.getElementById('edit-tx-modal').style.display = 'none';
       showToast('✅ 입출금 내역이 수정되었습니다.');
+    }
+
+    function isSameEventName(a, b) {
+      const n1 = normalizeTextKey(a);
+      const n2 = normalizeTextKey(b);
+      if (!n1 || !n2) return false;
+      return n1 === n2 || compactTextKey(n1) === compactTextKey(n2);
     }
 
     // 자문위원 / 정기대원 드롭다운 전환 + 명단 + 공지사항
@@ -1805,18 +1859,18 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    // 행사 예산 · 특별 정산 (공백 무시 유연 매칭 + 카드 내 세부 내역 펼치기 & 빠른 추가)
+    // 행사 예산 · 특별 정산 (다중 필드 유연 매칭 + 영수증 첨부 + 행사별 엑셀 저장)
     function getEventCalcStats(ev) {
       const relatedTxs = (appData.transactions || [])
-        .filter(t => isSameEventCategory(t.category, ev.title))
+        .filter(t => isTransactionForEvent(t, ev))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const income = relatedTxs
-        .filter(t => t.type !== 'expense')
-        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        .filter(t => !isExpenseTx(t))
+        .reduce((s, t) => s + parseAmount(t.amount), 0);
       const expense = relatedTxs
-        .filter(t => t.type === 'expense')
-        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      const budget = Number(ev.budget) || 0;
+        .filter(t => isExpenseTx(t))
+        .reduce((s, t) => s + parseAmount(t.amount), 0);
+      const budget = parseAmount(ev.budget);
       const netRemain = budget + income - expense;
       return { relatedTxs, budget, income, expense, netRemain };
     }
@@ -1824,6 +1878,29 @@
     function toggleEventDetails(evId) {
       expandedEventIds[evId] = !expandedEventIds[evId];
       renderEventsList();
+    }
+
+    function exportEventCSV(evId) {
+      const ev = (appData.events || []).find(item => item.id === evId);
+      if (!ev) return;
+      const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
+
+      let csv = '\uFEFF행사명,일자,구분,항목/찬조자,세부내역,금액\n';
+      relatedTxs.forEach(tx => {
+        const isExp = isExpenseTx(tx);
+        const typeLabel = isExp ? '지출' : (tx.type === 'donation' ? '특별찬조' : '수입');
+        const signedAmt = isExp ? -parseAmount(tx.amount) : parseAmount(tx.amount);
+        csv += `"${ev.title}",${tx.date || ''},${typeLabel},"${tx.title || ''}","${tx.memo || ''}",${signedAmt}\n`;
+      });
+      csv += `\n"요약","책정예산:${budget}","찬조수입:${income}","집행지출:${expense}","정산잔액:${netRemain}",\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const safeTitle = normalizeTextKey(ev.title).replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ\s-]/g, '').replace(/\s+/g, '_');
+      link.download = `동문자율방범대_행사정산_${safeTitle || '행사'}.csv`;
+      link.click();
+      showToast(`📥 [${ev.title}] 정산 엑셀 파일이 저장되었습니다.`);
     }
 
     async function addEventTransactionInline(evId) {
@@ -1834,11 +1911,20 @@
       const date = document.getElementById(`ev-tx-date-${evId}`)?.value || '';
       const type = document.getElementById(`ev-tx-type-${evId}`)?.value || 'expense';
       const title = (document.getElementById(`ev-tx-title-${evId}`)?.value || '').trim();
-      const amount = Number(document.getElementById(`ev-tx-amount-${evId}`)?.value || 0);
+      const amount = parseAmount(document.getElementById(`ev-tx-amount-${evId}`)?.value || 0);
       const memo = (document.getElementById(`ev-tx-memo-${evId}`)?.value || '').trim();
+      const fileInput = document.getElementById(`ev-tx-receipt-${evId}`);
 
       if (!date || !title || !amount) {
         return alert('일자, 항목/찬조자명, 금액을 모두 입력해 주세요.');
+      }
+
+      let receiptBase64 = '';
+      let receiptId = '';
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        receiptBase64 = await compressReceiptImage(fileInput.files[0]);
+        receiptId = 'rcp_' + Date.now();
+        await saveReceiptImageSeparate(receiptId, receiptBase64);
       }
 
       appData.transactions.push({
@@ -1846,11 +1932,12 @@
         date,
         type,
         category: normalizeTextKey(ev.title),
+        eventId: ev.id,
         title,
         amount,
         memo,
-        receiptId: '',
-        receiptBase64: ''
+        receiptId,
+        receiptBase64
       });
 
       expandedEventIds[evId] = true;
@@ -1875,10 +1962,14 @@
 
         const detailRowsHtml = relatedTxs.length > 0
           ? relatedTxs.map((tx, idx) => {
-              const isExp = tx.type === 'expense';
+              const isExp = isExpenseTx(tx);
               const typeBadge = isExp
                 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">지출</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${tx.type === 'donation' ? '찬조' : '수입'}</span>`;
+              const hasReceipt = Boolean(tx.receiptBase64 || tx.receiptId);
+              const receiptBtn = hasReceipt
+                ? `<button type="button" onclick="event.stopPropagation(); viewReceipt('${tx.id}')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold cursor-pointer">🧾 보기</button>`
+                : `<span class="text-slate-300">-</span>`;
               return `
                 <tr onclick="openEditTransactionModal('${tx.id}')" class="hover:bg-slate-50 transition ${isAdmin ? 'cursor-pointer' : ''}">
                   <td class="py-2 px-2.5 text-center text-slate-400">${idx + 1}</td>
@@ -1889,6 +1980,7 @@
                   <td class="py-2 px-2.5 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
                     ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
                   </td>
+                  <td class="py-2 px-2.5 text-center whitespace-nowrap">${receiptBtn}</td>
                   <td onclick="event.stopPropagation()" class="admin-only ${isAdmin ? '' : 'hidden'} py-2 px-2.5 text-center whitespace-nowrap space-x-1">
                     <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="text-indigo-600 hover:underline font-bold cursor-pointer">수정</button>
                     <button type="button" onclick="deleteTransaction('${tx.id}')" class="text-rose-500 hover:underline font-bold cursor-pointer">삭제</button>
@@ -1896,13 +1988,20 @@
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">이 행사에 등록된 세부 수입·지출 내역이 아직 없습니다.</td></tr>`;
+          : `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">이 행사에 등록된 세부 수입·지출 내역이 아직 없습니다.</td></tr>`;
 
         const expandedPanelHtml = isExpanded ? `
           <div class="mt-3 pt-3 border-t border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-700">📑 [${ev.title}] 세부 정산 목록</span>
+              <button type="button" onclick="exportEventCSV('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer">
+                📥 이 행사 엑셀(CSV) 저장
+              </button>
+            </div>
+
             <div class="admin-only ${isAdmin ? '' : 'hidden'} bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-indigo-950">➕ [${ev.title}] 수입 · 찬조 · 지출 바로 추가</span>
+                <span class="text-xs font-extrabold text-indigo-950">➕ [${ev.title}] 수입 · 찬조 · 지출 바로 추가 (영수증 첨부 가능)</span>
                 <span class="text-[11px] text-indigo-700">등록 즉시 이 행사 결산에 반영됩니다</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
@@ -1922,19 +2021,22 @@
                 <div class="sm:col-span-2">
                   <input type="number" id="ev-tx-amount-${ev.id}" placeholder="금액(원) *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
                 </div>
-                <div class="sm:col-span-2">
+                <div class="sm:col-span-3">
                   <input type="text" id="ev-tx-memo-${ev.id}" placeholder="메모 (선택)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
                 </div>
-                <div class="sm:col-span-1">
-                  <button type="button" onclick="addEventTransactionInline('${ev.id}')" class="w-full h-full py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">
-                    + 추가
+                <div class="sm:col-span-9">
+                  <input type="file" id="ev-tx-receipt-${ev.id}" accept="image/*" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-white file:text-indigo-700 file:font-bold" />
+                </div>
+                <div class="sm:col-span-3">
+                  <button type="button" onclick="addEventTransactionInline('${ev.id}')" class="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">
+                    + 행사 내역 등록
                   </button>
                 </div>
               </div>
             </div>
 
             <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
-              <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+              <table class="w-full text-left border-collapse text-xs min-w-[700px]">
                 <thead>
                   <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
                     <th class="py-2 px-2.5 text-center w-10">No</th>
@@ -1943,6 +2045,7 @@
                     <th class="py-2 px-2.5 w-44">항목 / 찬조자</th>
                     <th class="py-2 px-2.5">세부 내역 메모</th>
                     <th class="py-2 px-2.5 text-right w-28">금액</th>
+                    <th class="py-2 px-2.5 text-center w-16">영수증</th>
                     <th class="admin-only ${isAdmin ? '' : 'hidden'} py-2 px-2.5 text-center w-20">관리</th>
                   </tr>
                 </thead>
@@ -1958,6 +2061,7 @@
                     <td class="py-2 px-2.5 text-right ${netRemain >= 0 ? 'text-indigo-700' : 'text-rose-600'}">
                       잔액 ${formatKRW(netRemain)}
                     </td>
+                    <td></td>
                     <td class="admin-only ${isAdmin ? '' : 'hidden'}"></td>
                   </tr>
                 </tfoot>
@@ -1981,6 +2085,7 @@
                   ${isExpanded ? '▲ 내역 접기' : `📋 내역 펼쳐보기 (${relatedTxs.length})`}
                 </button>
                 <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer">📄 결산서</button>
+                <button type="button" onclick="exportEventCSV('${ev.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer">📥 엑셀</button>
                 <button type="button" onclick="openEditEventModal('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">✎ 행사수정</button>
                 <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
               </div>
@@ -2009,7 +2114,7 @@
       document.getElementById('edit-event-id').value = ev.id;
       document.getElementById('edit-event-title').value = ev.title || '';
       document.getElementById('edit-event-date').value = ev.date || '';
-      document.getElementById('edit-event-budget').value = ev.budget || 0;
+      document.getElementById('edit-event-budget').value = parseAmount(ev.budget);
       document.getElementById('edit-event-memo').value = ev.memo || '';
       document.getElementById('edit-event-modal').style.display = 'flex';
     }
@@ -2019,7 +2124,7 @@
       const id = document.getElementById('edit-event-id').value;
       const newTitle = normalizeTextKey(document.getElementById('edit-event-title').value);
       const newDate = document.getElementById('edit-event-date').value;
-      const newBudget = Number(document.getElementById('edit-event-budget').value) || 0;
+      const newBudget = parseAmount(document.getElementById('edit-event-budget').value);
       const newMemo = document.getElementById('edit-event-memo').value.trim();
 
       if (!newTitle) return alert('행사명을 입력하세요.');
@@ -2033,13 +2138,12 @@
       ev.budget = newBudget;
       ev.memo = newMemo;
 
-      if (oldTitle) {
-        (appData.transactions || []).forEach(tx => {
-          if (isSameEventCategory(tx.category, oldTitle)) {
-            tx.category = newTitle;
-          }
-        });
-      }
+      (appData.transactions || []).forEach(tx => {
+        if (tx.eventId === ev.id || (oldTitle && isSameEventName(tx.category, oldTitle))) {
+          tx.category = newTitle;
+          tx.eventId = ev.id;
+        }
+      });
 
       await saveToCloud();
       document.getElementById('edit-event-modal').style.display = 'none';
@@ -2066,7 +2170,7 @@
       if (!isAdmin) return;
       const title = normalizeTextKey(document.getElementById('new-event-title').value);
       const date = document.getElementById('new-event-date').value;
-      const budget = Number(document.getElementById('new-event-budget').value) || 0;
+      const budget = parseAmount(document.getElementById('new-event-budget').value);
       const memo = document.getElementById('new-event-memo').value.trim();
       if (!title) return alert('행사명을 입력하세요.');
       const newId = 'ev_' + Date.now();
@@ -2115,7 +2219,7 @@
       const type = document.getElementById('tx-type').value;
       const category = normalizeTextKey(document.getElementById('tx-category-select').value);
       const title = document.getElementById('tx-title').value.trim();
-      const amount = Number(document.getElementById('tx-amount').value);
+      const amount = parseAmount(document.getElementById('tx-amount').value);
       const memo = document.getElementById('tx-memo').value.trim();
       const fileInput = document.getElementById('tx-receipt-file');
 
@@ -2129,9 +2233,19 @@
         await saveReceiptImageSeparate(receiptId, receiptBase64);
       }
 
+      const matchedEvent = (appData.events || []).find(ev => isSameEventName(ev.title, category));
+
       appData.transactions.push({
         id: 'tx_' + Date.now(),
-        date, type, category, title, amount, memo, receiptId, receiptBase64
+        date,
+        type,
+        category,
+        eventId: matchedEvent ? matchedEvent.id : '',
+        title,
+        amount,
+        memo,
+        receiptId,
+        receiptBase64
       });
 
       document.getElementById('tx-title').value = '';
@@ -2200,8 +2314,8 @@
 
       let csv = '\uFEFF일자,구분,분류,항목,세부내역,금액\n';
       list.forEach(tx => {
-        const typeLabel = tx.type === 'expense' ? '지출' : (tx.type === 'donation' ? '찬조' : '수입');
-        csv += `${tx.date},${typeLabel},"${tx.category || ''}","${tx.title}","${tx.memo || ''}",${tx.amount}\n`;
+        const typeLabel = isExpenseTx(tx) ? '지출' : (tx.type === 'donation' ? '찬조' : '수입');
+        csv += `${tx.date},${typeLabel},"${tx.category || ''}","${tx.title}","${tx.memo || ''}",${parseAmount(tx.amount)}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
@@ -2253,7 +2367,7 @@
 
     async function saveSettings() {
       appData.settings.groupName = document.getElementById('set-group-name').value.trim() || '동문자율방범대';
-      appData.settings.monthlyFee = Number(document.getElementById('set-monthly-fee').value) || 30000;
+      appData.settings.monthlyFee = parseAmount(document.getElementById('set-monthly-fee').value) || 30000;
       appData.settings.bankAccount = document.getElementById('set-bank-account').value.trim();
       appData.settings.reportFooter = document.getElementById('set-report-footer').value.trim();
       appData.settings.stampText = document.getElementById('set-stamp-text').value.trim() || '재무/확인';
@@ -2370,20 +2484,23 @@
         }
 
         const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
-        const txRows = txs.length > 0 ? txs.map((tx, idx) => `
-          <tr class="text-xs">
-            <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date || '-'}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${tx.type === 'expense' ? 'text-rose-600' : 'text-emerald-700'}">
-              ${tx.type === 'expense' ? '지출' : (tx.type === 'donation' ? '특별찬조' : '수입')}
-            </td>
-            <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${tx.type === 'expense' ? 'text-rose-600' : 'text-emerald-700'}">
-              ${tx.type === 'expense' ? '-' : '+'}${formatKRW(tx.amount)}
-            </td>
-          </tr>
-        `).join('') : `<tr><td colspan="6" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 찬조·지출 내역이 없습니다.</td></tr>`;
+        const txRows = txs.length > 0 ? txs.map((tx, idx) => {
+          const isExp = isExpenseTx(tx);
+          return `
+            <tr class="text-xs">
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+                ${isExp ? '지출' : (tx.type === 'donation' ? '특별찬조' : '수입')}
+              </td>
+              <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+                ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 찬조·지출 내역이 없습니다.</td></tr>`;
 
         area.innerHTML = `
           <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-center gap-4">
@@ -2452,7 +2569,7 @@
       }
 
       if (currentReportMode === 'annual') {
-        const fee = Number(appData.settings.monthlyFee) || 30000;
+        const fee = parseAmount(appData.settings.monthlyFee) || 30000;
         let totalPaidAll = 0;
         let totalUnpaidAll = 0;
 
@@ -2540,17 +2657,20 @@
         .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
         .sort((a, b) => a.date.localeCompare(b.date));
 
-      const txRows = txs.length > 0 ? txs.map(tx => `
-        <tr class="text-xs">
-          <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date.slice(5)}</td>
-          <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${tx.category || (tx.type === 'expense' ? '지출' : '수입')}</td>
-          <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
-          <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
-          <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${tx.type === 'expense' ? 'text-rose-600' : 'text-emerald-700'}">
-            ${tx.type === 'expense' ? '-' : '+'}${formatKRW(tx.amount)}
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="5" class="border border-slate-300 py-5 text-center text-xs text-slate-400">당월 세부 입출금 내역이 없습니다.</td></tr>`;
+      const txRows = txs.length > 0 ? txs.map(tx => {
+        const isExp = isExpenseTx(tx);
+        return `
+          <tr class="text-xs">
+            <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date.slice(5)}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${tx.category || (isExp ? '지출' : '수입')}</td>
+            <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+              ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-5 text-center text-xs text-slate-400">당월 세부 입출금 내역이 없습니다.</td></tr>`;
 
       area.innerHTML = `
         <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-center gap-4">
