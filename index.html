@@ -337,7 +337,7 @@
                 <th class="py-3 px-4 min-w-[220px] whitespace-nowrap">세부 내역 메모</th>
                 <th class="py-3 px-4 text-right w-36 whitespace-nowrap">금액</th>
                 <th class="py-3 px-4 text-center w-24 whitespace-nowrap">영수증</th>
-                <th class="admin-only hidden py-3 px-4 text-center w-20 whitespace-nowrap">관리</th>
+                <th class="admin-only hidden py-3 px-4 text-center w-24 whitespace-nowrap">관리</th>
               </tr>
             </thead>
             <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
@@ -468,6 +468,50 @@
     </section>
 
   </main>
+
+  <!-- 입출금 장부 항목 수정 모달 -->
+  <div id="edit-tx-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-extrabold text-slate-900">✏️ 입출금 내역 수정</h3>
+        <button type="button" onclick="document.getElementById('edit-tx-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <input type="hidden" id="edit-tx-id" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">일자 *</label>
+          <input type="date" id="edit-tx-date" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">수입/지출 구분</label>
+          <select id="edit-tx-type" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold">
+            <option value="expense">지출 (-)</option>
+            <option value="donation">특별찬조 (+)</option>
+            <option value="dues">기타회비 (+)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">분류 / 행사 선택</label>
+        <select id="edit-tx-category" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold"></select>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">항목 / 찬조자명 *</label>
+        <input type="text" id="edit-tx-title" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">금액 (원) *</label>
+        <input type="number" id="edit-tx-amount" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">세부 내역 메모</label>
+        <input type="text" id="edit-tx-memo" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+      </div>
+      <button type="button" onclick="saveEditedTransaction()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm cursor-pointer">
+        수정 저장하기
+      </button>
+    </div>
+  </div>
 
   <!-- 행사 정보 수정 모달 -->
   <div id="edit-event-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
@@ -807,6 +851,17 @@
   <script>
     function formatKRW(num) {
       return '₩' + (Number(num) || 0).toLocaleString('ko-KR');
+    }
+
+    function normalizeTextKey(val) {
+      return String(val || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function isSameEventCategory(txCategory, eventTitle) {
+      const a = normalizeTextKey(txCategory);
+      const b = normalizeTextKey(eventTitle);
+      if (!a || !b) return false;
+      return a === b;
     }
 
     function showToast(msg) {
@@ -1288,14 +1343,25 @@
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
-    // 입출금 내역 (세부내역 메모 가로 표시 + 하단 합계 행)
+    // 입출금 내역 (세부내역 메모 가로 표시 + 하단 합계 행 + 행 클릭 수정)
     function syncCategoryDropdown() {
       const sel = document.getElementById('tx-category-select');
-      if (!sel) return;
-      const prevVal = sel.value;
-      const eventOptions = (appData.events || []).map(ev => `<option value="${ev.title}">${ev.title}</option>`).join('');
-      sel.innerHTML = `<option value="일반 운영">일반 운영</option><option value="정기회비">정기회비</option>${eventOptions}`;
-      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      const editSel = document.getElementById('edit-tx-category');
+      const eventOptions = (appData.events || [])
+        .map(ev => `<option value="${normalizeTextKey(ev.title)}">${normalizeTextKey(ev.title)}</option>`)
+        .join('');
+      const baseHtml = `<option value="일반 운영">일반 운영</option><option value="정기회비">정기회비</option>${eventOptions}`;
+
+      if (sel) {
+        const prevVal = sel.value;
+        sel.innerHTML = baseHtml;
+        if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      }
+      if (editSel) {
+        const prevEditVal = editSel.value;
+        editSel.innerHTML = baseHtml;
+        if ([...editSel.options].some(o => o.value === prevEditVal)) editSel.value = prevEditVal;
+      }
     }
 
     function syncReportEventDropdown() {
@@ -1416,10 +1482,10 @@
           : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">${catLabel}</span>`;
         const hasReceipt = Boolean(tx.receiptBase64 || tx.receiptId);
         const receiptBtn = hasReceipt
-          ? `<button type="button" onclick="viewReceipt('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">🧾 보기</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); viewReceipt('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">🧾 보기</button>`
           : `<span class="text-slate-300 text-xs">-</span>`;
         return `
-          <tr class="hover:bg-slate-50 transition">
+          <tr onclick="openEditTransactionModal('${tx.id}')" class="hover:bg-slate-50 transition ${isAdmin ? 'cursor-pointer' : ''}">
             <td class="py-3 px-4 text-slate-600 font-mono whitespace-nowrap">${tx.date}</td>
             <td class="py-3 px-4 whitespace-nowrap">${badge}</td>
             <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${tx.title}</td>
@@ -1428,7 +1494,8 @@
               ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">${receiptBtn}</td>
-            <td class="admin-only ${isAdmin ? '' : 'hidden'} py-3 px-4 text-center whitespace-nowrap">
+            <td onclick="event.stopPropagation()" class="admin-only ${isAdmin ? '' : 'hidden'} py-3 px-4 text-center whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="text-indigo-600 hover:underline text-xs font-bold cursor-pointer">수정</button>
               <button type="button" onclick="deleteTransaction('${tx.id}')" class="text-rose-500 hover:underline text-xs font-bold cursor-pointer">삭제</button>
             </td>
           </tr>
@@ -1456,6 +1523,58 @@
           </tr>
         `;
       }
+    }
+
+    function openEditTransactionModal(txId) {
+      if (!isAdmin) return;
+      const tx = (appData.transactions || []).find(item => item.id === txId);
+      if (!tx) return;
+
+      syncCategoryDropdown();
+      const catSel = document.getElementById('edit-tx-category');
+      const normalizedCat = normalizeTextKey(tx.category || '일반 운영');
+      if (![...catSel.options].some(o => o.value === normalizedCat)) {
+        const opt = document.createElement('option');
+        opt.value = normalizedCat;
+        opt.textContent = normalizedCat;
+        catSel.appendChild(opt);
+      }
+
+      document.getElementById('edit-tx-id').value = tx.id;
+      document.getElementById('edit-tx-date').value = tx.date || '';
+      document.getElementById('edit-tx-type').value = tx.type || 'expense';
+      catSel.value = normalizedCat;
+      document.getElementById('edit-tx-title').value = tx.title || '';
+      document.getElementById('edit-tx-amount').value = tx.amount || 0;
+      document.getElementById('edit-tx-memo').value = tx.memo || '';
+      document.getElementById('edit-tx-modal').style.display = 'flex';
+    }
+
+    async function saveEditedTransaction() {
+      if (!isAdmin) return;
+      const id = document.getElementById('edit-tx-id').value;
+      const date = document.getElementById('edit-tx-date').value;
+      const type = document.getElementById('edit-tx-type').value;
+      const category = normalizeTextKey(document.getElementById('edit-tx-category').value);
+      const title = document.getElementById('edit-tx-title').value.trim();
+      const amount = Number(document.getElementById('edit-tx-amount').value);
+      const memo = document.getElementById('edit-tx-memo').value.trim();
+
+      if (!date || !title || !amount) return alert('일자, 항목, 금액을 모두 입력해 주세요.');
+
+      const tx = (appData.transactions || []).find(item => item.id === id);
+      if (!tx) return;
+
+      tx.date = date;
+      tx.type = type;
+      tx.category = category;
+      tx.title = title;
+      tx.amount = amount;
+      tx.memo = memo;
+
+      await saveToCloud();
+      document.getElementById('edit-tx-modal').style.display = 'none';
+      showToast('✅ 입출금 내역이 수정되었습니다.');
     }
 
     // 자문위원 / 정기대원 드롭다운 전환 + 명단 + 공지사항
@@ -1685,7 +1804,20 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    // 행사 관리 (각 항목 클릭 시 수정 가능)
+    // 행사 예산 · 특별 정산 (공백 무시 유연 매칭 + 클릭 수정)
+    function getEventCalcStats(ev) {
+      const relatedTxs = (appData.transactions || []).filter(t => isSameEventCategory(t.category, ev.title));
+      const income = relatedTxs
+        .filter(t => t.type !== 'expense')
+        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const expense = relatedTxs
+        .filter(t => t.type === 'expense')
+        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const budget = Number(ev.budget) || 0;
+      const netRemain = budget + income - expense;
+      return { relatedTxs, budget, income, expense, netRemain };
+    }
+
     function renderEventsList() {
       const grid = document.getElementById('events-list-grid');
       if (!grid) return;
@@ -1696,27 +1828,27 @@
       }
 
       grid.innerHTML = events.map(ev => {
-        const relatedTxs = (appData.transactions || []).filter(t => t.category === ev.title);
-        const income = relatedTxs.filter(t => t.type !== 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const expense = relatedTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const netRemain = (Number(ev.budget) || 0) + income - expense;
+        const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
 
         return `
           <div onclick="openEditEventModal('${ev.id}')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-indigo-400 hover:shadow-md transition space-y-2 cursor-pointer">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-[11px] font-bold text-indigo-600">${ev.date || '일정 미정'}</span>
-                <h4 class="text-base font-extrabold text-slate-900">${ev.title}</h4>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold text-indigo-600">${ev.date || '일정 미정'}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">· 정산내역 ${relatedTxs.length}건</span>
+                </div>
+                <h4 class="text-base font-extrabold text-slate-900 mt-0.5">${ev.title}</h4>
               </div>
               <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                 <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer">📄 결산서</button>
                 <button type="button" onclick="openEditEventModal('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">✎ 수정</button>
-                <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
+                <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
               </div>
             </div>
             <p class="text-xs text-slate-500">${ev.memo || '-'}</p>
             <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div><span class="text-slate-400 block">예산</span><strong class="text-slate-800">${formatKRW(ev.budget)}</strong></div>
+              <div><span class="text-slate-400 block">예산</span><strong class="text-slate-800">${formatKRW(budget)}</strong></div>
               <div><span class="text-slate-400 block">찬조·수입</span><strong class="text-emerald-600">+${formatKRW(income)}</strong></div>
               <div><span class="text-slate-400 block">집행 지출</span><strong class="text-rose-600">-${formatKRW(expense)}</strong></div>
               <div><span class="text-slate-400 block">정산 잔액</span><strong class="${netRemain >= 0 ? 'text-indigo-700' : 'text-rose-600'}">${formatKRW(netRemain)}</strong></div>
@@ -1745,7 +1877,7 @@
     async function saveEditedEvent() {
       if (!isAdmin) return;
       const id = document.getElementById('edit-event-id').value;
-      const newTitle = document.getElementById('edit-event-title').value.trim();
+      const newTitle = normalizeTextKey(document.getElementById('edit-event-title').value);
       const newDate = document.getElementById('edit-event-date').value;
       const newBudget = Number(document.getElementById('edit-event-budget').value) || 0;
       const newMemo = document.getElementById('edit-event-memo').value.trim();
@@ -1761,9 +1893,11 @@
       ev.budget = newBudget;
       ev.memo = newMemo;
 
-      if (oldTitle && oldTitle !== newTitle) {
+      if (oldTitle) {
         (appData.transactions || []).forEach(tx => {
-          if (tx.category === oldTitle) tx.category = newTitle;
+          if (isSameEventCategory(tx.category, oldTitle)) {
+            tx.category = newTitle;
+          }
         });
       }
 
@@ -1790,7 +1924,7 @@
 
     async function addEvent() {
       if (!isAdmin) return;
-      const title = document.getElementById('new-event-title').value.trim();
+      const title = normalizeTextKey(document.getElementById('new-event-title').value);
       const date = document.getElementById('new-event-date').value;
       const budget = Number(document.getElementById('new-event-budget').value) || 0;
       const memo = document.getElementById('new-event-memo').value.trim();
@@ -1836,7 +1970,7 @@
       if (!isAdmin) return alert('관리자 인증이 필요합니다.');
       const date = document.getElementById('tx-date').value;
       const type = document.getElementById('tx-type').value;
-      const category = document.getElementById('tx-category-select').value;
+      const category = normalizeTextKey(document.getElementById('tx-category-select').value);
       const title = document.getElementById('tx-title').value.trim();
       const amount = Number(document.getElementById('tx-amount').value);
       const memo = document.getElementById('tx-memo').value.trim();
@@ -2064,18 +2198,17 @@
       const ev = events.find(item => item.id === selectedId) || events[0] || null;
       if (!ev) return null;
 
-      const txs = (appData.transactions || [])
-        .filter(t => t.category === ev.title)
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
+      const txs = [...relatedTxs].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-      const incomeTxs = txs.filter(t => t.type !== 'expense');
-      const expenseTxs = txs.filter(t => t.type === 'expense');
-      const totalIncome = incomeTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totalExpense = expenseTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
-      const budget = Number(ev.budget) || 0;
-      const netBalance = budget + totalIncome - totalExpense;
-
-      return { ev, txs, incomeTxs, expenseTxs, budget, totalIncome, totalExpense, netBalance };
+      return {
+        ev,
+        txs,
+        budget,
+        totalIncome: income,
+        totalExpense: expense,
+        netBalance: netRemain
+      };
     }
 
     function refreshReportView() {
