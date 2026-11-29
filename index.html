@@ -119,7 +119,7 @@
       </div>
     </section>
 
-    <!-- [복원] 메인 화면 당월 정기대원 회비 납부 현황 (항상 바로 확인 및 체크 가능) -->
+    <!-- 메인 화면 당월 정기대원 회비 납부 현황 -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -381,7 +381,7 @@
     </div>
   </div>
 
-  <!-- A4 결산서 / 연간 현황 모달 (모바일 화면 너비 자동 축소 + 가로/세로 전환) -->
+  <!-- A4 결산서 / 연간 현황 모달 (연간 현황표 각 월 직접 터치 체크 가능) -->
   <div id="a4-modal" class="fixed inset-0 bg-slate-900/85 z-40 hidden flex-col">
     <div class="bg-slate-950 text-white px-3 py-2.5 border-b border-slate-800">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -422,7 +422,7 @@
     </div>
   </div>
 
-  <!-- 기본 설정 모달 (결재란 설정 제거) -->
+  <!-- 기본 설정 모달 -->
   <div id="settings-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex items-center justify-between border-b pb-2">
@@ -648,6 +648,7 @@
         }
         renderMembersAndNotices();
         renderEventsList();
+        if (document.getElementById('a4-modal').style.display === 'flex') refreshReportView();
         showToast('열람 전용 모드로 전환되었습니다.');
         return;
       }
@@ -664,6 +665,7 @@
         }
         renderMembersAndNotices();
         renderEventsList();
+        if (document.getElementById('a4-modal').style.display === 'flex') refreshReportView();
         showToast('관리자 모드가 활성화되었습니다.');
       } else {
         alert('비밀번호가 일치하지 않습니다.');
@@ -759,9 +761,12 @@
       renderLedgerTable(ymPrefix);
       renderMembersAndNotices();
       renderEventsList();
+
+      if (document.getElementById('a4-modal').style.display === 'flex') {
+        refreshReportView();
+      }
     }
 
-    // [복원] 메인 화면 당월 정기회비 납부 현황 그리드
     function renderMainDuesSection(ymPrefix, regularMembers, paidList, paidCnt) {
       document.getElementById('main-dues-title').textContent = `🛡️ ${currentYear}년 ${currentMonth}월 정기회비 납부 현황`;
       const unpaidCnt = regularMembers.length - paidCnt;
@@ -839,7 +844,6 @@
       }).join('');
     }
 
-    // 자문위원 / 정기대원 드롭다운 전환 + 명단(이름·직책·전화번호·비고) + 공지사항
     function onMemberGroupChange() {
       selectedMemberGroup = document.getElementById('select-member-group').value;
       renderMembersAndNotices();
@@ -1050,13 +1054,15 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    async function toggleMemberPayment(memberId) {
+    // 당월 또는 특정 연·월 회비 완납/미납 토글 (연간 회비 납부현황표에서도 직접 호출됨)
+    async function toggleMemberPayment(memberId, targetYm) {
       if (!isAdmin) return showToast('납부 상태를 변경하려면 먼저 관리자 인증을 해주세요.');
-      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+      const ymPrefix = targetYm || `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       if (!appData.payments[ymPrefix]) appData.payments[ymPrefix] = [];
       const idx = appData.payments[ymPrefix].indexOf(memberId);
       if (idx > -1) appData.payments[ymPrefix].splice(idx, 1);
       else appData.payments[ymPrefix].push(memberId);
+      renderAll();
       await saveToCloud();
     }
 
@@ -1117,7 +1123,6 @@
       showToast('행사가 삭제되었습니다.');
     }
 
-    // 영수증 사진 압축 및 장부 등록
     function compressReceiptImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1282,7 +1287,7 @@
       showToast('설정이 저장되었습니다.');
     }
 
-    // [복원] 모바일 화면 너비에 맞춰 A4 결산서/납부현황 자동 축소 비율 적용
+    // 모바일 화면 너비에 맞춰 A4 결산서/납부현황 자동 축소 비율 적용
     function fitA4ToScreen() {
       const area = document.getElementById('a4-print-area');
       const wrapper = document.getElementById('a4-preview-wrapper');
@@ -1359,7 +1364,7 @@
             const ym = `${currentYear}-${String(mo).padStart(2, '0')}`;
             const paid = (appData.payments[ym] || []).includes(m.id);
             if (paid) paidCnt++;
-            cells += `<td class="border border-slate-300 py-1.5 text-center font-bold ${paid ? 'text-emerald-600' : 'text-rose-500'}">${paid ? '●' : '미'}</td>`;
+            cells += `<td onclick="toggleMemberPayment('${m.id}', '${ym}')" title="클릭하여 ${mo}월 납부/미납 전환" class="border border-slate-300 py-1.5 text-center font-bold cursor-pointer select-none hover:bg-slate-100 ${paid ? 'text-emerald-600 bg-emerald-50/40' : 'text-rose-500'}">${paid ? '●' : '미'}</td>`;
           }
           const paidAmt = paidCnt * fee;
           const unpaidAmt = (12 - paidCnt) * fee;
@@ -1376,7 +1381,6 @@
           `;
         }).join('');
 
-        // 결재란 제거된 깔끔한 헤더
         area.innerHTML = `
           <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-end">
             <div class="flex items-center gap-3">
@@ -1391,8 +1395,8 @@
               ${authorHtml}
             </div>
           </div>
-          <div class="mb-3 flex justify-between text-xs font-bold bg-slate-100 p-2.5 rounded-lg">
-            <span>1인 월 정기회비: ${formatKRW(fee)}</span>
+          <div class="mb-3 flex flex-wrap justify-between items-center gap-2 text-xs font-bold bg-slate-100 p-2.5 rounded-lg">
+            <span>1인 월 정기회비: ${formatKRW(fee)} <span class="text-indigo-700 font-semibold ml-1">(※ 관리자 인증 시 표의 각 월 칸을 터치해 바로 체크 가능)</span></span>
             <span>연간 총 납부액: <span class="text-emerald-700">${formatKRW(totalPaidAll)}</span> / 미납 합계: <span class="text-rose-600">${formatKRW(totalUnpaidAll)}</span></span>
           </div>
           <table class="w-full border-collapse border border-slate-300 text-xs">
@@ -1451,7 +1455,6 @@
         </tr>
       `).join('') : `<tr><td colspan="5" class="border border-slate-300 py-5 text-center text-xs text-slate-400">당월 세부 입출금 내역이 없습니다.</td></tr>`;
 
-      // 결재란 제거된 깔끔한 헤더
       area.innerHTML = `
         <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-end">
           <div class="flex items-center gap-3">
