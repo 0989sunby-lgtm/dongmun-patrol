@@ -3258,46 +3258,63 @@ async function downloadA4Image() {
     let currentReportDataUrl = '';
     let currentReportFileName = '동문자율방범대_결산보고서.jpg';
 
-    function openFullScreenImageView() {
+ function openFullScreenImageView() {
       let fullView = document.getElementById('fullscreen-report-image-view');
       if (!fullView) {
         fullView = document.createElement('div');
         fullView.id = 'fullscreen-report-image-view';
-        fullView.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;';
+        fullView.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:2147483647;display:flex;flex-direction:column;';
         fullView.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1e293b;color:#fff;gap:8px;">
-            <span style="font-size:12px;font-weight:700;line-height:1.3;">👇 아래 결산서 사진을 1초간 길게 눌러<br><span style="color:#fde047;">[이미지 저장] 또는 [공유 → 카톡]</span>을 누르세요</span>
-            <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;">닫기 ✕</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1e293b;color:#fff;gap:8px;position:relative;z-index:10;">
+            <span style="font-size:12px;font-weight:700;line-height:1.3;">👇 사진을 길게 누르거나 아래 버튼을 누르세요</span>
+            <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">닫기 ✕</button>
           </div>
           <div style="flex:1;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center;">
-            <img id="fullscreen-report-img" src="" alt="결산서" style="width:100%;max-width:900px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);-webkit-touch-callout:default !important;user-select:auto !important;" />
+            <img id="fullscreen-report-img" src="" alt="결산서" style="width:100%;max-width:900px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);" />
           </div>
-          <div style="padding:10px 14px;background:#1e293b;display:flex;gap:8px;">
-            <button type="button" onclick="shareOrSaveReportImage()" style="flex:1;background:#10b981;color:#022c22;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;">💬 카톡으로 바로 공유하기</button>
+          <div style="padding:12px 14px;background:#1e293b;display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;z-index:10;">
+            <button type="button" id="btn-direct-save-img" style="background:#f8fafc;color:#0f172a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;">📥 사진 저장</button>
+            <button type="button" id="btn-direct-share-img" style="background:#10b981;color:#022c22;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;">💬 카톡 공유</button>
           </div>
         `;
         document.body.appendChild(fullView);
+
+        // 버튼 클릭 이벤트 직접 연결 (HTML onclick 차단 방지)
+        document.getElementById('btn-direct-save-img').addEventListener('click', function() {
+          if (!currentReportDataUrl) return alert('이미지가 준비되지 않았습니다.');
+          const a = document.createElement('a');
+          a.href = currentReportDataUrl;
+          a.download = currentReportFileName || '동문자율방범대_결산보고서.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+
+        document.getElementById('btn-direct-share-img').addEventListener('click', async function() {
+          try {
+            if (!currentReportDataUrl) return alert('이미지가 준비되지 않았습니다.');
+            // DataURL에서 즉시 Blob 생성하여 브라우저 보안 차단 우회
+            const res = await fetch(currentReportDataUrl);
+            const blob = await res.blob();
+            const file = new File([blob], currentReportFileName || '동문자율방범대_결산보고서.jpg', { type: 'image/jpeg' });
+
+            if (navigator.share) {
+              await navigator.share({
+                files: [file],
+                title: '동문자율방범대 결산 보고서'
+              });
+            } else {
+              alert('이 브라우저에서는 공유 창을 지원하지 않습니다. 왼쪽 [📥 사진 저장] 버튼을 눌러 저장한 뒤 카톡으로 보내주세요.');
+            }
+          } catch (err) {
+            if (err.name !== 'AbortError') {
+              alert('공유 창을 열 수 없는 환경입니다. 왼쪽 [📥 사진 저장] 버튼을 누르거나 위 사진을 1초간 길게 눌러 저장해 주세요.');
+            }
+          }
+        });
       }
       document.getElementById('fullscreen-report-img').src = currentReportDataUrl;
       fullView.style.display = 'flex';
-    }
-
-    async function shareOrSaveReportImage() {
-      if (currentReportBlob && navigator.share && navigator.canShare) {
-        try {
-          const file = new File([currentReportBlob], currentReportFileName, { type: 'image/jpeg' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: '동문자율방범대 결산 보고서'
-            });
-            return;
-          }
-        } catch (e) {
-          if (e.name === 'AbortError') return;
-        }
-      }
-      alert('카톡 내부 창에서는 보안상 아래 초록 버튼 대신,\n\n위 결산서 사진 위를 손가락으로 1초간 꾹 누르시면 뜨는 [이미지 저장] 또는 [이미지 공유]를 선택해 주세요!');
     }
 
 
