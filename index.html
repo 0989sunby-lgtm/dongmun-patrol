@@ -438,7 +438,7 @@
     <!-- 탭 3: 행사 예산 · 특별 정산 관리 -->
     <section id="section-events" class="hidden space-y-4">
       <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-3">
-        <h3 class="text-sm font-extrabold text-slate-900">➕ 신규 행사 등록 (장부 등록 시 구분 항목으로 자동 연동 · 카드 클릭 시 수정 가능)</h3>
+        <h3 class="text-sm font-extrabold text-slate-900">➕ 신규 행사 등록 (각 행사 카드에서 세부 수입·지출 내역 조회 및 직접 추가 가능)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
           <div class="sm:col-span-4">
             <label class="block text-slate-500 font-semibold mb-1">행사명 *</label>
@@ -464,7 +464,7 @@
         </div>
       </div>
 
-      <div id="events-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="events-list-grid" class="grid grid-cols-1 gap-4"></div>
     </section>
 
   </main>
@@ -759,6 +759,7 @@
     window.isA4Landscape = false;
     window.currentReportMode = 'monthly';
     window.selectedMemberGroup = 'regular';
+    window.expandedEventIds = {};
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -1804,9 +1805,11 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    // 행사 예산 · 특별 정산 (공백 무시 유연 매칭 + 클릭 수정)
+    // 행사 예산 · 특별 정산 (공백 무시 유연 매칭 + 카드 내 세부 내역 펼치기 & 빠른 추가)
     function getEventCalcStats(ev) {
-      const relatedTxs = (appData.transactions || []).filter(t => isSameEventCategory(t.category, ev.title));
+      const relatedTxs = (appData.transactions || [])
+        .filter(t => isSameEventCategory(t.category, ev.title))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const income = relatedTxs
         .filter(t => t.type !== 'expense')
         .reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -1818,6 +1821,43 @@
       return { relatedTxs, budget, income, expense, netRemain };
     }
 
+    function toggleEventDetails(evId) {
+      expandedEventIds[evId] = !expandedEventIds[evId];
+      renderEventsList();
+    }
+
+    async function addEventTransactionInline(evId) {
+      if (!isAdmin) return alert('관리자 인증 후 항목을 추가할 수 있습니다.');
+      const ev = (appData.events || []).find(item => item.id === evId);
+      if (!ev) return;
+
+      const date = document.getElementById(`ev-tx-date-${evId}`)?.value || '';
+      const type = document.getElementById(`ev-tx-type-${evId}`)?.value || 'expense';
+      const title = (document.getElementById(`ev-tx-title-${evId}`)?.value || '').trim();
+      const amount = Number(document.getElementById(`ev-tx-amount-${evId}`)?.value || 0);
+      const memo = (document.getElementById(`ev-tx-memo-${evId}`)?.value || '').trim();
+
+      if (!date || !title || !amount) {
+        return alert('일자, 항목/찬조자명, 금액을 모두 입력해 주세요.');
+      }
+
+      appData.transactions.push({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        date,
+        type,
+        category: normalizeTextKey(ev.title),
+        title,
+        amount,
+        memo,
+        receiptId: '',
+        receiptBase64: ''
+      });
+
+      expandedEventIds[evId] = true;
+      await saveToCloud();
+      showToast(`✅ [${ev.title}] 정산 내역이 추가되었습니다.`);
+    }
+
     function renderEventsList() {
       const grid = document.getElementById('events-list-grid');
       if (!grid) return;
@@ -1827,32 +1867,132 @@
         return;
       }
 
+      const defaultDate = new Date().toISOString().slice(0, 10);
+
       grid.innerHTML = events.map(ev => {
         const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
+        const isExpanded = Boolean(expandedEventIds[ev.id]);
+
+        const detailRowsHtml = relatedTxs.length > 0
+          ? relatedTxs.map((tx, idx) => {
+              const isExp = tx.type === 'expense';
+              const typeBadge = isExp
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">지출</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${tx.type === 'donation' ? '찬조' : '수입'}</span>`;
+              return `
+                <tr onclick="openEditTransactionModal('${tx.id}')" class="hover:bg-slate-50 transition ${isAdmin ? 'cursor-pointer' : ''}">
+                  <td class="py-2 px-2.5 text-center text-slate-400">${idx + 1}</td>
+                  <td class="py-2 px-2.5 font-mono text-slate-600 whitespace-nowrap">${tx.date || '-'}</td>
+                  <td class="py-2 px-2.5 text-center whitespace-nowrap">${typeBadge}</td>
+                  <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${tx.title}</td>
+                  <td class="py-2 px-2.5 text-slate-600">${tx.memo || '-'}</td>
+                  <td class="py-2 px-2.5 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
+                    ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
+                  </td>
+                  <td onclick="event.stopPropagation()" class="admin-only ${isAdmin ? '' : 'hidden'} py-2 px-2.5 text-center whitespace-nowrap space-x-1">
+                    <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="text-indigo-600 hover:underline font-bold cursor-pointer">수정</button>
+                    <button type="button" onclick="deleteTransaction('${tx.id}')" class="text-rose-500 hover:underline font-bold cursor-pointer">삭제</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">이 행사에 등록된 세부 수입·지출 내역이 아직 없습니다.</td></tr>`;
+
+        const expandedPanelHtml = isExpanded ? `
+          <div class="mt-3 pt-3 border-t border-slate-200 space-y-3">
+            <div class="admin-only ${isAdmin ? '' : 'hidden'} bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-indigo-950">➕ [${ev.title}] 수입 · 찬조 · 지출 바로 추가</span>
+                <span class="text-[11px] text-indigo-700">등록 즉시 이 행사 결산에 반영됩니다</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+                <div class="sm:col-span-2">
+                  <input type="date" id="ev-tx-date-${ev.id}" value="${ev.date || defaultDate}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-medium" />
+                </div>
+                <div class="sm:col-span-2">
+                  <select id="ev-tx-type-${ev.id}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                    <option value="expense">지출 (-)</option>
+                    <option value="donation">특별찬조 (+)</option>
+                    <option value="dues">기타수입 (+)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <input type="text" id="ev-tx-title-${ev.id}" placeholder="항목 / 찬조자명 *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                </div>
+                <div class="sm:col-span-2">
+                  <input type="number" id="ev-tx-amount-${ev.id}" placeholder="금액(원) *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <input type="text" id="ev-tx-memo-${ev.id}" placeholder="메모 (선택)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                </div>
+                <div class="sm:col-span-1">
+                  <button type="button" onclick="addEventTransactionInline('${ev.id}')" class="w-full h-full py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">
+                    + 추가
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                    <th class="py-2 px-2.5 text-center w-10">No</th>
+                    <th class="py-2 px-2.5 w-24">일자</th>
+                    <th class="py-2 px-2.5 text-center w-16">구분</th>
+                    <th class="py-2 px-2.5 w-44">항목 / 찬조자</th>
+                    <th class="py-2 px-2.5">세부 내역 메모</th>
+                    <th class="py-2 px-2.5 text-right w-28">금액</th>
+                    <th class="admin-only ${isAdmin ? '' : 'hidden'} py-2 px-2.5 text-center w-20">관리</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${detailRowsHtml}
+                </tbody>
+                <tfoot class="bg-slate-50 border-t border-slate-200 font-extrabold text-xs">
+                  <tr>
+                    <td colspan="4" class="py-2 px-2.5 text-slate-700">세부 정산 소계 (${relatedTxs.length}건)</td>
+                    <td class="py-2 px-2.5 text-slate-600">
+                      찬조·수입 <span class="text-emerald-700">+${formatKRW(income)}</span> / 지출 <span class="text-rose-600">-${formatKRW(expense)}</span>
+                    </td>
+                    <td class="py-2 px-2.5 text-right ${netRemain >= 0 ? 'text-indigo-700' : 'text-rose-600'}">
+                      잔액 ${formatKRW(netRemain)}
+                    </td>
+                    <td class="admin-only ${isAdmin ? '' : 'hidden'}"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        ` : '';
 
         return `
-          <div onclick="openEditEventModal('${ev.id}')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-indigo-400 hover:shadow-md transition space-y-2 cursor-pointer">
-            <div class="flex items-start justify-between gap-2">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border ${isExpanded ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-slate-200'} transition space-y-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] font-bold text-indigo-600">${ev.date || '일정 미정'}</span>
-                  <span class="text-[11px] font-semibold text-slate-400">· 정산내역 ${relatedTxs.length}건</span>
+                  <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">정산내역 ${relatedTxs.length}건</span>
                 </div>
-                <h4 class="text-base font-extrabold text-slate-900 mt-0.5">${ev.title}</h4>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">${ev.title}</h4>
               </div>
-              <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
-                <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer">📄 결산서</button>
-                <button type="button" onclick="openEditEventModal('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">✎ 수정</button>
-                <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleEventDetails('${ev.id}')" class="px-3 py-1.5 rounded-lg ${isExpanded ? 'bg-slate-900 text-white' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300'} text-xs font-extrabold cursor-pointer">
+                  ${isExpanded ? '▲ 내역 접기' : `📋 내역 펼쳐보기 (${relatedTxs.length})`}
+                </button>
+                <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer">📄 결산서</button>
+                <button type="button" onclick="openEditEventModal('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">✎ 행사수정</button>
+                <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
               </div>
             </div>
             <p class="text-xs text-slate-500">${ev.memo || '-'}</p>
-            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div><span class="text-slate-400 block">예산</span><strong class="text-slate-800">${formatKRW(budget)}</strong></div>
-              <div><span class="text-slate-400 block">찬조·수입</span><strong class="text-emerald-600">+${formatKRW(income)}</strong></div>
-              <div><span class="text-slate-400 block">집행 지출</span><strong class="text-rose-600">-${formatKRW(expense)}</strong></div>
-              <div><span class="text-slate-400 block">정산 잔액</span><strong class="${netRemain >= 0 ? 'text-indigo-700' : 'text-rose-600'}">${formatKRW(netRemain)}</strong></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
+              <div class="bg-slate-50 rounded-xl p-2.5"><span class="text-slate-400 block">책정 예산</span><strong class="text-slate-800 text-sm">${formatKRW(budget)}</strong></div>
+              <div class="bg-emerald-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">찬조·수입 (+)</span><strong class="text-emerald-600 text-sm">+${formatKRW(income)}</strong></div>
+              <div class="bg-rose-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">집행 지출 (-)</span><strong class="text-rose-600 text-sm">-${formatKRW(expense)}</strong></div>
+              <div class="bg-indigo-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">정산 잔액</span><strong class="${netRemain >= 0 ? 'text-indigo-700' : 'text-rose-600'} text-sm">${formatKRW(netRemain)}</strong></div>
             </div>
+            ${expandedPanelHtml}
           </div>
         `;
       }).join('');
@@ -1929,7 +2069,9 @@
       const budget = Number(document.getElementById('new-event-budget').value) || 0;
       const memo = document.getElementById('new-event-memo').value.trim();
       if (!title) return alert('행사명을 입력하세요.');
-      appData.events.push({ id: 'ev_' + Date.now(), title, date, budget, memo });
+      const newId = 'ev_' + Date.now();
+      appData.events.push({ id: newId, title, date, budget, memo });
+      expandedEventIds[newId] = true;
       document.getElementById('new-event-title').value = '';
       document.getElementById('new-event-budget').value = '';
       document.getElementById('new-event-memo').value = '';
@@ -1941,6 +2083,7 @@
       if (!isAdmin) return;
       if (!confirm('이 행사를 삭제하시겠습니까?')) return;
       appData.events = appData.events.filter(e => e.id !== evId);
+      delete expandedEventIds[evId];
       await saveToCloud();
       showToast('행사가 삭제되었습니다.');
     }
