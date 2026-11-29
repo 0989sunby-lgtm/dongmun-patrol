@@ -3258,7 +3258,22 @@ async function downloadA4Image() {
     let currentReportDataUrl = '';
     let currentReportFileName = '동문자율방범대_결산보고서.jpg';
 
-function openFullScreenImageView() {
+let currentReportPngBlob = null;
+
+    function openFullScreenImageView() {
+      // 클립보드 복사용 PNG Blob을 미리 생성해 두어 버튼 터치 시 지연 없이 즉시 복사
+      if (currentReportDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          canvas.toBlob((blob) => { currentReportPngBlob = blob; }, 'image/png');
+        };
+        img.src = currentReportDataUrl;
+      }
+
       let fullView = document.getElementById('fullscreen-report-image-view');
       if (!fullView) {
         fullView = document.createElement('div');
@@ -3266,20 +3281,34 @@ function openFullScreenImageView() {
         fullView.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:2147483647;display:flex;flex-direction:column;';
         fullView.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1e293b;color:#fff;gap:8px;">
-            <span style="font-size:12px;font-weight:700;line-height:1.4;">👇 아래 결산서 사진을 1초간 길게 눌러<br><span style="color:#fde047;">[이미지 저장] 또는 [공유 → 카톡]</span>을 누르세요</span>
-            <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;">닫기 ✕</button>
+            <span style="font-size:12px;font-weight:700;line-height:1.4;">👇 사진을 길게 누르거나<br><span style="color:#fde047;">우측 [📋 사진 복사]</span>를 누르세요</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="btn-copy-img-clipboard" style="background:#38bdf8;color:#082f49;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;">📋 사진 복사</button>
+              <button type="button" onclick="document.getElementById('fullscreen-report-image-view').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;">닫기 ✕</button>
+            </div>
           </div>
           <div style="flex:1;overflow:auto;padding:14px;display:flex;align-items:flex-start;justify-content:center;">
             <img id="fullscreen-report-img" src="" alt="결산 보고서" style="width:100%;max-width:900px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);-webkit-touch-callout:default;" />
           </div>
         `;
         document.body.appendChild(fullView);
+
+        document.getElementById('btn-copy-img-clipboard').addEventListener('click', function() {
+          if (!currentReportPngBlob) {
+            return alert('이미지 준비 중입니다. 1초 후 다시 눌러주세요.');
+          }
+          // 사용자 터치 이벤트 안에서 지연 없이 동기적으로 ClipboardItem 호출
+          const item = new ClipboardItem({ 'image/png': currentReportPngBlob });
+          navigator.clipboard.write([item]).then(() => {
+            alert('📋 결산서 이미지가 클립보드에 복사되었습니다!\n카톡 채팅창 입력칸을 길게 눌러 [붙여넣기] 하세요.');
+          }).catch(() => {
+            alert('카톡 내부 창에서는 보안상 버튼 복사가 제한됩니다.\n아래 사진 위를 1초간 길게 눌러 [이미지 복사]를 선택해 주세요!');
+          });
+        });
       }
       document.getElementById('fullscreen-report-img').src = currentReportDataUrl;
       fullView.style.display = 'flex';
     }
-
-
 
 
 
