@@ -22,7 +22,7 @@
 
   <!-- 상단 헤더 -->
   <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 space-y-3">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain" />
@@ -78,7 +78,7 @@
   </header>
 
   <!-- 메인 콘텐츠 -->
-  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- 상단 요약 카드 4종 (연도 전환 시 전월·전년 이월 자동 반영) -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -119,35 +119,100 @@
       </div>
     </section>
 
-    <!-- 월별 정기대원 회비 납부 현황 (잠금 버튼 전환 후 입력 & 결산 보고서 즉시 반영) -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 id="main-dues-title" class="text-sm sm:text-base font-extrabold text-slate-900">🛡️ 당월 정기대원 회비 납부 현황</h2>
-          <span id="main-dues-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">완납 0명 / 미납 0명</span>
+    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 (요청하신 양식 적용) -->
+    <section class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">👥 정기대원 연간 회비 납부 및 미납 현황 (<span id="matrix-year-label">2026년</span> 1~<span id="matrix-cutoff-month">11</span>월 기준)</h2>
+          <p id="matrix-guide-text" class="text-xs text-slate-500 mt-0.5">현재 <strong>열람 전용 모드</strong>입니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-slate-700">₩30,000</strong>)</p>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="btn-dues-lock" onclick="toggleAdminAuth()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
-            🔒 잠금 상태 (눌러서 회비 입력)
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 직책 정렬 방식 & 표시 방식 전환 -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-bold">
+            <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer" title="대장·부대장·총무·재무·대원 순 정렬">
+              🎖️ 직책순
+            </button>
+            <button type="button" id="btn-sort-name" onclick="setMemberSortMode('name')" class="px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer" title="성명 가나다순 정렬">
+              가나다순
+            </button>
+            <span class="text-slate-300 mx-0.5">|</span>
+            <button type="button" id="btn-role-display" onclick="toggleRoleDisplayStyle()" class="px-2 py-1 rounded-md text-indigo-700 hover:bg-indigo-50 transition cursor-pointer" title="직책 배지형 / 텍스트형 전환">
+              🏷️ 배지형
+            </button>
+          </div>
+
+          <!-- 전체 / 미납자만 보기 토글 버튼 -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-bold">
+            <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer">
+              전체 (<span id="count-all-members">0</span>)
+            </button>
+            <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+              미납자 (<span id="count-unpaid-members">0</span>)
+            </button>
+          </div>
+
+          <!-- 누적 미납자 명단·금액 복사 -->
+          <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <span>📋 누적 미납자 복사</span>
           </button>
-          <button type="button" onclick="openA4Modal('monthly')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-            📄 월간 보고서
+
+          <!-- 당월 미납 안내 멘트 복사 -->
+          <button type="button" onclick="copyUnpaidNotice()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <span>💬 <span id="btn-unpaid-month">11월</span> 안내</span>
           </button>
-          <button type="button" onclick="openA4Modal('annual')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">
-            📅 연간 보고서
+
+          <!-- 관리자 전용: 수정 잠금 해제 및 대원 추가 -->
+          <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <span>🔒 수정 잠금 중</span>
+          </button>
+          <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs">
+            <span>+ 대원 추가</span>
           </button>
         </div>
       </div>
-      <p id="main-dues-guide" class="text-[11px] text-slate-500">
-        ※ 상단 연도·월을 선택하면 해당 월의 회비 현황을 조회·입력할 수 있습니다. [🔒 잠금 상태] 버튼을 눌러 해제 후 대원 카드를 터치하세요.
-      </p>
-      <div id="main-dues-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2"></div>
+
+      <!-- 미납 집계 요약 배너 -->
+      <div id="unpaid-summary-bar" class="mb-4 px-4 py-2.5 rounded-xl bg-rose-50/80 border border-rose-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-rose-900 font-semibold">
+          <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 11월</strong> 누적 미납 집계:</span>
+          <span id="unpaid-bar-stats" class="font-extrabold text-rose-700">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
+        </div>
+        <span class="text-[11px] text-rose-600">* 직책 클릭 시(관리자 모드) 대원 이름·직책을 바로 수정할 수 있습니다.</span>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left border-collapse min-w-[940px]">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+              <th class="py-3 px-3 font-bold sticky left-0 bg-slate-50 z-10 w-40">대원명 / 직책</th>
+              <th class="py-3 px-1 text-center font-semibold">1월</th>
+              <th class="py-3 px-1 text-center font-semibold">2월</th>
+              <th class="py-3 px-1 text-center font-semibold">3월</th>
+              <th class="py-3 px-1 text-center font-semibold">4월</th>
+              <th class="py-3 px-1 text-center font-semibold">5월</th>
+              <th class="py-3 px-1 text-center font-semibold">6월</th>
+              <th class="py-3 px-1 text-center font-semibold">7월</th>
+              <th class="py-3 px-1 text-center font-semibold">8월</th>
+              <th class="py-3 px-1 text-center font-semibold">9월</th>
+              <th class="py-3 px-1 text-center font-semibold">10월</th>
+              <th class="py-3 px-1 text-center font-semibold">11월</th>
+              <th class="py-3 px-1 text-center font-semibold">12월</th>
+              <th class="py-3 px-2.5 text-right font-bold w-24 text-emerald-700">납부합계</th>
+              <th class="py-3 px-2 text-center font-bold w-20 text-rose-700 bg-rose-50/60">미납개월</th>
+              <th class="py-3 px-2.5 text-right font-bold w-24 text-rose-700 bg-rose-50/60">미납액</th>
+              <th id="th-member-manage" class="admin-only hidden py-3 px-2 text-center font-semibold w-14">관리</th>
+            </tr>
+          </thead>
+          <tbody id="member-matrix-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 메인 탭 메뉴 -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
       <button type="button" id="main-tab-ledger" onclick="switchMainTab('ledger')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold cursor-pointer">
-        📒 일반 · 행사 장부 내역
+        📒 일반 · 행사 장부 내역 (가로 넓게 보기)
       </button>
       <button type="button" id="main-tab-members" onclick="switchMainTab('members')" class="px-4 py-2 rounded-xl bg-white text-slate-600 border border-slate-200 text-xs sm:text-sm font-bold cursor-pointer">
         👥 대원 · 자문위원 명단 & 카톡 공지
@@ -157,10 +222,14 @@
       </button>
     </div>
 
-    <!-- 탭 1: 일반 · 행사 입출금 장부 내역 -->
+    <!-- 탭 1: 일반 · 행사 입출금 장부 내역 (가로 전체 폭 배치) -->
     <section id="section-ledger" class="space-y-4">
-      <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-3">
-        <h2 class="text-sm font-extrabold text-slate-900">➕ 수입 · 찬조 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
+      <!-- 상단: 수입 · 찬조 · 지출 내역 가로 등록 폼 (관리자 인증 시 표시) -->
+      <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-indigo-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 찬조 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
+          <span class="text-xs text-slate-500">가로 일렬 입력 후 등록하면 아래 통합 장부에 즉시 반영됩니다.</span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
           <div class="sm:col-span-2">
             <label class="block text-slate-500 font-semibold mb-1">일자</label>
@@ -205,22 +274,66 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <h3 id="ledger-list-title" class="text-sm font-extrabold text-slate-900">당월 입출금 내역</h3>
-          <span id="ledger-count-badge" class="text-xs text-slate-500 font-semibold">총 0건</span>
+      <!-- 하단: 전체 가로 폭(12열 전체) 통합 입출금 검색 및 장부 테이블 -->
+      <div class="w-full bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="ledger-list-title" class="text-base sm:text-lg font-extrabold text-slate-900">당월 입출금 내역</h3>
+            <p id="ledger-search-scope-label" class="text-xs text-slate-500 mt-0.5">기준: 2026년 11월 내역 (기간·키워드 입력 시 전체 기간 검색 가능)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ledger-count-badge" class="text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg font-bold">총 0건</span>
+            <button type="button" onclick="exportCSV('filtered')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">
+              📥 조회결과 엑셀 저장
+            </button>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+
+        <!-- 가로형 키워드 · 기간별 · 구분 필터 바 -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+            <div class="relative flex-1 min-w-[180px] max-w-xs">
+              <input type="text" id="search-keyword" oninput="renderLedgerTable()" placeholder="🔍 항목, 찬조자, 메모 검색..." class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-7 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
+              <button type="button" onclick="resetLedgerSearch()" title="검색 초기화" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer">✕</button>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <input type="date" id="search-start-date" onchange="renderLedgerTable()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-emerald-500" />
+              <span class="text-slate-400 font-bold">~</span>
+              <input type="date" id="search-end-date" onchange="renderLedgerTable()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-emerald-500" />
+            </div>
+            <button type="button" onclick="resetLedgerSearch()" class="py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
+              당월 초기화
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-lg text-xs font-semibold">
+              <button type="button" onclick="setLedgerFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs cursor-pointer">전체</button>
+              <button type="button" onclick="setLedgerFilter('dues')" id="filter-dues" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">회비</button>
+              <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">찬조</button>
+              <button type="button" onclick="setLedgerFilter('expense')" id="filter-expense" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">지출</button>
+            </div>
+
+            <div id="search-result-summary" class="text-xs font-bold text-slate-700 flex flex-wrap items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+              <span>조회 0건</span>
+              <span class="text-emerald-700">수입 +₩0</span>
+              <span class="text-rose-600">지출 -₩0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 가로형 넓은 입출금 테이블 -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[760px]">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
-                <th class="py-2.5 px-3">일자</th>
-                <th class="py-2.5 px-3">구분</th>
-                <th class="py-2.5 px-3">항목 / 찬조자</th>
-                <th class="py-2.5 px-3">세부 내역</th>
-                <th class="py-2.5 px-3 text-right">금액</th>
-                <th class="py-2.5 px-3 text-center">영수증</th>
-                <th class="admin-only hidden py-2.5 px-3 text-center">관리</th>
+                <th class="py-3 px-4 w-28">일자</th>
+                <th class="py-3 px-4 w-36">구분 / 분류</th>
+                <th class="py-3 px-4 w-56">항목 / 찬조자</th>
+                <th class="py-3 px-4">세부 내역 메모</th>
+                <th class="py-3 px-4 text-right w-36">금액</th>
+                <th class="py-3 px-4 text-center w-24">영수증</th>
+                <th class="admin-only hidden py-3 px-4 text-center w-20">관리</th>
               </tr>
             </thead>
             <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
@@ -231,8 +344,6 @@
 
     <!-- 탭 2: 대원 / 자문위원 드롭다운 선택, 명단(이름·직책·전화번호·비고), 전용 카톡 공지사항 -->
     <section id="section-members" class="hidden space-y-4">
-
-      <!-- 상단 그룹 선택 드롭다운 바 -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <label for="select-member-group" class="text-xs sm:text-sm font-extrabold text-slate-800">대상 선택:</label>
@@ -263,14 +374,13 @@
 
         <textarea id="group-notice-textarea" rows="5" readonly placeholder="관리자 인증 후 공지사항을 작성하고 [💾 공지 저장 · 수정]을 누르면 영구 저장됩니다." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs sm:text-sm leading-relaxed text-slate-800 focus:outline-none focus:border-indigo-500"></textarea>
 
-        <!-- 과거 저장한 공지 이력 목록 -->
         <div id="notice-history-wrap" class="space-y-1.5 pt-1 border-t border-slate-100">
           <p class="text-[11px] font-bold text-slate-500">🗂️ 저장된 공지 기록 (클릭하면 본문으로 불러와 수정·복사할 수 있습니다)</p>
           <div id="notice-history-list" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
-      <!-- 관리자 전용: 인원 추가 폼 (이름, 직책, 전화번호, 비고) -->
+      <!-- 관리자 전용: 인원 추가 폼 -->
       <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
         <h3 id="add-member-form-title" class="text-sm font-extrabold text-slate-900">➕ 정기대원 신규 등록</h3>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
@@ -298,11 +408,11 @@
         </div>
       </div>
 
-      <!-- 명단 테이블 (이름 · 직책 · 전화번호 · 비고 + 정기대원일 경우 당월 회비 납부 상태) -->
+      <!-- 명단 테이블 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">정기대원 명단 및 당월 회비 현황</h3>
-          <span id="member-list-guide" class="text-xs text-slate-500">관리자 인증 후 납부 버튼 클릭 시 완납/미납이 전환되며, 정보 수정이 가능합니다.</span>
+          <span id="member-list-guide" class="text-xs text-slate-500">관리자 인증 후 정보 수정 및 회비 상태 확인이 가능합니다.</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -357,11 +467,11 @@
 
   </main>
 
-  <!-- 인원 정보 수정 모달 -->
+  <!-- 인원 정보 수정 / 빠른 추가 모달 -->
   <div id="edit-member-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="text-base font-extrabold text-slate-900">✏️ 명단 정보 수정</h3>
+        <h3 id="edit-member-modal-title" class="text-base font-extrabold text-slate-900">✏️ 명단 정보 수정</h3>
         <button type="button" onclick="document.getElementById('edit-member-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
       </div>
       <input type="hidden" id="edit-member-id" />
@@ -378,6 +488,15 @@
       </div>
       <div>
         <label class="block font-bold text-slate-600 mb-1">직책</label>
+        <div class="flex flex-wrap gap-1 mb-1.5">
+          <button type="button" onclick="document.getElementById('edit-member-role').value='대장'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">대장</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='부대장'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">부대장</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='사무국장'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">사무국장</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='총무'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">총무</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='재무'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">재무</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='순찰팀장'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">순찰팀장</button>
+          <button type="button" onclick="document.getElementById('edit-member-role').value='대원'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">대원</button>
+        </div>
         <input type="text" id="edit-member-role" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
       <div>
@@ -389,7 +508,7 @@
         <input type="text" id="edit-member-note" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
       <button type="button" onclick="saveEditedMember()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm cursor-pointer">
-        수정 내용 저장하기
+        저장하기
       </button>
     </div>
   </div>
@@ -484,7 +603,7 @@
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCUM-oNVxWiUZ1jog6NVfL0ITaAgI-dJoY",
@@ -546,6 +665,11 @@
     window.currentYear = now.getFullYear();
     window.currentMonth = now.getMonth() + 1;
     window.isAdmin = false;
+    window.isMatrixLocked = true;
+    window.memberSortMode = 'role';      // 'role' | 'name'
+    window.roleDisplayStyle = 'badge';   // 'badge' | 'text'
+    window.memberFilterMode = 'all';     // 'all' | 'unpaid'
+    window.ledgerFilter = 'all';         // 'all' | 'dues' | 'donation' | 'expense'
     window.isA4Landscape = false;
     window.currentReportMode = 'monthly';
     window.selectedMemberGroup = 'regular';
@@ -655,29 +779,12 @@
       }, 3000);
     }
 
-    function updateLockButtonsUI() {
-      const topBtn = document.getElementById('btn-admin-toggle');
-      const duesLockBtn = document.getElementById('btn-dues-lock');
-      if (isAdmin) {
-        if (topBtn) topBtn.textContent = '🔓 관리자 인증됨 (잠그기)';
-        if (duesLockBtn) {
-          duesLockBtn.textContent = '🔓 입력 가능 (눌러서 잠금)';
-          duesLockBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer';
-        }
-      } else {
-        if (topBtn) topBtn.textContent = '🔒 열람 전용 (관리자 인증)';
-        if (duesLockBtn) {
-          duesLockBtn.textContent = '🔒 잠금 상태 (눌러서 회비 입력)';
-          duesLockBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer';
-        }
-      }
-    }
-
     function toggleAdminAuth() {
       const noticeArea = document.getElementById('group-notice-textarea');
       if (isAdmin) {
         isAdmin = false;
-        updateLockButtonsUI();
+        isMatrixLocked = true;
+        document.getElementById('btn-admin-toggle').textContent = '🔒 열람 전용 (관리자 인증)';
         document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
         if (noticeArea) {
           noticeArea.readOnly = true;
@@ -685,14 +792,15 @@
           noticeArea.classList.remove('bg-white');
         }
         renderAll();
-        showToast('잠금(열람 전용) 모드로 전환되었습니다.');
+        showToast('열람 전용 모드로 전환되었습니다.');
         return;
       }
       const pin = prompt('관리자 비밀번호를 입력하세요:');
       if (pin === null) return;
       if (pin === String(appData.settings.adminPin || '2636')) {
         isAdmin = true;
-        updateLockButtonsUI();
+        isMatrixLocked = true;
+        document.getElementById('btn-admin-toggle').textContent = '🔓 관리자 인증됨 (잠그기)';
         document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
         if (noticeArea) {
           noticeArea.readOnly = false;
@@ -700,7 +808,7 @@
           noticeArea.classList.add('bg-white');
         }
         renderAll();
-        showToast('잠금이 해제되었습니다. 대원 이름을 눌러 회비를 입력하세요.');
+        showToast('관리자 권한으로 전환되었습니다.');
       } else {
         alert('비밀번호가 일치하지 않습니다.');
       }
@@ -790,9 +898,9 @@
       document.getElementById('card-month-expense').textContent = formatKRW(summary.monthExpense);
       document.getElementById('card-expense-count').textContent = `지출 ${summary.expenseCount}건 집행`;
 
-      renderMainMonthlyDues(ymPrefix, regularMembers, paidList, paidCnt);
+      renderMemberMatrix();
       syncCategoryDropdown();
-      renderLedgerTable(ymPrefix);
+      renderLedgerTable();
       renderMembersAndNotices();
       renderEventsList();
 
@@ -801,41 +909,347 @@
       }
     }
 
-    function renderMainMonthlyDues(ymPrefix, regularMembers, paidList, paidCnt) {
-      document.getElementById('main-dues-title').textContent = `🛡️ ${currentYear}년 ${currentMonth}월 정기대원 회비 납부 현황`;
-      const unpaidCnt = regularMembers.length - paidCnt;
-      document.getElementById('main-dues-badge').textContent = `완납 ${paidCnt}명 / 미납 ${unpaidCnt}명`;
+    // =========================================================
+    // 정기대원 연간 회비 납부 및 미납 매트릭스 (요청하신 양식)
+    // =========================================================
+    function getRolePriority(role) {
+      const r = (role || '대원').trim();
+      if (r.includes('대장') && !r.includes('부대장')) return 1;
+      if (r.includes('부대장')) return 2;
+      if (r.includes('사무국장') || r.includes('사무장')) return 3;
+      if (r.includes('총무')) return 4;
+      if (r.includes('재무')) return 5;
+      if (r.includes('감사')) return 6;
+      if (r.includes('팀장') || r.includes('부장')) return 7;
+      if (r.includes('자문') || r.includes('고문')) return 8;
+      if (r === '대원') return 9;
+      return 8;
+    }
 
-      const guideEl = document.getElementById('main-dues-guide');
-      if (guideEl) {
-        guideEl.textContent = isAdmin
-          ? `🔓 입력 잠금 해제됨: 아래 대원 카드를 터치하면 ${currentYear}년 ${currentMonth}월 완납/미납이 즉시 저장되고 보고서에 반영됩니다.`
-          : `🔒 현재 잠금 상태입니다. 우측 [🔒 잠금 상태] 버튼을 눌러 비밀번호 인증 후 ${currentYear}년 ${currentMonth}월 회비를 입력하세요.`;
+    function getRoleBadgeStyle(role) {
+      const r = (role || '대원').trim();
+      if (r.includes('대장') && !r.includes('부대장')) return 'bg-slate-900 text-amber-300 border border-slate-700';
+      if (r.includes('부대장')) return 'bg-indigo-100 text-indigo-800 border border-indigo-200';
+      if (r.includes('사무') || r.includes('총무') || r.includes('재무')) return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+      if (r.includes('팀장') || r.includes('부장')) return 'bg-sky-100 text-sky-800 border border-sky-200';
+      return 'bg-slate-100 text-slate-600 border border-slate-200';
+    }
+
+    function getSortedMembers(members) {
+      const list = [...members];
+      if (memberSortMode === 'role') {
+        list.sort((a, b) => {
+          const pA = getRolePriority(a.role);
+          const pB = getRolePriority(b.role);
+          if (pA !== pB) return pA - pB;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+      } else {
+        list.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      }
+      return list;
+    }
+
+    function setMemberSortMode(mode) {
+      memberSortMode = mode;
+      const btnRole = document.getElementById('btn-sort-role');
+      const btnName = document.getElementById('btn-sort-name');
+      if (mode === 'role') {
+        btnRole.className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnName.className = 'px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        btnRole.className = 'px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnName.className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer';
+      }
+      renderMemberMatrix();
+    }
+
+    function toggleRoleDisplayStyle() {
+      roleDisplayStyle = roleDisplayStyle === 'badge' ? 'text' : 'badge';
+      const btn = document.getElementById('btn-role-display');
+      btn.textContent = roleDisplayStyle === 'badge' ? '🏷️ 배지형' : '📝 텍스트형';
+      renderMemberMatrix();
+    }
+
+    function setMemberFilter(mode) {
+      memberFilterMode = mode;
+      const btnAll = document.getElementById('btn-filter-all-members');
+      const btnUnpaid = document.getElementById('btn-filter-unpaid-members');
+      if (mode === 'all') {
+        btnAll.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnUnpaid.className = 'px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer';
+      } else {
+        btnAll.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnUnpaid.className = 'px-2.5 py-1 rounded-md bg-rose-600 text-white shadow-xs transition cursor-pointer';
+      }
+      renderMemberMatrix();
+    }
+
+    function getMemberDuesSummary(member) {
+      const fee = Number(appData.settings.monthlyFee) || 30000;
+      let paidMonthsCount = 0;
+      let unpaidMonthsCount = 0;
+      const unpaidMonthNumbers = [];
+
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
+        const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+        if (isPaid) {
+          paidMonthsCount++;
+        } else if (m <= currentMonth) {
+          unpaidMonthsCount++;
+          unpaidMonthNumbers.push(m);
+        }
       }
 
-      const grid = document.getElementById('main-dues-grid');
-      if (!grid) return;
-      if (regularMembers.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-4">등록된 정기대원이 없습니다.</p>`;
+      return {
+        paidMonthsCount,
+        yearlyPaidAmount: paidMonthsCount * fee,
+        unpaidMonthsCount,
+        unpaidAmount: unpaidMonthsCount * fee,
+        unpaidMonthNumbers
+      };
+    }
+
+    function toggleMatrixLock() {
+      if (!isAdmin) return showToast('🔒 상단 [열람 전용 (관리자 인증)]을 먼저 진행해 주세요.');
+      isMatrixLocked = !isMatrixLocked;
+      const btn = document.getElementById('btn-matrix-lock');
+      if (isMatrixLocked) {
+        btn.innerHTML = '<span>🔒 수정 잠금 중</span>';
+        btn.className = 'admin-only inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        showToast('🔒 회비 납부 현황 표가 잠겼습니다.');
+      } else {
+        btn.innerHTML = '<span>🔓 수정 가능 (잠금)</span>';
+        btn.className = 'admin-only inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        showToast('🔓 이제 월별 칸을 눌러 납부 여부를 수정할 수 있습니다.');
+      }
+      renderMemberMatrix();
+    }
+
+    function renderMemberMatrix() {
+      const feeStr = formatKRW(appData.settings.monthlyFee);
+      document.getElementById('matrix-year-label').textContent = `${currentYear}년`;
+      document.getElementById('matrix-cutoff-month').textContent = `${currentMonth}`;
+      document.getElementById('btn-unpaid-month').textContent = `${currentMonth}월`;
+
+      const guideText = document.getElementById('matrix-guide-text');
+      const lockBtn = document.getElementById('btn-matrix-lock');
+      if (isAdmin) {
+        guideText.innerHTML = `납부 체크 시 <strong>[🔒 수정 잠금 중]</strong> 해제 후 클릭하세요. (1인 월 회비: <strong id="display-monthly-fee" class="text-slate-700">${feeStr}</strong>)`;
+        if (lockBtn) {
+          lockBtn.innerHTML = isMatrixLocked ? '<span>🔒 수정 잠금 중</span>' : '<span>🔓 수정 가능 (잠금)</span>';
+        }
+      } else {
+        guideText.innerHTML = `현재 <strong>열람 전용 모드</strong>입니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-slate-700">${feeStr}</strong>)`;
+      }
+
+      const tbody = document.getElementById('member-matrix-body');
+      tbody.innerHTML = '';
+
+      const sortedMembers = getSortedMembers(getRegularMembers());
+      let totalUnpaidMembers = 0;
+      let totalUnpaidMonthsSum = 0;
+      let totalUnpaidAmountSum = 0;
+
+      const enrichedMembers = sortedMembers.map(member => {
+        const stats = getMemberDuesSummary(member);
+        if (stats.unpaidMonthsCount > 0) {
+          totalUnpaidMembers++;
+          totalUnpaidMonthsSum += stats.unpaidMonthsCount;
+          totalUnpaidAmountSum += stats.unpaidAmount;
+        }
+        return { member, stats };
+      });
+
+      document.getElementById('count-all-members').textContent = String(sortedMembers.length);
+      document.getElementById('count-unpaid-members').textContent = String(totalUnpaidMembers);
+      document.getElementById('unpaid-bar-period').textContent = `${currentYear}년 1월 ~ ${currentMonth}월`;
+      document.getElementById('unpaid-bar-stats').textContent =
+        `미납 인원 ${totalUnpaidMembers}명 · 총 ${totalUnpaidMonthsSum}개월분 · 미납 합계 ${formatKRW(totalUnpaidAmountSum)}`;
+
+      const visibleList = memberFilterMode === 'unpaid'
+        ? enrichedMembers.filter(item => item.stats.unpaidMonthsCount > 0)
+        : enrichedMembers;
+
+      const colCount = isAdmin ? 17 : 16;
+
+      if (visibleList.length === 0) {
+        const emptyText = memberFilterMode === 'unpaid'
+          ? `🎉 ${currentYear}년 1월 ~ ${currentMonth}월 기준 미납자가 없습니다!`
+          : '등록된 정기대원이 없습니다.';
+        tbody.innerHTML = `<tr><td colspan="${colCount}" class="py-8 text-center text-slate-500 font-semibold text-sm">${emptyText}</td></tr>`;
         return;
       }
 
-      grid.innerHTML = regularMembers.map(m => {
-        const isPaid = paidList.includes(m.id);
-        return `
-          <button type="button" onclick="toggleMemberPayment('${m.id}', '${ymPrefix}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${isAdmin ? 'cursor-pointer active:scale-[0.98]' : 'cursor-not-allowed opacity-90'} ${isPaid ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
-            <div class="min-w-0 pr-1">
-              <p class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${m.name}</p>
-              <p class="text-[10px] text-slate-500 truncate">${m.role || '대원'}</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold shrink-0 ${isPaid ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">
-              ${isPaid ? '완납' : '미납'}
-            </span>
-          </button>
+      visibleList.forEach(({ member, stats }) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+
+        let cellsHTML = '';
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
+          const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+          const isOverdueMonth = !isPaid && m <= currentMonth;
+          const isCurrMonthCol = m === currentMonth;
+          const canEdit = isAdmin && !isMatrixLocked;
+          const lockVisualClass = canEdit
+            ? 'cursor-pointer ring-offset-1 hover:ring-2 hover:ring-slate-300'
+            : 'opacity-90 cursor-default';
+
+          let btnStyle = '';
+          if (isPaid) btnStyle = 'bg-emerald-500 text-white shadow-xs';
+          else if (isOverdueMonth) btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
+          else btnStyle = 'bg-slate-100 text-slate-400';
+
+          cellsHTML += `
+            <td class="py-2 px-1 text-center ${isCurrMonthCol ? 'bg-emerald-50/40' : ''}">
+              <button type="button" onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
+                title="${member.name} ${m}월: ${isPaid ? '완납' : (isOverdueMonth ? '미납' : '예정')}"
+                class="w-7 h-7 rounded-lg text-xs font-bold transition inline-flex items-center justify-center ${lockVisualClass} ${btnStyle}">
+                ${isPaid ? '✓' : (isOverdueMonth ? '!' : '·')}
+              </button>
+            </td>
+          `;
+        }
+
+        const roleLabel = member.role || '대원';
+        const roleHTML = roleDisplayStyle === 'badge'
+          ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${getRoleBadgeStyle(roleLabel)}">${roleLabel}</span>`
+          : `<span class="text-[11px] text-slate-500 font-medium">${roleLabel}</span>`;
+
+        const nameCellInner = roleDisplayStyle === 'badge'
+          ? `<div class="flex items-center gap-1.5 flex-wrap">
+               <span class="font-bold text-slate-900 text-sm">${member.name}</span>
+               ${roleHTML}
+             </div>`
+          : `<div class="font-bold text-slate-900 text-sm">${member.name} <span class="text-xs font-normal text-slate-500">(${roleLabel})</span></div>`;
+
+        const hasUnpaid = stats.unpaidMonthsCount > 0;
+        const unpaidMonthsBadge = hasUnpaid
+          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${stats.unpaidMonthsCount}개월</span>`
+          : `<span class="text-slate-300 text-xs font-semibold">0개월</span>`;
+
+        const unpaidAmountCell = hasUnpaid
+          ? `<span class="font-extrabold text-rose-600 text-xs">${formatKRW(stats.unpaidAmount)}</span>`
+          : `<span class="text-slate-300 text-xs">₩0</span>`;
+
+        const manageCell = isAdmin
+          ? `<td class="py-2.5 px-2 text-center space-x-1">
+               <button type="button" onclick="openEditMemberModal('${member.id}')" title="이름/직책 수정" class="text-slate-400 hover:text-indigo-600 transition cursor-pointer text-xs">✎</button>
+               <button type="button" onclick="deleteMember('${member.id}')" title="대원 삭제" class="text-slate-300 hover:text-rose-500 transition cursor-pointer text-xs">✕</button>
+             </td>`
+          : '';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 sticky left-0 bg-white z-10 border-r border-slate-100">
+            ${nameCellInner}
+          </td>
+          ${cellsHTML}
+          <td class="py-2.5 px-2.5 text-right font-bold text-emerald-700 text-xs">${formatKRW(stats.yearlyPaidAmount)}</td>
+          <td class="py-2.5 px-2 text-center bg-rose-50/30">${unpaidMonthsBadge}</td>
+          <td class="py-2.5 px-2.5 text-right bg-rose-50/30">${unpaidAmountCell}</td>
+          ${manageCell}
         `;
-      }).join('');
+        tbody.appendChild(tr);
+      });
     }
 
+    async function toggleMatrixMonthPayment(memberId, month) {
+      if (!isAdmin) {
+        showToast('🔒 열람 전용 모드입니다. 상단 [관리자 인증] 후 수정할 수 있습니다.');
+        return;
+      }
+      if (isMatrixLocked) {
+        showToast('🔒 실수 방지를 위해 잠겨 있습니다. 우측 [🔒 수정 잠금 중] 버튼을 먼저 눌러주세요.');
+        return;
+      }
+
+      const ym = `${currentYear}-${String(month).padStart(2, '0')}`;
+      if (!appData.payments) appData.payments = {};
+      if (!appData.payments[ym]) appData.payments[ym] = [];
+
+      const member = appData.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const idx = appData.payments[ym].indexOf(memberId);
+      if (idx === -1) {
+        if (!confirm(`${member.name} (${member.role || '대원'})의 ${month}월 회비(${formatKRW(appData.settings.monthlyFee)})를 [납부 완료] 처리하시겠습니까?`)) return;
+
+        appData.payments[ym].push(memberId);
+        const todayStr = `${ym}-${String(new Date().getDate()).padStart(2, '0')}`;
+        appData.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: todayStr,
+          type: 'dues',
+          category: '정기회비',
+          memberId: member.id,
+          payKey: ym,
+          title: `${member.name} 정기회비 (${month}월)`,
+          memo: `${month}월 정기회비 납부`,
+          amount: Number(appData.settings.monthlyFee)
+        });
+        showToast(`✅ ${member.name} ${month}월 회비 납부 처리 완료`);
+      } else {
+        if (!confirm(`⚠️ ${member.name}의 ${month}월 회비 납부 기록을 [미납으로 취소]하시겠습니까?`)) return;
+
+        appData.payments[ym].splice(idx, 1);
+        appData.transactions = appData.transactions.filter(
+          tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym)
+        );
+        showToast(`↩️ ${member.name} ${month}월 납부가 취소되었습니다.`);
+      }
+
+      renderAll();
+      await saveToCloud();
+    }
+
+    function copyCumulativeUnpaidList() {
+      const sortedMembers = getSortedMembers(getRegularMembers());
+      const unpaidItems = sortedMembers
+        .map(m => ({ member: m, stats: getMemberDuesSummary(m) }))
+        .filter(item => item.stats.unpaidMonthsCount > 0);
+
+      if (unpaidItems.length === 0) {
+        showToast(`🎉 ${currentYear}년 1월 ~ ${currentMonth}월 기준 누적 미납자가 없습니다!`);
+        return;
+      }
+
+      let totalMonths = 0, totalAmount = 0;
+      const lines = unpaidItems.map((item, idx) => {
+        totalMonths += item.stats.unpaidMonthsCount;
+        totalAmount += item.stats.unpaidAmount;
+        const monthsDetail = item.stats.unpaidMonthNumbers.map(m => `${m}월`).join(', ');
+        return `${idx + 1}. ${item.member.name} (${item.member.role || '대원'}) : ${item.stats.unpaidMonthsCount}개월 (${monthsDetail}) / ${formatKRW(item.stats.unpaidAmount)}`;
+      });
+
+      const text = `[${appData.settings.groupName} ${currentYear}년 회비 누적 미납 현황 (1~${currentMonth}월 기준)]\n\n` +
+        `• 미납 인원: 총 ${unpaidItems.length}명 (${totalMonths}개월분)\n` +
+        `• 미납 합계: ${formatKRW(totalAmount)}\n` +
+        `• 1인 월 회비: ${formatKRW(appData.settings.monthlyFee)}\n\n` +
+        `■ 미납 대원 명단\n` +
+        `${lines.join('\n')}\n\n` +
+        `• 입금계좌: ${appData.settings.bankAccount}\n` +
+        `확인 후 납부 부탁드립니다. 감사합니다!`;
+
+      copyTextUniversal(text, `📋 누적 미납자 명단(${unpaidItems.length}명 / ${formatKRW(totalAmount)})이 복사되었습니다!`);
+    }
+
+    function openQuickAddMemberModal() {
+      if (!isAdmin) return;
+      document.getElementById('edit-member-modal-title').textContent = '👤 정기대원 빠른 추가';
+      document.getElementById('edit-member-id').value = '';
+      document.getElementById('edit-member-group').value = 'regular';
+      document.getElementById('edit-member-name').value = '';
+      document.getElementById('edit-member-role').value = '대원';
+      document.getElementById('edit-member-phone').value = '';
+      document.getElementById('edit-member-note').value = '';
+      document.getElementById('edit-member-modal').style.display = 'flex';
+    }
+
+    // =========================================================
+    // 입출금 내역 (가로 넓게 보기 + 검색·구분 필터)
+    // =========================================================
     function syncCategoryDropdown() {
       const sel = document.getElementById('tx-category-select');
       if (!sel) return;
@@ -845,16 +1259,96 @@
       if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
     }
 
-    function renderLedgerTable(ymPrefix) {
-      document.getElementById('ledger-list-title').textContent = `${currentYear}년 ${currentMonth}월 입출금 내역`;
-      const filtered = (appData.transactions || [])
-        .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
-        .sort((a, b) => a.date.localeCompare(b.date));
+    function setLedgerFilter(filter) {
+      ledgerFilter = filter;
+      ['all', 'dues', 'donation', 'expense'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+      renderLedgerTable();
+    }
 
+    function resetLedgerSearch() {
+      document.getElementById('search-keyword').value = '';
+      document.getElementById('search-start-date').value = '';
+      document.getElementById('search-end-date').value = '';
+      setLedgerFilter('all');
+    }
+
+    function getFilteredLedgerTransactions() {
+      const keyword = (document.getElementById('search-keyword')?.value || '').trim().toLowerCase();
+      const startDate = document.getElementById('search-start-date')?.value || '';
+      const endDate = document.getElementById('search-end-date')?.value || '';
+      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+
+      const hasCustomRange = Boolean(startDate || endDate);
+      const hasKeyword = Boolean(keyword);
+
+      return (appData.transactions || [])
+        .filter(tx => {
+          if (!tx.date) return false;
+          if (hasCustomRange) {
+            if (startDate && tx.date < startDate) return false;
+            if (endDate && tx.date > endDate) return false;
+          } else if (!hasKeyword) {
+            if (!tx.date.startsWith(ymPrefix)) return false;
+          }
+
+          if (ledgerFilter !== 'all' && tx.type !== ledgerFilter) return false;
+
+          if (hasKeyword) {
+            const haystack = `${tx.title} ${tx.memo || ''} ${tx.category || ''}`.toLowerCase();
+            if (!haystack.includes(keyword)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderLedgerTable() {
+      const keyword = (document.getElementById('search-keyword')?.value || '').trim();
+      const startDate = document.getElementById('search-start-date')?.value || '';
+      const endDate = document.getElementById('search-end-date')?.value || '';
+      const scopeLabel = document.getElementById('ledger-search-scope-label');
+
+      document.getElementById('ledger-list-title').textContent = `${currentYear}년 ${currentMonth}월 입출금 내역`;
+      if (scopeLabel) {
+        if (startDate || endDate) {
+          scopeLabel.textContent = `기간 조회: ${startDate || '처음'} ~ ${endDate || '현재'} ${keyword ? `(키워드: "${keyword}")` : ''}`;
+        } else if (keyword) {
+          scopeLabel.textContent = `전체 기간 키워드 검색 결과: "${keyword}"`;
+        } else {
+          scopeLabel.textContent = `기준: ${currentYear}년 ${currentMonth}월 내역 (기간·키워드 입력 시 전체 기간 검색 가능)`;
+        }
+      }
+
+      const filtered = getFilteredLedgerTransactions();
       document.getElementById('ledger-count-badge').textContent = `총 ${filtered.length}건`;
+
+      let sumIncome = 0, sumExpense = 0;
+      filtered.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'expense') sumExpense += amt;
+        else sumIncome += amt;
+      });
+
+      const summaryEl = document.getElementById('search-result-summary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span>조회 <strong>${filtered.length}</strong>건</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-emerald-700">수입 +${formatKRW(sumIncome)}</span>
+          <span class="text-rose-600">지출 -${formatKRW(sumExpense)}</span>
+          <span class="text-slate-900">차액 ${formatKRW(sumIncome - sumExpense)}</span>
+        `;
+      }
+
       const tbody = document.getElementById('ledger-tbody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">등록된 입출금 내역이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-xs sm:text-sm">조건에 일치하는 입출금 내역이 없습니다.</td></tr>`;
         return;
       }
 
@@ -862,23 +1356,23 @@
         const isExp = tx.type === 'expense';
         const catLabel = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '찬조' : '수입'));
         const badge = isExp
-          ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">${catLabel}</span>`
-          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[11px]">${catLabel}</span>`;
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${catLabel}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">${catLabel}</span>`;
         const hasReceipt = Boolean(tx.receiptBase64 || tx.receiptId);
         const receiptBtn = hasReceipt
-          ? `<button type="button" onclick="viewReceipt('${tx.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">🧾 보기</button>`
-          : `<span class="text-slate-300 text-[11px]">-</span>`;
+          ? `<button type="button" onclick="viewReceipt('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">🧾 보기</button>`
+          : `<span class="text-slate-300 text-xs">-</span>`;
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${tx.date.slice(5)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-800">${tx.title}</td>
-            <td class="py-2.5 px-3 text-slate-500 text-xs">${tx.memo || '-'}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-600 font-mono whitespace-nowrap">${tx.date}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${badge}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${tx.title}</td>
+            <td class="py-3 px-4 text-slate-600">${tx.memo || '-'}</td>
+            <td class="py-3 px-4 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
               ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
             </td>
-            <td class="py-2.5 px-3 text-center">${receiptBtn}</td>
-            <td class="admin-only ${isAdmin ? '' : 'hidden'} py-2.5 px-3 text-center">
+            <td class="py-3 px-4 text-center whitespace-nowrap">${receiptBtn}</td>
+            <td class="admin-only ${isAdmin ? '' : 'hidden'} py-3 px-4 text-center whitespace-nowrap">
               <button type="button" onclick="deleteTransaction('${tx.id}')" class="text-rose-500 hover:underline text-xs font-bold cursor-pointer">삭제</button>
             </td>
           </tr>
@@ -886,7 +1380,7 @@
       }).join('');
     }
 
-    // 자문위원 / 정기대원 드롭다운 전환 + 명단(이름·직책·전화번호·비고) + 공지사항
+    // 자문위원 / 정기대원 드롭다운 전환 + 명단 + 공지사항
     function onMemberGroupChange() {
       selectedMemberGroup = document.getElementById('select-member-group').value;
       renderMembersAndNotices();
@@ -952,9 +1446,9 @@
           : `<span class="text-slate-300">-</span>`;
         const duesCell = isAdvisor ? '' : `
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button type="button" onclick="toggleMemberPayment('${m.id}', '${ymPrefix}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isAdmin ? 'cursor-pointer' : 'cursor-not-allowed opacity-90'} ${isPaid ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isPaid ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">
               ${isPaid ? '완납' : '미납'}
-            </button>
+            </span>
           </td>
         `;
         return `
@@ -1058,6 +1552,7 @@
       if (!isAdmin) return;
       const m = appData.members.find(item => item.id === memberId);
       if (!m) return;
+      document.getElementById('edit-member-modal-title').textContent = '✏️ 명단 정보 수정';
       document.getElementById('edit-member-id').value = m.id;
       document.getElementById('edit-member-group').value = m.group || 'regular';
       document.getElementById('edit-member-name').value = m.name || '';
@@ -1070,11 +1565,26 @@
     async function saveEditedMember() {
       if (!isAdmin) return;
       const id = document.getElementById('edit-member-id').value;
-      const m = appData.members.find(item => item.id === id);
-      if (!m) return;
-
       const name = document.getElementById('edit-member-name').value.trim();
       if (!name) return alert('이름을 입력하세요.');
+
+      if (!id) {
+        appData.members.push({
+          id: 'm_' + Date.now(),
+          group: document.getElementById('edit-member-group').value || 'regular',
+          name,
+          role: document.getElementById('edit-member-role').value.trim() || '대원',
+          phone: document.getElementById('edit-member-phone').value.trim(),
+          note: document.getElementById('edit-member-note').value.trim()
+        });
+        await saveToCloud();
+        document.getElementById('edit-member-modal').style.display = 'none';
+        showToast(`${name}님이 추가되었습니다.`);
+        return;
+      }
+
+      const m = appData.members.find(item => item.id === id);
+      if (!m) return;
 
       m.group = document.getElementById('edit-member-group').value;
       m.name = name;
@@ -1095,17 +1605,6 @@
       appData.members = appData.members.filter(item => item.id !== memberId);
       await saveToCloud();
       showToast(`${m.name}님이 삭제되었습니다.`);
-    }
-
-    async function toggleMemberPayment(memberId, targetYm) {
-      if (!isAdmin) return showToast('🔒 잠금 상태입니다. [🔒 잠금 상태] 버튼을 눌러 비밀번호 인증 후 입력해 주세요.');
-      const ymPrefix = targetYm || `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-      if (!appData.payments[ymPrefix]) appData.payments[ymPrefix] = [];
-      const idx = appData.payments[ymPrefix].indexOf(memberId);
-      if (idx > -1) appData.payments[ymPrefix].splice(idx, 1);
-      else appData.payments[ymPrefix].push(memberId);
-      renderAll();
-      await saveToCloud();
     }
 
     // 행사 관리
@@ -1236,6 +1735,14 @@
     async function deleteTransaction(txId) {
       if (!isAdmin) return;
       if (!confirm('이 내역을 삭제하시겠습니까?')) return;
+      const target = appData.transactions.find(t => t.id === txId);
+      if (target && target.type === 'dues' && target.memberId && target.payKey) {
+        const arr = appData.payments && appData.payments[target.payKey];
+        if (arr) {
+          const i = arr.indexOf(target.memberId);
+          if (i !== -1) arr.splice(i, 1);
+        }
+      }
       appData.transactions = appData.transactions.filter(t => t.id !== txId);
       await saveToCloud();
       showToast('내역이 삭제되었습니다.');
@@ -1244,7 +1751,7 @@
     function copyUnpaidNotice() {
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const regularMembers = getRegularMembers();
+      const regularMembers = getSortedMembers(getRegularMembers());
       const unpaid = regularMembers.filter(m => !paidList.includes(m.id));
 
       if (unpaid.length === 0) {
@@ -1261,19 +1768,21 @@
       copyTextUniversal(text, `💬 ${currentMonth}월 미납자 안내(${unpaid.length}명) 멘트가 복사되었습니다!`);
     }
 
-    function exportCSV() {
+    function exportCSV(scope) {
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+      const list = scope === 'filtered'
+        ? getFilteredLedgerTransactions()
+        : (appData.transactions || []).filter(tx => tx.date && tx.date.startsWith(ymPrefix));
+
       let csv = '\uFEFF일자,구분,분류,항목,세부내역,금액\n';
-      (appData.transactions || [])
-        .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
-        .forEach(tx => {
-          const typeLabel = tx.type === 'expense' ? '지출' : (tx.type === 'donation' ? '찬조' : '수입');
-          csv += `${tx.date},${typeLabel},"${tx.category || ''}","${tx.title}","${tx.memo || ''}",${tx.amount}\n`;
-        });
+      list.forEach(tx => {
+        const typeLabel = tx.type === 'expense' ? '지출' : (tx.type === 'donation' ? '찬조' : '수입');
+        csv += `${tx.date},${typeLabel},"${tx.category || ''}","${tx.title}","${tx.memo || ''}",${tx.amount}\n`;
+      });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `동문자율방범대_장부_${ymPrefix}.csv`;
+      link.download = `동문자율방범대_장부_${scope === 'filtered' ? '조회결과' : ymPrefix}.csv`;
       link.click();
     }
 
@@ -1332,7 +1841,7 @@
       showToast('설정이 저장되었습니다.');
     }
 
-    // A4 결산서 (원래 3단 구성: 수지 요약 + 정기대원 납부현황 + 세부 입출금 내역) & 연간 현황
+    // A4 결산서 & 연간 현황
     function openA4Modal(mode) {
       currentReportMode = mode || 'monthly';
       document.getElementById('a4-modal').style.display = 'flex';
@@ -1374,7 +1883,7 @@
       const area = document.getElementById('a4-print-area');
       const author = document.getElementById('report-author-input').value.trim();
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
-      const regularMembers = getRegularMembers();
+      const regularMembers = getSortedMembers(getRegularMembers());
       const footerNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
       const roles = (appData.settings.approvalRoles || '재무, 총무, 대장').split(',').map(r => r.trim()).filter(Boolean);
 
@@ -1402,7 +1911,7 @@
             const ym = `${currentYear}-${String(mo).padStart(2, '0')}`;
             const paid = (appData.payments[ym] || []).includes(m.id);
             if (paid) paidCnt++;
-            cells += `<td onclick="toggleMemberPayment('${m.id}', '${ym}')" title="잠금 해제 후 클릭 시 ${mo}월 납부/미납 전환" class="border border-slate-300 py-1.5 text-center font-bold cursor-pointer select-none hover:bg-slate-100 ${paid ? 'text-emerald-600' : 'text-rose-500'}">${paid ? '●' : '미'}</td>`;
+            cells += `<td class="border border-slate-300 py-1.5 text-center font-bold ${paid ? 'text-emerald-600' : 'text-rose-500'}">${paid ? '●' : '미'}</td>`;
           }
           const paidAmt = paidCnt * fee;
           const unpaidAmt = (12 - paidCnt) * fee;
@@ -1459,7 +1968,6 @@
         return;
       }
 
-      // 월간 정기 결산서 (1. 재정 수지 요약 + 2. 정기대원 당월 회비 납부 현황 + 3. 당월 일반 운영·특별찬조 및 지출 세부 내역)
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
@@ -1563,7 +2071,6 @@
       `;
     }
 
-    // 전체화면 고화질 결산서 뷰
     let currentReportDataUrl = '';
 
     async function downloadA4Image() {
