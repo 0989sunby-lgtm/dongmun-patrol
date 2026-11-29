@@ -12,7 +12,7 @@
     @media print {
       body * { visibility: hidden; }
       #a4-print-area, #a4-print-area * { visibility: visible; }
-      #a4-print-area { position: fixed; left: 0; top: 0; width: 100% !important; max-width: none !important; margin: 0 !important; box-shadow: none !important; }
+      #a4-print-area { position: fixed; left: 0; top: 0; width: 100% !important; max-width: none !important; margin: 0 !important; box-shadow: none !important; transform: none !important; }
     }
     .a4-portrait { width: 794px; min-height: 1123px; }
     .a4-landscape { width: 1123px; min-height: 794px; }
@@ -80,7 +80,7 @@
   <!-- 메인 콘텐츠 -->
   <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- 상단 요약 카드 4종 (연도 전환 시 전월·전년 이월 자동 반영) -->
+    <!-- 상단 요약 카드 4종 -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
@@ -119,7 +119,7 @@
       </div>
     </section>
 
-    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 (요청하신 양식 적용) -->
+    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 -->
     <section class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
@@ -342,7 +342,7 @@
       </div>
     </section>
 
-    <!-- 탭 2: 대원 / 자문위원 드롭다운 선택, 명단(이름·직책·전화번호·비고), 전용 카톡 공지사항 -->
+    <!-- 탭 2: 대원 / 자문위원 드롭다운 선택, 명단(이름·직책·전화번호·비고), 전용 카톡 공지 -->
     <section id="section-members" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -513,31 +513,33 @@
     </div>
   </div>
 
-  <!-- A4 결산서 / 연간 현황 모달 -->
+  <!-- A4 결산서 / 연간 현황 모달 (모바일 화면 자동 축소 맞춤) -->
   <div id="a4-modal" class="fixed inset-0 bg-slate-900/85 z-40 hidden flex-col">
     <div class="bg-slate-950 text-white px-3 py-2.5 border-b border-slate-800">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-          <button type="button" id="tab-report-monthly" onclick="switchReportMode('monthly')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer">📄 월간 정기 결산</button>
-          <button type="button" id="tab-report-annual" onclick="switchReportMode('annual')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">📅 연간 회비 납부현황</button>
+          <button type="button" id="tab-report-monthly" onclick="switchReportMode('monthly')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer">📄 월간 정기 결산</button>
+          <button type="button" id="tab-report-annual" onclick="switchReportMode('annual')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">📅 연간 회비 납부현황</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
           <div class="inline-flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
             <span class="text-xs text-slate-300 font-medium">작성자</span>
-            <input type="text" id="report-author-input" placeholder="이름 입력" oninput="refreshReportView()" class="bg-transparent text-white text-xs font-semibold w-20 focus:outline-none border-b border-slate-500" />
+            <input type="text" id="report-author-input" placeholder="이름 입력" oninput="refreshReportView()" class="bg-transparent text-white text-xs font-semibold w-16 sm:w-20 focus:outline-none border-b border-slate-500" />
           </div>
-          <button type="button" onclick="toggleA4Orientation()" id="btn-a4-orientation" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow cursor-pointer">🔄 가로보기</button>
-          <button type="button" onclick="downloadA4Image()" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow cursor-pointer">🖼️ 이미지 저장</button>
-          <button type="button" onclick="copyKakaoSummary()" class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow cursor-pointer">💬 카톡 멘트 복사</button>
+          <button type="button" onclick="toggleA4Orientation()" id="btn-a4-orientation" class="px-2.5 sm:px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow cursor-pointer">🔄 가로보기</button>
+          <button type="button" onclick="downloadA4Image()" class="px-2.5 sm:px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow cursor-pointer">🖼️ 이미지 저장</button>
+          <button type="button" onclick="copyKakaoSummary()" class="px-2.5 sm:px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow cursor-pointer">💬 카톡 멘트 복사</button>
           <button type="button" onclick="window.print()" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold cursor-pointer">🖨️ 인쇄</button>
           <button type="button" onclick="closeA4Modal()" class="px-2.5 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer">✕</button>
         </div>
       </div>
     </div>
 
-    <div class="flex-1 overflow-auto p-3 sm:p-6 flex justify-center items-start bg-slate-800">
-      <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border"></div>
+    <div id="a4-preview-viewport" class="flex-1 overflow-auto p-3 sm:p-6 flex justify-center items-start bg-slate-800">
+      <div id="a4-scale-wrapper" class="flex justify-center">
+        <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border origin-top"></div>
+      </div>
     </div>
   </div>
 
@@ -577,15 +579,9 @@
         <label class="block font-bold text-slate-600 mb-1">결산서 하단 보고 문구</label>
         <input type="text" id="set-report-footer" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">직인 문구</label>
-          <input type="text" id="set-stamp-text" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">결재란 직책 (쉼표 구분)</label>
-          <input type="text" id="set-approval-roles" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
-        </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">직인 문구</label>
+        <input type="text" id="set-stamp-text" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
       <div>
         <label class="block font-bold text-slate-600 mb-1">관리자 인증 비밀번호</label>
@@ -628,8 +624,7 @@
         bankAccount: '농협 351-0000-0000-00 (예금주: 김진국)',
         adminPin: DEFAULT_ADMIN_PIN,
         reportFooter: '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
-        stampText: '재무/확인',
-        approvalRoles: '재무, 총무, 대장'
+        stampText: '재무/확인'
       },
       members: [
         { id: 'm1', group: 'regular', name: '김대장', role: '대장', phone: '', note: '' },
@@ -666,10 +661,10 @@
     window.currentMonth = now.getMonth() + 1;
     window.isAdmin = false;
     window.isMatrixLocked = true;
-    window.memberSortMode = 'role';      // 'role' | 'name'
-    window.roleDisplayStyle = 'badge';   // 'badge' | 'text'
-    window.memberFilterMode = 'all';     // 'all' | 'unpaid'
-    window.ledgerFilter = 'all';         // 'all' | 'dues' | 'donation' | 'expense'
+    window.memberSortMode = 'role';
+    window.roleDisplayStyle = 'badge';
+    window.memberFilterMode = 'all';
+    window.ledgerFilter = 'all';
     window.isA4Landscape = false;
     window.currentReportMode = 'monthly';
     window.selectedMemberGroup = 'regular';
@@ -909,9 +904,7 @@
       }
     }
 
-    // =========================================================
-    // 정기대원 연간 회비 납부 및 미납 매트릭스 (요청하신 양식)
-    // =========================================================
+    // 정기대원 연간 회비 납부 및 미납 매트릭스
     function getRolePriority(role) {
       const r = (role || '대원').trim();
       if (r.includes('대장') && !r.includes('부대장')) return 1;
@@ -1247,9 +1240,7 @@
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
-    // =========================================================
     // 입출금 내역 (가로 넓게 보기 + 검색·구분 필터)
-    // =========================================================
     function syncCategoryDropdown() {
       const sel = document.getElementById('tx-category-select');
       if (!sel) return;
@@ -1823,7 +1814,6 @@
       document.getElementById('set-bank-account').value = appData.settings.bankAccount;
       document.getElementById('set-report-footer').value = appData.settings.reportFooter || '';
       document.getElementById('set-stamp-text').value = appData.settings.stampText || '재무/확인';
-      document.getElementById('set-approval-roles').value = appData.settings.approvalRoles || '재무, 총무, 대장';
       document.getElementById('set-admin-pin').value = appData.settings.adminPin;
       document.getElementById('settings-modal').style.display = 'flex';
     }
@@ -1834,14 +1824,38 @@
       appData.settings.bankAccount = document.getElementById('set-bank-account').value.trim();
       appData.settings.reportFooter = document.getElementById('set-report-footer').value.trim();
       appData.settings.stampText = document.getElementById('set-stamp-text').value.trim() || '재무/확인';
-      appData.settings.approvalRoles = document.getElementById('set-approval-roles').value.trim() || '재무, 총무, 대장';
       appData.settings.adminPin = document.getElementById('set-admin-pin').value.trim() || '2636';
       await saveToCloud();
       document.getElementById('settings-modal').style.display = 'none';
       showToast('설정이 저장되었습니다.');
     }
 
-    // A4 결산서 & 연간 현황
+    // =========================================================
+    // A4 결산서 & 연간 현황 (결재란 제거 + 모바일 화면 맞춤)
+    // =========================================================
+    function fitA4ToMobileViewport() {
+      const area = document.getElementById('a4-print-area');
+      const wrapper = document.getElementById('a4-scale-wrapper');
+      if (!area || !wrapper || document.getElementById('a4-modal').style.display !== 'flex') return;
+
+      const baseWidth = isA4Landscape ? 1123 : 794;
+      const availableWidth = Math.max(window.innerWidth - 24, 300);
+
+      if (availableWidth < baseWidth) {
+        const scale = availableWidth / baseWidth;
+        area.style.transform = `scale(${scale})`;
+        area.style.transformOrigin = 'top center';
+        wrapper.style.width = availableWidth + 'px';
+        wrapper.style.height = Math.ceil(area.offsetHeight * scale) + 'px';
+      } else {
+        area.style.transform = 'none';
+        wrapper.style.width = baseWidth + 'px';
+        wrapper.style.height = 'auto';
+      }
+    }
+
+    window.addEventListener('resize', fitA4ToMobileViewport);
+
     function openA4Modal(mode) {
       currentReportMode = mode || 'monthly';
       document.getElementById('a4-modal').style.display = 'flex';
@@ -1855,11 +1869,11 @@
     function switchReportMode(mode) {
       currentReportMode = mode;
       document.getElementById('tab-report-monthly').className = mode === 'monthly'
-        ? 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
       document.getElementById('tab-report-annual').className = mode === 'annual'
-        ? 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
       refreshReportView();
     }
 
@@ -1885,19 +1899,6 @@
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
       const regularMembers = getSortedMembers(getRegularMembers());
       const footerNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
-      const roles = (appData.settings.approvalRoles || '재무, 총무, 대장').split(',').map(r => r.trim()).filter(Boolean);
-
-      const approvalBoxHtml = roles.length > 0 ? `
-        <table class="border-collapse border border-slate-400 text-[11px] text-center">
-          <tr>
-            <th rowspan="2" class="border border-slate-400 bg-slate-100 px-1.5 py-1 font-bold">결<br>재</th>
-            ${roles.map(r => `<th class="border border-slate-400 bg-slate-100 px-3 py-1 font-bold">${r}</th>`).join('')}
-          </tr>
-          <tr>
-            ${roles.map(() => `<td class="border border-slate-400 h-10 w-14"></td>`).join('')}
-          </tr>
-        </table>
-      ` : '';
 
       if (currentReportMode === 'annual') {
         const fee = Number(appData.settings.monthlyFee) || 30000;
@@ -1929,7 +1930,7 @@
         }).join('');
 
         area.innerHTML = `
-          <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-start gap-4">
+          <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
               <div>
@@ -1939,7 +1940,6 @@
                 ${authorHtml}
               </div>
             </div>
-            ${approvalBoxHtml}
           </div>
           <div class="mb-3 flex justify-between text-xs font-bold bg-slate-100 p-2.5 rounded-lg">
             <span>1인 월 정기회비: ${formatKRW(fee)}</span>
@@ -1965,6 +1965,7 @@
             </div>
           </div>
         `;
+        requestAnimationFrame(fitA4ToMobileViewport);
         return;
       }
 
@@ -2001,7 +2002,7 @@
       `).join('') : `<tr><td colspan="5" class="border border-slate-300 py-5 text-center text-xs text-slate-400">당월 세부 입출금 내역이 없습니다.</td></tr>`;
 
       area.innerHTML = `
-        <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-start gap-4">
+        <div class="border-b-2 border-slate-900 pb-4 mb-5 flex justify-between items-center gap-4">
           <div class="flex items-center gap-3">
             <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
             <div>
@@ -2011,7 +2012,6 @@
               ${authorHtml}
             </div>
           </div>
-          ${approvalBoxHtml}
         </div>
 
         <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. 월간 재정 수지 총괄</h3>
@@ -2069,16 +2069,19 @@
           </div>
         </div>
       `;
+      requestAnimationFrame(fitA4ToMobileViewport);
     }
 
     let currentReportDataUrl = '';
 
     async function downloadA4Image() {
       const target = document.getElementById('a4-print-area');
+      const wrapper = document.getElementById('a4-scale-wrapper');
       if (!target) return;
 
       const captureWidth = isA4Landscape ? 1123 : 794;
       const prevStyle = target.getAttribute('style') || '';
+      const prevWrapperStyle = wrapper ? (wrapper.getAttribute('style') || '') : '';
       const childBackups = [];
       target.querySelectorAll('*').forEach((el) => {
         childBackups.push({ el, style: el.getAttribute('style') || '' });
@@ -2089,6 +2092,10 @@
       target.style.setProperty('width', captureWidth + 'px', 'important');
       target.style.setProperty('min-width', captureWidth + 'px', 'important');
       target.style.setProperty('max-width', captureWidth + 'px', 'important');
+      if (wrapper) {
+        wrapper.style.setProperty('width', captureWidth + 'px', 'important');
+        wrapper.style.setProperty('height', 'auto', 'important');
+      }
 
       target.querySelectorAll('div, table, thead, tbody, tr').forEach((el) => {
         el.style.setProperty('max-width', 'none', 'important');
@@ -2099,10 +2106,12 @@
 
       const restoreAll = () => {
         target.setAttribute('style', prevStyle);
+        if (wrapper) wrapper.setAttribute('style', prevWrapperStyle);
         childBackups.forEach(({ el, style }) => {
           if (style) el.setAttribute('style', style);
           else el.removeAttribute('style');
         });
+        fitA4ToMobileViewport();
       };
 
       try {
