@@ -186,7 +186,7 @@
           <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 11월</strong> 누적 미납 집계:</span>
           <span id="unpaid-bar-stats" class="font-extrabold text-rose-700">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
         </div>
-        <span class="text-[11px] text-rose-600">* 직책 클릭 시(관리자 모드) 대원 이름·직책을 바로 수정할 수 있습니다.</span>
+        <span class="text-[11px] text-rose-600">* 총무는 정기회비 면제 대상입니다. 직책 클릭 시(관리자 모드) 대원 이름·직책을 바로 수정할 수 있습니다.</span>
       </div>
 
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -353,7 +353,7 @@
         <div class="flex items-center gap-2.5">
           <label for="select-member-group" class="text-xs sm:text-sm font-extrabold text-slate-800">대상 선택:</label>
           <select id="select-member-group" onchange="onMemberGroupChange()" class="rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 px-3.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer">
-            <option value="regular">🛡️ 정기대원 명단 · 회비 · 공지</option>
+            <option value="regular">🛡️ 정기대원 명단 · 공지</option>
             <option value="advisor">🎖️ 자문위원 명단 · 공지</option>
           </select>
         </div>
@@ -413,8 +413,8 @@
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">정기대원 명단 및 당월 회비 현황</h3>
-          <span id="member-list-guide" class="text-xs text-slate-500">관리자 인증 후 정보 수정 및 회비 상태 확인이 가능합니다.</span>
+          <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">🛡️ 정기대원 명단 (이름 · 직책 · 전화번호 · 비고)</h3>
+          <span id="member-list-guide" class="text-xs text-slate-500">관리자 인증 후 정보 수정 및 등록이 가능합니다.</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -425,7 +425,6 @@
                 <th class="py-2.5 px-3">직책</th>
                 <th class="py-2.5 px-3">전화번호</th>
                 <th class="py-2.5 px-3">비고</th>
-          
                 <th class="admin-only hidden py-2.5 px-3 text-center">수정 / 삭제</th>
               </tr>
             </thead>
@@ -469,7 +468,7 @@
 
   </main>
 
-  <!-- 입출금 장부 항목 수정 모달 -->
+  <!-- 입출금 장부 항목 수정 모달 (영수증 첨부·교체·삭제 포함) -->
   <div id="edit-tx-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex items-center justify-between border-b pb-2">
@@ -1005,10 +1004,21 @@
       return (appData.members || []).filter(m => (m.group || 'regular') === 'regular');
     }
 
+    function isDuesExemptMember(member) {
+      if (!member) return false;
+      const role = String(member.role || '').trim();
+      const note = String(member.note || '').trim();
+      return role.includes('총무') || note.includes('면제');
+    }
+
+    function getDuesTargetMembers() {
+      return getRegularMembers().filter(m => !isDuesExemptMember(m));
+    }
+
     function calculateFinancialSummary(year, month) {
       const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
-      const regularMembers = getRegularMembers();
+      const duesTargets = getDuesTargetMembers();
       let prevBalance = 0;
       let monthDues = 0;
       let monthDonation = 0;
@@ -1017,7 +1027,7 @@
       let expenseCount = 0;
 
       Object.entries(appData.payments || {}).forEach(([ym, memberIds]) => {
-        const validCount = (memberIds || []).filter(id => regularMembers.some(m => m.id === id)).length;
+        const validCount = (memberIds || []).filter(id => duesTargets.some(m => m.id === id)).length;
         const amt = validCount * fee;
         if (ym < ymPrefix) prevBalance += amt;
         else if (ym === ymPrefix) monthDues += amt;
@@ -1046,7 +1056,7 @@
       document.getElementById('header-group-name').textContent = appData.settings.groupName;
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
-      const regularMembers = getRegularMembers();
+      const duesTargets = getDuesTargetMembers();
 
       document.getElementById('label-month-dues').textContent = `${currentMonth}월 정기회비`;
       document.getElementById('label-month-donation').textContent = `${currentMonth}월 특별찬조금`;
@@ -1057,8 +1067,8 @@
       document.getElementById('card-month-dues').textContent = formatKRW(summary.monthDues);
 
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const paidCnt = regularMembers.filter(m => paidList.includes(m.id)).length;
-      const totalMembers = regularMembers.length;
+      const paidCnt = duesTargets.filter(m => paidList.includes(m.id)).length;
+      const totalMembers = duesTargets.length;
       const rate = totalMembers > 0 ? Math.round((paidCnt / totalMembers) * 100) : 0;
       document.getElementById('card-dues-rate').textContent = `완납 ${paidCnt}명 / ${totalMembers}명 (${rate}%)`;
 
@@ -1154,6 +1164,17 @@
     }
 
     function getMemberDuesSummary(member) {
+      if (isDuesExemptMember(member)) {
+        return {
+          isExempt: true,
+          paidMonthsCount: 0,
+          yearlyPaidAmount: 0,
+          unpaidMonthsCount: 0,
+          unpaidAmount: 0,
+          unpaidMonthNumbers: []
+        };
+      }
+
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       let paidMonthsCount = 0;
       let unpaidMonthsCount = 0;
@@ -1171,6 +1192,7 @@
       }
 
       return {
+        isExempt: false,
         paidMonthsCount,
         yearlyPaidAmount: paidMonthsCount * fee,
         unpaidMonthsCount,
@@ -1222,7 +1244,7 @@
 
       const enrichedMembers = sortedMembers.map(member => {
         const stats = getMemberDuesSummary(member);
-        if (stats.unpaidMonthsCount > 0) {
+        if (!stats.isExempt && stats.unpaidMonthsCount > 0) {
           totalUnpaidMembers++;
           totalUnpaidMonthsSum += stats.unpaidMonthsCount;
           totalUnpaidAmountSum += stats.unpaidAmount;
@@ -1237,7 +1259,7 @@
         `미납 인원 ${totalUnpaidMembers}명 · 총 ${totalUnpaidMonthsSum}개월분 · 미납 합계 ${formatKRW(totalUnpaidAmountSum)}`;
 
       const visibleList = memberFilterMode === 'unpaid'
-        ? enrichedMembers.filter(item => item.stats.unpaidMonthsCount > 0)
+        ? enrichedMembers.filter(item => !item.stats.isExempt && item.stats.unpaidMonthsCount > 0)
         : enrichedMembers;
 
       const colCount = isAdmin ? 17 : 16;
@@ -1252,14 +1274,25 @@
 
       visibleList.forEach(({ member, stats }) => {
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.className = stats.isExempt ? 'bg-slate-50/70 transition' : 'hover:bg-slate-50/80 transition';
 
         let cellsHTML = '';
         for (let m = 1; m <= 12; m++) {
+          const isCurrMonthCol = m === currentMonth;
+          if (stats.isExempt) {
+            cellsHTML += `
+              <td class="py-2 px-1 text-center ${isCurrMonthCol ? 'bg-emerald-50/40' : ''}">
+                <span title="${member.name} (${member.role || '총무'}): 회비 면제" class="w-7 h-7 rounded-lg text-[10px] font-bold inline-flex items-center justify-center bg-slate-100 text-slate-400 border border-slate-200/80">
+                  면제
+                </span>
+              </td>
+            `;
+            continue;
+          }
+
           const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
           const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
           const isOverdueMonth = !isPaid && m <= currentMonth;
-          const isCurrMonthCol = m === currentMonth;
           const canEdit = isAdmin && !isMatrixLocked;
           const lockVisualClass = canEdit
             ? 'cursor-pointer ring-offset-1 hover:ring-2 hover:ring-slate-300'
@@ -1294,13 +1327,21 @@
           : `<div class="font-bold text-slate-900 text-sm">${member.name} <span class="text-xs font-normal text-slate-500">(${roleLabel})</span></div>`;
 
         const hasUnpaid = stats.unpaidMonthsCount > 0;
-        const unpaidMonthsBadge = hasUnpaid
-          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${stats.unpaidMonthsCount}개월</span>`
-          : `<span class="text-slate-300 text-xs font-semibold">0개월</span>`;
+        const unpaidMonthsBadge = stats.isExempt
+          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-bold text-[11px]">면제</span>`
+          : (hasUnpaid
+              ? `<span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${stats.unpaidMonthsCount}개월</span>`
+              : `<span class="text-slate-300 text-xs font-semibold">0개월</span>`);
 
-        const unpaidAmountCell = hasUnpaid
-          ? `<span class="font-extrabold text-rose-600 text-xs">${formatKRW(stats.unpaidAmount)}</span>`
-          : `<span class="text-slate-300 text-xs">₩0</span>`;
+        const unpaidAmountCell = stats.isExempt
+          ? `<span class="text-slate-400 text-xs font-semibold">면제</span>`
+          : (hasUnpaid
+              ? `<span class="font-extrabold text-rose-600 text-xs">${formatKRW(stats.unpaidAmount)}</span>`
+              : `<span class="text-slate-300 text-xs">₩0</span>`);
+
+        const yearlyPaidCell = stats.isExempt
+          ? `<span class="text-slate-400 font-semibold">회비면제</span>`
+          : formatKRW(stats.yearlyPaidAmount);
 
         const manageCell = isAdmin
           ? `<td class="py-2.5 px-2 text-center space-x-1">
@@ -1314,7 +1355,7 @@
             ${nameCellInner}
           </td>
           ${cellsHTML}
-          <td class="py-2.5 px-2.5 text-right font-bold text-emerald-700 text-xs">${formatKRW(stats.yearlyPaidAmount)}</td>
+          <td class="py-2.5 px-2.5 text-right font-bold text-emerald-700 text-xs">${yearlyPaidCell}</td>
           <td class="py-2.5 px-2 text-center bg-rose-50/30">${unpaidMonthsBadge}</td>
           <td class="py-2.5 px-2.5 text-right bg-rose-50/30">${unpaidAmountCell}</td>
           ${manageCell}
@@ -1333,12 +1374,16 @@
         return;
       }
 
+      const member = appData.members.find(m => m.id === memberId);
+      if (!member) return;
+      if (isDuesExemptMember(member)) {
+        showToast(`${member.name} (${member.role || '총무'})님은 정기회비 면제 대상입니다.`);
+        return;
+      }
+
       const ym = `${currentYear}-${String(month).padStart(2, '0')}`;
       if (!appData.payments) appData.payments = {};
       if (!appData.payments[ym]) appData.payments[ym] = [];
-
-      const member = appData.members.find(m => m.id === memberId);
-      if (!member) return;
 
       const idx = appData.payments[ym].indexOf(memberId);
       if (idx === -1) {
@@ -1373,8 +1418,8 @@
     }
 
     function copyCumulativeUnpaidList() {
-      const sortedMembers = getSortedMembers(getRegularMembers());
-      const unpaidItems = sortedMembers
+      const duesTargets = getSortedMembers(getDuesTargetMembers());
+      const unpaidItems = duesTargets
         .map(m => ({ member: m, stats: getMemberDuesSummary(m) }))
         .filter(item => item.stats.unpaidMonthsCount > 0);
 
@@ -1746,7 +1791,7 @@
         }).join('');
       }
 
-     document.getElementById('member-list-title').textContent = isAdvisor
+      document.getElementById('member-list-title').textContent = isAdvisor
         ? '🎖️ 자문위원 명단 (이름 · 직책 · 전화번호 · 비고)'
         : '🛡️ 정기대원 명단 (이름 · 직책 · 전화번호 · 비고)';
 
@@ -2346,8 +2391,8 @@
     function copyUnpaidNotice() {
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const regularMembers = getSortedMembers(getRegularMembers());
-      const unpaid = regularMembers.filter(m => !paidList.includes(m.id));
+      const duesTargets = getSortedMembers(getDuesTargetMembers());
+      const unpaid = duesTargets.filter(m => !paidList.includes(m.id));
 
       if (unpaid.length === 0) {
         return showToast(`🎉 ${currentYear}년 ${currentMonth}월 정기회비가 전원 완납되었습니다!`);
@@ -2612,6 +2657,7 @@
       const author = document.getElementById('report-author-input').value.trim();
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
       const regularMembers = getSortedMembers(getRegularMembers());
+      const duesTargets = getDuesTargetMembers();
       const footerNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
 
       if (currentReportMode === 'event') {
@@ -2713,6 +2759,18 @@
         let totalUnpaidAll = 0;
 
         const rows = regularMembers.map((m, idx) => {
+          if (isDuesExemptMember(m)) {
+            const cells = Array.from({ length: 12 }, () => `<td class="border border-slate-300 py-1.5 text-center text-slate-400">면</td>`).join('');
+            return `
+              <tr class="text-xs bg-slate-50/60">
+                <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
+                <td class="border border-slate-300 py-1.5 px-2 font-bold whitespace-nowrap">${m.name} <span class="text-[10px] text-slate-400">(${m.role || '총무'})</span></td>
+                ${cells}
+                <td class="border border-slate-300 py-1.5 px-2 text-right text-slate-400 font-semibold">면제</td>
+                <td class="border border-slate-300 py-1.5 px-2 text-right text-slate-400 font-semibold">면제</td>
+              </tr>
+            `;
+          }
           let paidCnt = 0;
           let cells = '';
           for (let mo = 1; mo <= 12; mo++) {
@@ -2749,7 +2807,7 @@
             </div>
           </div>
           <div class="mb-3 flex justify-between text-xs font-bold bg-slate-100 p-2.5 rounded-lg">
-            <span>1인 월 정기회비: ${formatKRW(fee)}</span>
+            <span>1인 월 정기회비: ${formatKRW(fee)} (총무 면제)</span>
             <span>연간 총 납부액: <span class="text-emerald-700">${formatKRW(totalPaidAll)}</span> / 미납 합계: <span class="text-rose-600">${formatKRW(totalUnpaidAll)}</span></span>
           </div>
           <table class="w-full border-collapse border border-slate-300 text-xs">
@@ -2779,10 +2837,18 @@
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const paidCnt = regularMembers.filter(m => paidList.includes(m.id)).length;
-      const unpaidCnt = regularMembers.length - paidCnt;
+      const paidCnt = duesTargets.filter(m => paidList.includes(m.id)).length;
+      const unpaidCnt = duesTargets.length - paidCnt;
 
       const memberGridHtml = regularMembers.map(m => {
+        if (isDuesExemptMember(m)) {
+          return `
+            <div class="border border-slate-200 rounded px-2 py-1 flex items-center justify-between text-[11px] bg-slate-100/70">
+              <span class="font-bold text-slate-800">${m.name} <span class="text-slate-400 font-normal">(${m.role || '총무'})</span></span>
+              <span class="font-bold text-slate-400">면제</span>
+            </div>
+          `;
+        }
         const isPaid = paidList.includes(m.id);
         return `
           <div class="border border-slate-200 rounded px-2 py-1 flex items-center justify-between text-[11px] bg-slate-50/70">
@@ -2848,7 +2914,7 @@
 
         <div class="flex items-center justify-between mb-1.5">
           <h3 class="text-xs font-extrabold text-slate-900">▮ 2. 정기대원 당월 회비 납부 현황</h3>
-          <span class="text-[11px] font-bold text-slate-600">총 ${regularMembers.length}명 중 ${paidCnt}명 납부 (미납 ${unpaidCnt}명)</span>
+          <span class="text-[11px] font-bold text-slate-600">대상 ${duesTargets.length}명 중 ${paidCnt}명 납부 (미납 ${unpaidCnt}명 · 총무 면제)</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5 mb-5">
           ${memberGridHtml}
@@ -3002,12 +3068,12 @@
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const regularMembers = getRegularMembers();
-      const paidCnt = regularMembers.filter(m => paidList.includes(m.id)).length;
+      const duesTargets = getDuesTargetMembers();
+      const paidCnt = duesTargets.filter(m => paidList.includes(m.id)).length;
 
       const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 회비 결산 안내]\n\n` +
         `• 전월 이월금 : ${formatKRW(summary.prevBalance)}\n` +
-        `• 당월 정기회비 : +${formatKRW(summary.monthDues)} (${paidCnt}/${regularMembers.length}명 완납)\n` +
+        `• 당월 정기회비 : +${formatKRW(summary.monthDues)} (${paidCnt}/${duesTargets.length}명 완납)\n` +
         `• 당월 특별찬조 : +${formatKRW(summary.monthDonation)}\n` +
         `• 당월 총 지출 : -${formatKRW(summary.monthExpense)}\n` +
         `▶ 현재 총 잔액 : ${formatKRW(summary.currBalance)}\n\n` +
