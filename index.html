@@ -649,7 +649,7 @@
 
   <!-- 기본 설정 모달 -->
   <div id="settings-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-base font-extrabold text-slate-900">⚙️ 지대 및 회비 기본 설정</h3>
         <button type="button" onclick="document.getElementById('settings-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -678,7 +678,23 @@
         <label class="block font-bold text-slate-600 mb-1">관리자 인증 비밀번호</label>
         <input type="text" id="set-admin-pin" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
-      <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm cursor-pointer">설정 저장하기</button>
+      <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">설정 저장하기</button>
+
+      <!-- 명단 제외 데이터 초기화 영역 -->
+      <div class="pt-3 mt-2 border-t border-rose-200">
+        <div class="rounded-xl bg-rose-50/90 border border-rose-200 p-3.5 space-y-2.5">
+          <div>
+            <p class="font-extrabold text-rose-800 text-xs">⚠️ 데이터 초기화 (명단 · 기본 설정 유지)</p>
+            <p class="text-[11px] text-rose-700 mt-1 leading-relaxed">
+              등록된 <strong>정기대원 · 자문위원 명단</strong>과 <strong>기본 설정</strong>은 그대로 유지하고,
+              회비 납부 기록 · 일반 및 행사 입출금 장부 · 행사 예산/정산 · 공지사항만 모두 삭제합니다.
+            </p>
+          </div>
+          <button type="button" onclick="resetDataExceptMembers()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
+            🗑️ 명단 제외 전체 데이터 초기화 실행
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -800,9 +816,9 @@
         window.appData = {
           settings: { ...defaultData.settings, ...(data.settings || {}) },
           members: normalizedMembers,
-          events: data.events || defaultData.events,
+          events: Array.isArray(data.events) ? data.events : defaultData.events,
           payments: data.payments || {},
-          transactions: data.transactions || [],
+          transactions: Array.isArray(data.transactions) ? data.transactions : [],
           notices: {
             regular: { currentText: '', updatedAt: '', history: [], ...(data.notices?.regular || {}) },
             advisor: { currentText: '', updatedAt: '', history: [], ...(data.notices?.advisor || {}) }
@@ -889,14 +905,13 @@
         }
       }
 
-      // 기존 구조 호환: category가 '행사'/'행사비' 등으로 저장되고 항목명이나 메모에 행사명이 포함된 경우
       const catCompact = compactTextKey(tx.category);
       if (catCompact === '행사' || catCompact === '행사비' || catCompact === '특별행사' || catCompact === '행사정산') {
         const titleCompact = compactTextKey(tx.title);
         const memoCompact = compactTextKey(tx.memo);
         if (
           titleCompact.includes(evCompact) ||
-          evCompact.includes(titleCompact) && titleCompact.length >= 2 ||
+          (evCompact.includes(titleCompact) && titleCompact.length >= 2) ||
           memoCompact.includes(evCompact)
         ) {
           return true;
@@ -1386,7 +1401,7 @@
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
-    // 입출금 내역 (세부내역 메모 가로 표시 + 하단 합계 행 + 행 클릭 수정)
+    // 입출금 내역
     function syncCategoryDropdown() {
       const sel = document.getElementById('tx-category-select');
       const editSel = document.getElementById('edit-tx-category');
@@ -1859,7 +1874,7 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    // 행사 예산 · 특별 정산 (다중 필드 유연 매칭 + 영수증 첨부 + 행사별 엑셀 저장)
+    // 행사 예산 · 특별 정산
     function getEventCalcStats(ev) {
       const relatedTxs = (appData.transactions || [])
         .filter(t => isTransactionForEvent(t, ev))
@@ -2375,6 +2390,44 @@
       await saveToCloud();
       document.getElementById('settings-modal').style.display = 'none';
       showToast('설정이 저장되었습니다.');
+    }
+
+    // 명단과 기본 설정을 제외한 모든 데이터 초기화
+    async function resetDataExceptMembers() {
+      if (!isAdmin) {
+        alert('관리자 인증 후 실행할 수 있습니다.');
+        return;
+      }
+
+      const memberCount = Array.isArray(appData.members) ? appData.members.length : 0;
+      const firstConfirm = confirm(
+        `[데이터 초기화 안내]\n\n` +
+        `• 유지됨: 정기대원·자문위원 명단 (${memberCount}명) 및 기본 설정\n` +
+        `• 삭제됨: 회비 납부 체크 내역, 일반·행사 입출금 장부, 행사 예산/정산, 공지사항\n\n` +
+        `삭제된 내역은 복구할 수 없습니다. 계속 진행하시겠습니까?`
+      );
+      if (!firstConfirm) return;
+
+      const typed = prompt('실수 방지를 위해 아래 입력란에 정확히 "초기화"라고 입력해 주세요:');
+      if (typed === null) return;
+      if (typed.trim() !== '초기화') {
+        alert('입력 문구가 일치하지 않아 초기화를 취소했습니다.');
+        return;
+      }
+
+      appData.payments = {};
+      appData.transactions = [];
+      appData.events = [];
+      appData.notices = {
+        regular: { currentText: '', updatedAt: '', history: [] },
+        advisor: { currentText: '', updatedAt: '', history: [] }
+      };
+      expandedEventIds = {};
+
+      renderAll();
+      await saveToCloud();
+      document.getElementById('settings-modal').style.display = 'none';
+      showToast(`✅ 명단(${memberCount}명)과 설정을 제외한 모든 데이터가 초기화되었습니다.`);
     }
 
     // =========================================================
