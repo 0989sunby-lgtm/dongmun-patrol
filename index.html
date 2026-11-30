@@ -81,7 +81,7 @@
         </button>
         <label class="admin-only hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-semibold transition cursor-pointer">
           📂 백업 복원
-          <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
+          <input type="file" id="input-json-backup" accept=".json,application/json,text/plain" onchange="importJSONBackup(event)" class="hidden" />
         </label>
         <button type="button" onclick="openSettingsModal()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
           ⚙️ 기본 설정
@@ -2350,23 +2350,67 @@
     }
 
     function importJSONBackup(event) {
-      if (!isAdmin) return alert('관리자 인증이 필요합니다.');
-      const file = event.target.files[0];
+      const input = event.target;
+      const file = input.files && input.files[0];
       if (!file) return;
+
+      if (!isAdmin) {
+        input.value = '';
+        return alert('상단 [🔒 열람 전용 (관리자 인증)]을 먼저 완료해 주세요.');
+      }
+
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.settings || !parsed.members) throw new Error('올바른 백업 파일이 아닙니다.');
-          if (!confirm('현재 장부·명단·공지 데이터를 선택한 백업 파일 내용으로 복원하시겠습니까?')) return;
-          window.appData = parsed;
+          const rawText = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(rawText);
+
+          if (!parsed || typeof parsed !== 'object' || (!parsed.members && !parsed.settings)) {
+            throw new Error('동문자율방범대 백업(.json) 파일 형식이 아닙니다.');
+          }
+
+          const memberCnt = Array.isArray(parsed.members) ? parsed.members.length : 0;
+          const txCnt = Array.isArray(parsed.transactions) ? parsed.transactions.length : 0;
+          const evCnt = Array.isArray(parsed.events) ? parsed.events.length : 0;
+
+          const ok = confirm(
+            `[백업 파일 확인 완료]\n\n` +
+            `• 명단: ${memberCnt}명\n` +
+            `• 입출금 장부: ${txCnt}건\n` +
+            `• 행사 정산: ${evCnt}건\n\n` +
+            `현재 데이터를 이 백업 내용으로 덮어씌워 복원하시겠습니까?`
+          );
+          if (!ok) {
+            input.value = '';
+            return;
+          }
+
+          window.appData = {
+            settings: { ...appData.settings, ...(parsed.settings || {}) },
+            members: Array.isArray(parsed.members) ? parsed.members : [],
+            events: Array.isArray(parsed.events) ? parsed.events : [],
+            payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {},
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            notices: {
+              regular: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.regular || {}) },
+              advisor: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.advisor || {}) }
+            }
+          };
+
+          renderAll();
           await saveToCloud();
-          showToast('백업 데이터가 성공적으로 복원되었습니다!');
+          showToast(`✅ 복원 완료! (명단 ${memberCnt}명 · 장부 ${txCnt}건)`);
         } catch (err) {
-          alert('복원 실패: ' + err.message);
+          alert('백업 복원 실패: ' + err.message);
+        } finally {
+          input.value = '';
         }
       };
-      reader.readAsText(file);
+      reader.onerror = () => {
+        input.value = '';
+        alert('파일을 읽는 중 오류가 발생했습니다. 기본 브라우저(크롬/삼성 인터넷)에서 다시 시도해 주세요.');
+      };
+      reader.readAsText(file, 'UTF-8');
     }
 
     function openSettingsModal() {
