@@ -425,7 +425,7 @@
                 <th class="py-2.5 px-3">직책</th>
                 <th class="py-2.5 px-3">전화번호</th>
                 <th class="py-2.5 px-3">비고</th>
-                <th id="th-dues-col" class="py-2.5 px-3 text-center">당월 회비</th>
+          
                 <th class="admin-only hidden py-2.5 px-3 text-center">수정 / 삭제</th>
               </tr>
             </thead>
@@ -1746,32 +1746,21 @@
         }).join('');
       }
 
-      document.getElementById('member-list-title').textContent = isAdvisor
+     document.getElementById('member-list-title').textContent = isAdvisor
         ? '🎖️ 자문위원 명단 (이름 · 직책 · 전화번호 · 비고)'
-        : `🛡️ 정기대원 명단 및 ${currentYear}년 ${currentMonth}월 회비 현황`;
-      document.getElementById('th-dues-col').style.display = isAdvisor ? 'none' : '';
+        : '🛡️ 정기대원 명단 (이름 · 직책 · 전화번호 · 비고)';
 
-      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-      const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
       const tbody = document.getElementById('member-tbody');
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">등록된 ${groupLabel}이 없습니다. 관리자 인증 후 등록해 주세요.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">등록된 ${groupLabel}이 없습니다. 관리자 인증 후 등록해 주세요.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map((m, idx) => {
-        const isPaid = paidList.includes(m.id);
         const phoneHtml = m.phone
           ? `<a href="tel:${m.phone}" class="text-indigo-600 font-semibold hover:underline">${m.phone}</a>`
           : `<span class="text-slate-300">-</span>`;
-        const duesCell = isAdvisor ? '' : `
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isPaid ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">
-              ${isPaid ? '완납' : '미납'}
-            </span>
-          </td>
-        `;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 text-center text-slate-500">${idx + 1}</td>
@@ -1779,7 +1768,6 @@
             <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${m.role || (isAdvisor ? '자문위원' : '대원')}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${phoneHtml}</td>
             <td class="py-2.5 px-3 text-slate-600 text-xs">${m.note || '-'}</td>
-            ${duesCell}
             <td class="admin-only ${isAdmin ? '' : 'hidden'} py-2.5 px-3 text-center whitespace-nowrap space-x-1.5">
               <button type="button" onclick="openEditMemberModal('${m.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">수정</button>
               <button type="button" onclick="deleteMember('${m.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">삭제</button>
