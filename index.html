@@ -9,21 +9,6 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Noto Sans KR', sans-serif; background-color: #f2faf8; }
-    @media print {
-      body * { visibility: hidden; }
-      #a4-print-area, #a4-print-area * { visibility: visible; }
-      #a4-print-area {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-        zoom: 1 !important;
-        transform: none !important;
-      }
-    }
     .a4-portrait { width: 794px; min-height: 1123px; }
     .a4-landscape { width: 1123px; min-height: 794px; }
   </style>
@@ -434,7 +419,7 @@
           <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">🛡️ 정기대원 명단 (이름 · 직책 · 전화번호 · 비고)</h3>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-current-group-a4" onclick="openCurrentGroupRosterA4()" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">
-              🖨️ 현재 명단 A4 한 장 저장
+              🖼️ 현재 명단 A4 한 장 저장
             </button>
           </div>
         </div>
@@ -686,7 +671,6 @@
             <button type="button" onclick="toggleA4Orientation()" id="btn-a4-orientation" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow cursor-pointer">🔄 가로보기</button>
             <button type="button" onclick="downloadA4Image()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-teal-950 text-xs font-extrabold shadow cursor-pointer">🖼️ A4 한 장 이미지 저장</button>
             <button type="button" onclick="copyKakaoSummary()" id="btn-copy-kakao-report" class="px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-bold shadow cursor-pointer">💬 카톡 멘트 복사</button>
-            <button type="button" onclick="printA4Report()" class="inline-flex px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold cursor-pointer">🖨️ PDF / 인쇄</button>
           </div>
         </div>
       </div>
@@ -3485,78 +3469,6 @@
         </div>
       `;
       requestAnimationFrame(fitA4ToMobileViewport);
-    }
-
-    // PDF / 인쇄 전용 새 창 출력 함수 (로고 크기 고정 + Tailwind 로드 완료 대기 후 인쇄)
-    function printA4Report() {
-      const area = document.getElementById('a4-print-area');
-      if (!area) return;
-
-      const isLandscape = typeof isA4Landscape !== 'undefined' && isA4Landscape;
-      const printWin = window.open('', '_blank', 'width=1000,height=1200');
-
-      if (!printWin) {
-        alert('브라우저 팝업 차단이 켜져 있습니다. 주소창 우측 팝업 차단을 허용해 주세요.');
-        window.print();
-        return;
-      }
-
-      const doc = printWin.document;
-      doc.open();
-      doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>동문자율방범대 결산서 출력</title></head><body></body></html>');
-      doc.close();
-
-      const style = doc.createElement('style');
-      style.textContent = `
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-        body {
-          font-family: 'Noto Sans KR', sans-serif;
-          background: #fff;
-          margin: 0;
-          padding: 0;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        @page {
-          size: A4 ${isLandscape ? 'landscape' : 'portrait'};
-          margin: 10mm;
-        }
-        .print-wrapper {
-          width: ${isLandscape ? '1060px' : '760px'};
-          margin: 0 auto;
-          background: #fff;
-        }
-        .print-wrapper img[alt="로고"] {
-          width: 48px !important;
-          height: 48px !important;
-          max-width: 48px !important;
-          max-height: 48px !important;
-          object-fit: contain !important;
-          flex-shrink: 0 !important;
-        }
-      `;
-      doc.head.appendChild(style);
-
-      const wrapper = doc.createElement('div');
-      wrapper.className = 'print-wrapper';
-      wrapper.innerHTML = area.innerHTML;
-      doc.body.appendChild(wrapper);
-
-      const triggerPrint = () => {
-        if (printWin._printed) return;
-        printWin._printed = true;
-        setTimeout(() => {
-          printWin.focus();
-          printWin.print();
-        }, 700);
-      };
-
-      const twScript = doc.createElement('script');
-      twScript.src = 'https://cdn.tailwindcss.com';
-      twScript.onload = triggerPrint;
-      twScript.onerror = triggerPrint;
-      doc.head.appendChild(twScript);
-      setTimeout(triggerPrint, 1800);
     }
 
     let currentReportDataUrl = '';
