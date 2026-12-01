@@ -30,7 +30,7 @@
 </head>
 <body class="text-slate-800 pb-16">
 
-  <!-- 상단 헤더 (상큼한 에메랄드-민트 & 스카이블루 그라데이션) -->
+  <!-- 상단 헤더 (에메랄드-민트 & 스카이블루 그라데이션) -->
   <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -192,11 +192,11 @@
           <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 12월</strong> 누적 미납 집계:</span>
           <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
         </div>
-        <span class="text-[11px] text-teal-700 font-medium">💡 대원 이름을 누르면 개인 납부 현황(날짜 포함) 카톡 멘트가 복사됩니다.</span>
+        <span class="text-[11px] text-teal-700 font-medium">💡 대원 이름을 누르면 해당 대원의 연간 납부 현황 카톡 멘트가 복사됩니다.</span>
       </div>
 
       <div class="overflow-x-auto border border-teal-100 rounded-xl">
-        <table class="w-full text-sm text-left border-collapse min-w-[960px]">
+        <table class="w-full text-sm text-left border-collapse min-w-[1040px]">
           <thead>
             <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
               <th class="py-3 px-3 font-bold sticky left-0 bg-teal-50 z-10 w-40">대원명 / 직책</th>
@@ -490,44 +490,26 @@
 
   </main>
 
-  <!-- 회비 납부 처리 및 납부 날짜 입력/수정 모달 -->
-  <div id="dues-payment-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-xs">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 id="dues-modal-title" class="text-base font-extrabold text-slate-900">📅 정기회비 납부 등록</h3>
-        <button type="button" onclick="closeDuesPaymentModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+  <!-- 월별 회비 납부 날짜 지정 및 수정 모달 -->
+  <div id="dues-date-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="dues-date-modal-title" class="text-base font-extrabold text-slate-900">📅 회비 납부 날짜 지정</h3>
+        <button type="button" onclick="closeDuesDateModal()" class="text-slate-500 font-bold cursor-pointer">✕</button>
       </div>
-
       <input type="hidden" id="dues-modal-member-id" />
       <input type="hidden" id="dues-modal-month" />
-
-      <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-500 font-semibold">대상 대원</span>
-          <span id="dues-modal-member-label" class="font-extrabold text-slate-900 text-sm">홍길동 (대원)</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="text-slate-500 font-semibold">해당 귀속월</span>
-          <span id="dues-modal-period-label" class="font-bold text-teal-800">2026년 12월 회비</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="text-slate-500 font-semibold">납부 금액</span>
-          <span id="dues-modal-amount-label" class="font-extrabold text-emerald-700">₩30,000</span>
-        </div>
-      </div>
-
+      <p id="dues-date-modal-desc" class="text-slate-600 leading-relaxed"></p>
       <div>
-        <label for="dues-modal-date" class="block font-extrabold text-slate-700 mb-1.5">실제 입금(납부) 날짜 선택</label>
-        <input type="date" id="dues-modal-date" class="w-full rounded-xl border-2 border-teal-500 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none" />
-        <p class="text-[11px] text-slate-400 mt-1">입력하신 날짜는 입출금 장부 및 연간 회비 현황서에 함께 기록됩니다.</p>
+        <label class="block font-bold text-slate-700 mb-1">실제 입금(납부) 날짜 *</label>
+        <input type="date" id="dues-modal-date-input" class="w-full rounded-xl border-2 border-teal-500 bg-teal-50/40 px-3 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none" />
       </div>
-
       <div class="flex flex-col gap-2 pt-1">
-        <button type="button" id="dues-modal-save-btn" onclick="saveDuesPaymentWithDate()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-xs transition cursor-pointer">
-          ✓ 납부 완료 저장하기
+        <button type="button" onclick="confirmSaveDuesDate()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm shadow-xs cursor-pointer">
+          ✅ 납부 완료 / 날짜 저장
         </button>
-        <button type="button" id="dues-modal-cancel-pay-btn" onclick="cancelDuesPaymentFromModal()" class="hidden w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs transition cursor-pointer">
-          ↩️ 납부 취소 (미납으로 되돌리기)
+        <button type="button" id="btn-cancel-dues-payment" onclick="confirmCancelDuesPayment()" class="hidden w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs cursor-pointer">
+          ↩️ 미납으로 되돌리기 (납부 취소)
         </button>
       </div>
     </div>
@@ -967,6 +949,25 @@
       return '₩' + parseAmount(num).toLocaleString('ko-KR');
     }
 
+    function formatShortDate(isoDate) {
+      if (!isoDate || isoDate.length < 10) return '';
+      const m = Number(isoDate.slice(5, 7));
+      const d = Number(isoDate.slice(8, 10));
+      if (!m || !d) return '';
+      return `${m}.${d}`;
+    }
+
+    function getMemberMonthPaidDate(ym, memberId) {
+      if (appData.paymentDates && appData.paymentDates[ym] && appData.paymentDates[ym][memberId]) {
+        return appData.paymentDates[ym][memberId];
+      }
+      const matchedTx = (appData.transactions || []).find(
+        tx => tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym
+      );
+      if (matchedTx && matchedTx.date) return matchedTx.date;
+      return '';
+    }
+
     function normalizeTextKey(val) {
       return String(val || '').replace(/\s+/g, ' ').trim();
     }
@@ -978,26 +979,6 @@
     function isExpenseTx(tx) {
       const t = String(tx?.type || '').toLowerCase();
       return t === 'expense' || t === 'out' || t === '지출';
-    }
-
-    // 특정 대원·귀속월(YYYY-MM)의 납부 날짜 조회 (paymentDates 우선, 없으면 장부 내역 날짜 폴백)
-    function getMemberMonthPaidDate(memberId, ym) {
-      if (!appData.paymentDates) appData.paymentDates = {};
-      if (appData.paymentDates[ym] && appData.paymentDates[ym][memberId]) {
-        return appData.paymentDates[ym][memberId];
-      }
-      const matchedTx = (appData.transactions || []).find(
-        tx => tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym
-      );
-      return matchedTx && matchedTx.date ? matchedTx.date : '';
-    }
-
-    function formatShortMonthDay(dateStr) {
-      if (!dateStr || dateStr.length < 10) return '';
-      const mm = Number(dateStr.slice(5, 7));
-      const dd = Number(dateStr.slice(8, 10));
-      if (!mm || !dd) return '';
-      return `${mm}.${dd}`;
     }
 
     function isTransactionForEvent(tx, ev) {
@@ -1280,7 +1261,8 @@
           yearlyPaidAmount: 0,
           unpaidMonthsCount: 0,
           unpaidAmount: 0,
-          paidMonthEntries: [],
+          paidMonthNumbers: [],
+          paidMonthDetails: [],
           unpaidMonthNumbers: []
         };
       }
@@ -1288,7 +1270,8 @@
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       let paidMonthsCount = 0;
       let unpaidMonthsCount = 0;
-      const paidMonthEntries = [];
+      const paidMonthNumbers = [];
+      const paidMonthDetails = [];
       const unpaidMonthNumbers = [];
 
       for (let m = 1; m <= 12; m++) {
@@ -1296,8 +1279,10 @@
         const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
         if (isPaid) {
           paidMonthsCount++;
-          const pDate = getMemberMonthPaidDate(member.id, ym);
-          paidMonthEntries.push({ month: m, date: pDate });
+          paidMonthNumbers.push(m);
+          const pDate = getMemberMonthPaidDate(ym, member.id);
+          const shortD = formatShortDate(pDate);
+          paidMonthDetails.push(shortD ? `${m}월(${shortD})` : `${m}월`);
         } else if (m <= currentMonth) {
           unpaidMonthsCount++;
           unpaidMonthNumbers.push(m);
@@ -1310,12 +1295,12 @@
         yearlyPaidAmount: paidMonthsCount * fee,
         unpaidMonthsCount,
         unpaidAmount: unpaidMonthsCount * fee,
-        paidMonthEntries,
+        paidMonthNumbers,
+        paidMonthDetails,
         unpaidMonthNumbers
       };
     }
 
-    // 기능 1: 개인별 회비 납부 현황 원클릭 카톡 멘트 복사 (납부 날짜 포함)
     function copyIndividualMemberStatus(memberId) {
       const member = (appData.members || []).find(m => m.id === memberId);
       if (!member) return;
@@ -1326,8 +1311,8 @@
         return;
       }
 
-      const paidText = stats.paidMonthEntries.length > 0
-        ? stats.paidMonthEntries.map(item => item.date ? `${item.month}월(${formatShortMonthDay(item.date)})` : `${item.month}월`).join(', ')
+      const paidText = stats.paidMonthDetails.length > 0
+        ? stats.paidMonthDetails.join(', ')
         : '없음';
       const unpaidText = stats.unpaidMonthNumbers.length > 0
         ? stats.unpaidMonthNumbers.map(m => `${m}월`).join(', ')
@@ -1335,7 +1320,7 @@
 
       let text = `[${appData.settings.groupName} ${currentYear}년 개인별 회비 납부 안내]\n\n` +
         `• 성명: ${member.name} (${member.role || '대원'})\n` +
-        `• 납부 완료 (${stats.paidMonthsCount}개월): ${paidText} / 총 ${formatKRW(stats.yearlyPaidAmount)}\n` +
+        `• 납부 완료 (${stats.paidMonthsCount}개월): ${paidText} (${formatKRW(stats.yearlyPaidAmount)})\n` +
         `• 미납 내역 (1~${currentMonth}월 기준 ${stats.unpaidMonthsCount}개월): ${unpaidText}`;
 
       if (stats.unpaidMonthsCount > 0) {
@@ -1346,7 +1331,7 @@
         text += `\n\n${currentMonth}월까지 회비를 모두 완납해 주셔서 진심으로 감사드립니다!`;
       }
 
-      copyTextUniversal(text, `💬 ${member.name} 대원님의 개인 회비 납부 현황(날짜 포함)이 복사되었습니다!`);
+      copyTextUniversal(text, `💬 ${member.name} 대원님의 개인 회비 납부 현황이 복사되었습니다!`);
     }
 
     function toggleMatrixLock() {
@@ -1360,7 +1345,7 @@
       } else {
         btn.innerHTML = '<span>🔓 수정 가능 (잠금)</span>';
         btn.className = 'admin-only inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
-        showToast('🔓 이제 월별 칸을 눌러 납부 처리 및 납부 날짜를 입력·수정할 수 있습니다.');
+        showToast('🔓 이제 월별 칸을 눌러 납부 날짜를 입력하거나 수정할 수 있습니다.');
       }
       renderMemberMatrix();
     }
@@ -1374,7 +1359,7 @@
       const guideText = document.getElementById('matrix-guide-text');
       const lockBtn = document.getElementById('btn-matrix-lock');
       if (isAdmin) {
-        guideText.innerHTML = `<strong>[🔒 수정 잠금 중]</strong> 해제 후 월별 칸을 누르면 <strong>납부 날짜</strong>를 지정·수정할 수 있습니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">${feeStr}</strong>)`;
+        guideText.innerHTML = `납부 체크 및 납부 날짜 입력 시 <strong>[🔒 수정 잠금 중]</strong> 해제 후 월별 칸을 클릭하세요. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">${feeStr}</strong>)`;
         if (lockBtn) {
           lockBtn.innerHTML = isMatrixLocked ? '<span>🔒 수정 잠금 중</span>' : '<span>🔓 수정 가능 (잠금)</span>';
         }
@@ -1430,7 +1415,7 @@
           if (stats.isExempt) {
             cellsHTML += `
               <td class="py-2 px-1 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-                <span class="w-8 h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center bg-slate-100 text-slate-400 border border-slate-200/80">
+                <span class="min-w-[38px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center bg-slate-100 text-slate-400 border border-slate-200/80">
                   —
                 </span>
               </td>
@@ -1440,8 +1425,8 @@
 
           const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
           const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
-          const paidDateStr = isPaid ? getMemberMonthPaidDate(member.id, ym) : '';
-          const shortDate = paidDateStr ? formatShortMonthDay(paidDateStr) : '';
+          const paidDateStr = isPaid ? getMemberMonthPaidDate(ym, member.id) : '';
+          const shortDate = formatShortDate(paidDateStr);
           const isOverdueMonth = !isPaid && m <= currentMonth;
           const canEdit = isAdmin && !isMatrixLocked;
           const lockVisualClass = canEdit
@@ -1449,26 +1434,28 @@
             : 'opacity-90 cursor-default';
 
           let btnStyle = '';
-          if (isPaid) btnStyle = 'bg-emerald-500 text-white shadow-2xs';
-          else if (isOverdueMonth) btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
-          else btnStyle = 'bg-slate-100 text-slate-400';
-
-          const innerContent = isPaid
-            ? (shortDate
-                ? `<span class="leading-none text-[10px] font-extrabold">✓</span><span class="leading-none text-[8px] opacity-95 mt-0.5">${shortDate}</span>`
-                : `<span class="text-xs font-bold">✓</span>`)
-            : `<span class="text-xs font-bold">${isOverdueMonth ? '!' : '·'}</span>`;
+          let cellText = '';
+          if (isPaid) {
+            btnStyle = 'bg-emerald-500 text-white shadow-2xs';
+            cellText = shortDate ? `✓ ${shortDate}` : '✓';
+          } else if (isOverdueMonth) {
+            btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
+            cellText = '!';
+          } else {
+            btnStyle = 'bg-slate-100 text-slate-400';
+            cellText = '·';
+          }
 
           const titleText = isPaid
-            ? `${member.name} ${m}월: 완납${paidDateStr ? ` (${paidDateStr})` : ''}`
+            ? `${member.name} ${m}월: 완납${paidDateStr ? ' (' + paidDateStr + ')' : ''}`
             : `${member.name} ${m}월: ${isOverdueMonth ? '미납' : '예정'}`;
 
           cellsHTML += `
-            <td class="py-1.5 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
+            <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
               <button type="button" onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
                 title="${titleText}"
-                class="w-8 h-8 rounded-lg transition inline-flex flex-col items-center justify-center ${lockVisualClass} ${btnStyle}">
-                ${innerContent}
+                class="min-w-[40px] h-7 px-1 rounded-lg text-[11px] font-extrabold tracking-tight transition inline-flex items-center justify-center whitespace-nowrap ${lockVisualClass} ${btnStyle}">
+                ${cellText}
               </button>
             </td>
           `;
@@ -1524,7 +1511,6 @@
       });
     }
 
-    // 회비 셀 클릭 시 납부 날짜 선택·수정 모달 열기
     function toggleMatrixMonthPayment(memberId, month) {
       if (!isAdmin) {
         showToast('🔒 열람 전용 모드입니다. 상단 [관리자 인증] 후 수정할 수 있습니다.');
@@ -1543,48 +1529,36 @@
       }
 
       const ym = `${currentYear}-${String(month).padStart(2, '0')}`;
-      const isAlreadyPaid = ((appData.payments && appData.payments[ym]) || []).includes(memberId);
-      const existingDate = getMemberMonthPaidDate(memberId, ym);
-      const defaultDate = existingDate || new Date().toISOString().slice(0, 10);
+      const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(memberId);
+      const existingDate = getMemberMonthPaidDate(ym, memberId);
+      const todayIso = new Date().toISOString().slice(0, 10);
 
       document.getElementById('dues-modal-member-id').value = memberId;
       document.getElementById('dues-modal-month').value = String(month);
-      document.getElementById('dues-modal-title').textContent = isAlreadyPaid
-        ? '✏️ 회비 납부 날짜 수정 / 취소'
-        : '📅 정기회비 납부 등록';
-      document.getElementById('dues-modal-member-label').textContent = `${member.name} (${member.role || '대원'})`;
-      document.getElementById('dues-modal-period-label').textContent = `${currentYear}년 ${month}월 정기회비`;
-      document.getElementById('dues-modal-amount-label').textContent = formatKRW(appData.settings.monthlyFee);
-      document.getElementById('dues-modal-date').value = defaultDate;
+      document.getElementById('dues-date-modal-title').textContent = isPaid
+        ? `✏️ ${member.name} · ${currentYear}년 ${month}월 납부 날짜 수정`
+        : `📅 ${member.name} · ${currentYear}년 ${month}월 회비 납부 처리`;
+      document.getElementById('dues-date-modal-desc').innerHTML = `<strong>${member.name}</strong> (${member.role || '대원'})의 <strong>${currentYear}년 ${month}월 정기회비(${formatKRW(appData.settings.monthlyFee)})</strong> 실제 입금 날짜를 선택해 주세요.`;
+      document.getElementById('dues-modal-date-input').value = existingDate || todayIso;
 
-      const saveBtn = document.getElementById('dues-modal-save-btn');
-      const cancelPayBtn = document.getElementById('dues-modal-cancel-pay-btn');
+      const cancelBtn = document.getElementById('btn-cancel-dues-payment');
+      if (isPaid) cancelBtn.classList.remove('hidden');
+      else cancelBtn.classList.add('hidden');
 
-      if (isAlreadyPaid) {
-        saveBtn.textContent = '💾 납부 날짜 수정 저장';
-        cancelPayBtn.classList.remove('hidden');
-      } else {
-        saveBtn.textContent = '✓ 납부 완료 저장하기';
-        cancelPayBtn.classList.add('hidden');
-      }
-
-      document.getElementById('dues-payment-modal').style.display = 'flex';
+      document.getElementById('dues-date-modal').style.display = 'flex';
     }
 
-    function closeDuesPaymentModal() {
-      document.getElementById('dues-payment-modal').style.display = 'none';
+    function closeDuesDateModal() {
+      document.getElementById('dues-date-modal').style.display = 'none';
     }
 
-    async function saveDuesPaymentWithDate() {
+    async function confirmSaveDuesDate() {
       if (!isAdmin) return;
       const memberId = document.getElementById('dues-modal-member-id').value;
       const month = Number(document.getElementById('dues-modal-month').value);
-      const paidDate = document.getElementById('dues-modal-date').value;
+      const chosenDate = document.getElementById('dues-modal-date-input').value;
 
-      if (!paidDate) {
-        alert('납부 날짜를 선택해 주세요.');
-        return;
-      }
+      if (!chosenDate) return alert('납부 날짜를 선택해 주세요.');
 
       const member = appData.members.find(m => m.id === memberId);
       if (!member) return;
@@ -1595,39 +1569,40 @@
       if (!appData.paymentDates) appData.paymentDates = {};
       if (!appData.paymentDates[ym]) appData.paymentDates[ym] = {};
 
-      const isAlreadyPaid = appData.payments[ym].includes(memberId);
-      appData.paymentDates[ym][memberId] = paidDate;
-
-      if (!isAlreadyPaid) {
+      if (!appData.payments[ym].includes(memberId)) {
         appData.payments[ym].push(memberId);
+      }
+      appData.paymentDates[ym][memberId] = chosenDate;
+
+      const existingTx = (appData.transactions || []).find(
+        tx => tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym
+      );
+      if (existingTx) {
+        existingTx.date = chosenDate;
+        existingTx.title = `${member.name} 정기회비 (${month}월)`;
+        existingTx.memo = `${month}월 정기회비 납부 (${chosenDate})`;
+        existingTx.amount = parseAmount(appData.settings.monthlyFee);
+      } else {
         appData.transactions.unshift({
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          date: paidDate,
+          date: chosenDate,
           type: 'dues',
           category: '정기회비',
           memberId: member.id,
           payKey: ym,
           title: `${member.name} 정기회비 (${month}월)`,
-          memo: `${currentYear}년 ${month}월 정기회비 납부`,
+          memo: `${month}월 정기회비 납부 (${chosenDate})`,
           amount: parseAmount(appData.settings.monthlyFee)
         });
-        showToast(`✅ ${member.name} ${month}월 회비 납부 완료 (${paidDate})`);
-      } else {
-        const matchedTx = (appData.transactions || []).find(
-          tx => tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym
-        );
-        if (matchedTx) {
-          matchedTx.date = paidDate;
-        }
-        showToast(`📅 ${member.name} ${month}월 납부 날짜가 ${paidDate}로 수정되었습니다.`);
       }
 
-      closeDuesPaymentModal();
+      closeDuesDateModal();
       renderAll();
       await saveToCloud();
+      showToast(`✅ ${member.name} ${month}월 회비 납부일(${chosenDate}) 저장 완료`);
     }
 
-    async function cancelDuesPaymentFromModal() {
+    async function confirmCancelDuesPayment() {
       if (!isAdmin) return;
       const memberId = document.getElementById('dues-modal-member-id').value;
       const month = Number(document.getElementById('dues-modal-month').value);
@@ -1644,11 +1619,12 @@
       if (appData.paymentDates && appData.paymentDates[ym]) {
         delete appData.paymentDates[ym][memberId];
       }
+
       appData.transactions = (appData.transactions || []).filter(
         tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym)
       );
 
-      closeDuesPaymentModal();
+      closeDuesDateModal();
       renderAll();
       await saveToCloud();
       showToast(`↩️ ${member.name} ${month}월 납부가 취소되었습니다.`);
@@ -2747,7 +2723,7 @@
       };
       reader.onerror = () => {
         input.value = '';
-        alert('파일을 읽는 중 오류가 발생했습니다. 기본 브라우저(크롬/삼성 인터넷)에서 다시 시도해 주세요.');
+        alert('파일을 읽는 중 오류가 발생했습니다.');
       };
       reader.readAsText(file, 'UTF-8');
     }
@@ -2814,7 +2790,7 @@
     }
 
     // =========================================================
-    // A4 결산서 & 행사별 결산서 & 연간 회비 & 연간 종합 & 영수증철 & 대원/자문위원 명단 한 장 저장
+    // A4 결산서 & 행사별 결산서 & 연간 회비 & 연간 종합 & 영수증철 & 명단
     // =========================================================
     function fitA4ToMobileViewport() {
       const area = document.getElementById('a4-print-area');
@@ -2937,10 +2913,10 @@
           return `
             <tr class="${fontSizeClass}">
               <td class="border border-slate-300 ${cellPadY} px-2 text-center text-slate-300">${idx + 1}</td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5">&nbsp;</td>
-              <td class="border border-slate-300 ${cellPadY} px-2 text-center">&nbsp;</td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5 text-center">&nbsp;</td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5">&nbsp;</td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2 text-center"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5 text-center"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
             </tr>
           `;
         }
@@ -3337,11 +3313,9 @@
           for (let mo = 1; mo <= 12; mo++) {
             const ym = `${currentYear}-${String(mo).padStart(2, '0')}`;
             const paid = (appData.payments[ym] || []).includes(m.id);
+            const pDate = paid ? formatShortDate(getMemberMonthPaidDate(ym, m.id)) : '';
             if (paid) paidCnt++;
-            const paidDate = paid ? getMemberMonthPaidDate(m.id, ym) : '';
-            const shortD = paidDate ? formatShortMonthDay(paidDate) : '';
-            const cellLabel = paid ? (shortD || '●') : '미';
-            cells += `<td class="border border-slate-300 py-1.5 px-0.5 text-center font-bold ${paid ? 'text-emerald-700 text-[10px]' : 'text-rose-500 text-xs'}">${cellLabel}</td>`;
+            cells += `<td class="border border-slate-300 py-1.5 px-0.5 text-center font-bold text-[10.5px] ${paid ? 'text-emerald-700' : 'text-rose-500'}">${paid ? (pDate || '●') : '미'}</td>`;
           }
           const paidAmt = paidCnt * fee;
           const unpaidAmt = (12 - paidCnt) * fee;
@@ -3365,7 +3339,7 @@
               <div>
                 <p class="text-xs font-bold text-teal-700 tracking-wider">ANNUAL MEMBERSHIP DUES REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 정기회비 납부·미납 현황서</h2>
-                <p class="text-xs text-slate-500 mt-0.5">기준일: ${new Date().toISOString().slice(0, 10)} (월별 칸에 납부 월·일 표기)</p>
+                <p class="text-xs text-slate-500 mt-0.5">기준일: ${new Date().toISOString().slice(0, 10)}</p>
                 ${authorHtml}
               </div>
             </div>
@@ -3414,12 +3388,11 @@
           `;
         }
         const isPaid = paidList.includes(m.id);
-        const paidDate = isPaid ? getMemberMonthPaidDate(m.id, ymPrefix) : '';
-        const shortD = paidDate ? `(${formatShortMonthDay(paidDate)})` : '';
+        const pDate = isPaid ? formatShortDate(getMemberMonthPaidDate(ymPrefix, m.id)) : '';
         return `
           <div class="border border-slate-200 rounded px-2 py-1 flex items-center justify-between text-[11px] bg-slate-50/70">
             <span class="font-bold text-slate-800">${m.name} <span class="text-slate-400 font-normal">(${m.role || '대원'})</span></span>
-            <span class="font-extrabold ${isPaid ? 'text-emerald-600' : 'text-rose-500'}">${isPaid ? `완납${shortD}` : '미납'}</span>
+            <span class="font-extrabold ${isPaid ? 'text-emerald-600' : 'text-rose-500'}">${isPaid ? (pDate ? `완납(${pDate})` : '완납') : '미납'}</span>
           </div>
         `;
       }).join('');
@@ -3512,6 +3485,64 @@
         </div>
       `;
       requestAnimationFrame(fitA4ToMobileViewport);
+    }
+
+    // PDF / 인쇄 전용 새 창 출력 함수 (DOM 안전 주입 방식)
+    function printA4Report() {
+      const area = document.getElementById('a4-print-area');
+      if (!area) return;
+
+      const isLandscape = typeof isA4Landscape !== 'undefined' && isA4Landscape;
+      const printWin = window.open('', '_blank', 'width=1000,height=1200');
+
+      if (!printWin) {
+        alert('브라우저 팝업 차단이 켜져 있습니다. 주소창 우측 팝업 차단을 허용해 주세요.');
+        window.print();
+        return;
+      }
+
+      const doc = printWin.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>동문자율방범대 결산서 출력</title></head><body></body></html>');
+      doc.close();
+
+      const style = doc.createElement('style');
+      style.textContent = `
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+        body {
+          font-family: 'Noto Sans KR', sans-serif;
+          background: #fff;
+          margin: 0;
+          padding: 0;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        @page {
+          size: A4 ${isLandscape ? 'landscape' : 'portrait'};
+          margin: 10mm;
+        }
+        .print-wrapper {
+          width: ${isLandscape ? '1060px' : '760px'};
+          margin: 0 auto;
+          background: #fff;
+        }
+      `;
+      doc.head.appendChild(style);
+
+      const wrapper = doc.createElement('div');
+      wrapper.className = 'print-wrapper';
+      wrapper.innerHTML = area.innerHTML;
+      doc.body.appendChild(wrapper);
+
+      const twScript = doc.createElement('script');
+      twScript.src = 'https://cdn.tailwindcss.com';
+      twScript.onload = function() {
+        setTimeout(function() {
+          printWin.focus();
+          printWin.print();
+        }, 450);
+      };
+      doc.head.appendChild(twScript);
     }
 
     let currentReportDataUrl = '';
@@ -3681,63 +3712,6 @@
         `※ 상세 내역은 첨부된 결산 보고서 이미지를 확인해 주세요.`;
 
       copyTextUniversal(text, '💬 카톡 결산 멘트가 복사되었습니다!');
-    }
-function printA4Report() {
-      const area = document.getElementById('a4-print-area');
-      if (!area) return;
-
-      const isLandscape = typeof isA4Landscape !== 'undefined' && isA4Landscape;
-      const printWin = window.open('', '_blank', 'width=1000,height=1200');
-
-      if (!printWin) {
-        window.print();
-        return;
-      }
-
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="ko">
-        <head>
-          <meta charset="UTF-8" />
-          <title>동문자율방범대 결산서 출력</title>
-          <script src="https://cdn.tailwindcss.com"><\/script>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-            body {
-              font-family: 'Noto Sans KR', sans-serif;
-              background: #fff;
-              margin: 0;
-              padding: 0;
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-            @page {
-              size: A4 ${isLandscape ? 'landscape' : 'portrait'};
-              margin: 10mm;
-            }
-            .print-wrapper {
-              width: ${isLandscape ? '1060px' : '760px'};
-              margin: 0 auto;
-              background: #fff;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="print-wrapper">
-            ${area.innerHTML}
-          </div>
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-                window.close();
-              }, 500);
-            };
-          <\/script>
-        </body>
-        </html>
-      `);
-      printWin.document.close();
     }
   </script>
 </body>
