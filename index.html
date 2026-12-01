@@ -2913,10 +2913,10 @@
           return `
             <tr class="${fontSizeClass}">
               <td class="border border-slate-300 ${cellPadY} px-2 text-center text-slate-300">${idx + 1}</td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
-              <td class="border border-slate-300 ${cellPadY} px-2 text-center"> </td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5 text-center"> </td>
-              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2 text-center"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5 text-center"> </td>
+              <td class="border border-slate-300 ${cellPadY} px-2.5"> </td>
             </tr>
           `;
         }
@@ -2936,7 +2936,7 @@
           <div>
             <div class="border-b-2 border-teal-900 pb-3.5 mb-4 flex justify-between items-center gap-4">
               <div class="flex items-center gap-3">
-                <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+                <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
                 <div>
                   <p class="text-xs font-bold ${badgeColor} tracking-wider">${subEnglish}</p>
                   <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${titleLabel}</h2>
@@ -3008,7 +3008,7 @@
         if (monthTxs.length === 0) {
           area.innerHTML = `
             <div class="border-b-2 border-teal-900 pb-4 mb-5 flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
                 <p class="text-xs font-bold text-violet-700 tracking-wider">RECEIPT EVIDENCE ALBUM</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 영수증 증빙철</h2>
@@ -3056,7 +3056,7 @@
         area.innerHTML = `
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
                 <p class="text-xs font-bold text-violet-700 tracking-wider">RECEIPT EVIDENCE ALBUM</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 영수증 증빙철</h2>
@@ -3123,7 +3123,7 @@
         area.innerHTML = `
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
                 <p class="text-xs font-bold text-indigo-700 tracking-wider">ANNUAL COMPREHENSIVE FINANCIAL REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년도 연간 종합 결산 보고서</h2>
@@ -3227,7 +3227,7 @@
         area.innerHTML = `
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
                 <p class="text-xs font-bold text-sky-700 tracking-wider">SPECIAL EVENT FINANCIAL REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} 행사 결산 보고서</h2>
@@ -3335,7 +3335,7 @@
         area.innerHTML = `
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
                 <p class="text-xs font-bold text-teal-700 tracking-wider">ANNUAL MEMBERSHIP DUES REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 정기회비 납부·미납 현황서</h2>
@@ -3419,7 +3419,7 @@
       area.innerHTML = `
         <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
           <div class="flex items-center gap-3">
-            <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-12 h-12 object-contain" />
+            <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
             <div>
               <p class="text-xs font-bold text-emerald-700 tracking-wider">MONTHLY FINANCIAL REPORT</p>
               <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고서</h2>
@@ -3487,7 +3487,7 @@
       requestAnimationFrame(fitA4ToMobileViewport);
     }
 
-    // PDF / 인쇄 전용 새 창 출력 함수 (DOM 안전 주입 방식)
+    // PDF / 인쇄 전용 새 창 출력 함수 (로고 크기 고정 + Tailwind 로드 완료 대기 후 인쇄)
     function printA4Report() {
       const area = document.getElementById('a4-print-area');
       if (!area) return;
@@ -3526,6 +3526,14 @@
           margin: 0 auto;
           background: #fff;
         }
+        .print-wrapper img[alt="로고"] {
+          width: 48px !important;
+          height: 48px !important;
+          max-width: 48px !important;
+          max-height: 48px !important;
+          object-fit: contain !important;
+          flex-shrink: 0 !important;
+        }
       `;
       doc.head.appendChild(style);
 
@@ -3534,15 +3542,21 @@
       wrapper.innerHTML = area.innerHTML;
       doc.body.appendChild(wrapper);
 
-      const twScript = doc.createElement('script');
-      twScript.src = 'https://cdn.tailwindcss.com';
-      twScript.onload = function() {
-        setTimeout(function() {
+      const triggerPrint = () => {
+        if (printWin._printed) return;
+        printWin._printed = true;
+        setTimeout(() => {
           printWin.focus();
           printWin.print();
-        }, 450);
+        }, 700);
       };
+
+      const twScript = doc.createElement('script');
+      twScript.src = 'https://cdn.tailwindcss.com';
+      twScript.onload = triggerPrint;
+      twScript.onerror = triggerPrint;
       doc.head.appendChild(twScript);
+      setTimeout(triggerPrint, 1800);
     }
 
     let currentReportDataUrl = '';
