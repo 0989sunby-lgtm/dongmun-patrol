@@ -3633,7 +3633,7 @@
       `;
     }
 
-    async function refreshReportView() {
+   async function refreshReportView() {
       const area = document.getElementById('a4-print-area');
       const author = document.getElementById('report-author-input').value.trim();
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
@@ -3641,18 +3641,21 @@
       const duesTargets = getDuesTargetMembers();
       const footerNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
 
+      // 1. 정기대원 명단
       if (currentReportMode === 'roster_regular') {
         area.innerHTML = buildRosterA4Html('regular', authorHtml);
         requestAnimationFrame(fitA4ToMobileViewport);
         return;
       }
 
+      // 2. 자문위원 명단
       if (currentReportMode === 'roster_advisor') {
         area.innerHTML = buildRosterA4Html('advisor', authorHtml);
         requestAnimationFrame(fitA4ToMobileViewport);
         return;
       }
 
+      // 3. 영수증 증빙철
       if (currentReportMode === 'receipts') {
         const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
         const monthTxs = (appData.transactions || [])
@@ -3739,6 +3742,7 @@
         return;
       }
 
+      // 4. 연간 종합 결산 보고서 (1~12월 합산, 당월 회비 납부 현황 제외)
       if (currentReportMode === 'yearly_summary') {
         const janSummary = calculateFinancialSummary(currentYear, 1);
         const startYearCarryover = janSummary.prevBalance;
@@ -3751,7 +3755,8 @@
         const monthlyRowsHtml = Array.from({ length: 12 }, (_, idx) => {
           const m = idx + 1;
           const s = calculateFinancialSummary(currentYear, m);
-          const netMonth = s.monthDues + s.monthDonation - s.monthExpense;
+          const monthTotalIncome = s.monthDues + s.monthDonation;
+          const netMonth = monthTotalIncome - s.monthExpense;
           runningBal += netMonth;
 
           sumDuesYear += s.monthDues;
@@ -3763,7 +3768,7 @@
               <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${m}월</td>
               <td class="border border-slate-300 py-1.5 px-2.5 text-right text-emerald-700 font-semibold">+${formatKRW(s.monthDues)}</td>
               <td class="border border-slate-300 py-1.5 px-2.5 text-right text-amber-600 font-semibold">+${formatKRW(s.monthDonation)}</td>
-              <td class="border border-slate-300 py-1.5 px-2.5 text-right font-bold text-slate-800">+${formatKRW(s.monthDues + s.monthDonation)}</td>
+              <td class="border border-slate-300 py-1.5 px-2.5 text-right font-bold text-slate-800">+${formatKRW(monthTotalIncome)}</td>
               <td class="border border-slate-300 py-1.5 px-2.5 text-right text-rose-600 font-semibold">-${formatKRW(s.monthExpense)}</td>
               <td class="border border-slate-300 py-1.5 px-2.5 text-right font-bold ${netMonth >= 0 ? 'text-teal-700' : 'text-rose-600'}">${netMonth >= 0 ? '+' : ''}${formatKRW(netMonth)}</td>
               <td class="border border-slate-300 py-1.5 px-2.5 text-right font-extrabold text-slate-900 bg-teal-50/40">${formatKRW(runningBal)}</td>
@@ -3781,13 +3786,13 @@
               <div>
                 <p class="text-xs font-bold text-indigo-700 tracking-wider">ANNUAL COMPREHENSIVE FINANCIAL REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년도 연간 종합 결산 보고서</h2>
-                <p class="text-xs text-slate-500 mt-0.5">보고 기준일: ${new Date().toISOString().slice(0, 10)}</p>
+                <p class="text-xs text-slate-500 mt-0.5">대상 기간: ${currentYear}년 1월 1일 ~ 12월 31일 · 보고 기준일: ${new Date().toISOString().slice(0, 10)}</p>
                 ${authorHtml}
               </div>
             </div>
           </div>
 
-          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. ${currentYear}년도 연간 재정 수지 총괄</h3>
+          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. ${currentYear}년도 연간 재정 수지 총괄 (1~12월 합산)</h3>
           <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
             <thead>
               <tr class="bg-teal-50 text-teal-950">
@@ -3803,7 +3808,116 @@
                 <td class="border border-slate-300 py-2.5">${formatKRW(startYearCarryover)}</td>
                 <td class="border border-slate-300 py-2.5 text-emerald-700">+${formatKRW(sumDuesYear)}</td>
                 <td class="border border-slate-300 py-2.5 text-amber-600">+${formatKRW(sumDonationYear)}</td>
-                <td class="border border-slate-300 py-2.5 text-rose-600">-${formatKRW(netBalance)}</td>
+                <td class="border border-slate-300 py-2.5 text-rose-600">-${formatKRW(sumExpenseYear)}</td>
+                <td class="border border-slate-300 py-2.5 bg-teal-50/50 text-slate-900">${formatKRW(runningBal)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 2. ${currentYear}년도 월별 수입 · 지출 및 누적 잔액 집계표 (1월 ~ 12월)</h3>
+          <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
+            <thead>
+              <tr class="bg-teal-800 text-white">
+                <th class="border border-teal-600 py-2 px-2 w-14">구분</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">정기회비 (+)</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">특별찬조 (+)</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">월 수입합계</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">월 지출합계 (-)</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">당월 수지차</th>
+                <th class="border border-teal-600 py-2 px-2.5 text-right">누적 잔액</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${monthlyRowsHtml}
+            </tbody>
+            <tfoot>
+              <tr class="bg-teal-100/80 font-extrabold text-xs text-slate-900">
+                <td class="border border-slate-300 py-2.5 px-2 text-center">연간 합계</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right text-emerald-800">+${formatKRW(sumDuesYear)}</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right text-amber-700">+${formatKRW(sumDonationYear)}</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right text-slate-900">+${formatKRW(totalIncomeYear)}</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right text-rose-700">-${formatKRW(sumExpenseYear)}</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right ${netYear >= 0 ? 'text-teal-800' : 'text-rose-700'}">${netYear >= 0 ? '+' : ''}${formatKRW(netYear)}</td>
+                <td class="border border-slate-300 py-2.5 px-2.5 text-right bg-teal-200/70 text-slate-950">${formatKRW(runningBal)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
+            <div>
+              <p class="font-bold text-slate-800">회비 입금계좌: ${appData.settings.bankAccount}</p>
+              <p class="mt-0.5 text-[11px]">위와 같이 ${currentYear}년도(1월~12월) 연간 재정 결산 내역을 대원 여러분께 투명하게 보고드립니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-slate-900 text-sm">${appData.settings.groupName}</span>
+              <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
+            </div>
+          </div>
+        `;
+        requestAnimationFrame(fitA4ToMobileViewport);
+        return;
+      }
+
+      // 5. 행사별 결산 보고서 (당월 회비 납부 현황 제외)
+      if (currentReportMode === 'event') {
+        const data = getSelectedEventReportData();
+        if (!data) {
+          area.innerHTML = `
+            <div class="py-24 text-center text-slate-500 font-bold text-sm">
+              등록된 행사가 없습니다. 먼저 [🎪 행사 예산 · 특별 정산] 탭에서 행사를 등록해 주세요.
+            </div>
+          `;
+          requestAnimationFrame(fitA4ToMobileViewport);
+          return;
+        }
+
+        const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
+        const txRows = txs.length > 0 ? txs.map((tx, idx) => {
+          const isExp = isExpenseTx(tx);
+          return `
+            <tr class="text-xs">
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-mono">${tx.date || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${isExp ? '지출' : (tx.type === 'donation' ? '찬조' : '수입')}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+                ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-6 text-center text-xs text-slate-400">해당 행사에 등록된 찬조 · 지출 내역이 없습니다.</td></tr>`;
+
+        area.innerHTML = `
+          <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
+              <div>
+                <p class="text-xs font-bold text-sky-700 tracking-wider">SPECIAL EVENT FINANCIAL REPORT</p>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} 행사 결산 보고서</h2>
+                <p class="text-xs text-slate-600 mt-0.5">행사명: <strong class="text-slate-900">${ev.title}</strong> · 행사일자: ${ev.date || '일정미정'}</p>
+                ${ev.memo ? `<p class="text-[11px] text-slate-500 mt-0.5">행사내용: ${ev.memo}</p>` : ''}
+                ${authorHtml}
+              </div>
+            </div>
+          </div>
+
+          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. 행사 예산 및 수지 결산 총괄</h3>
+          <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
+            <thead>
+              <tr class="bg-teal-50 text-teal-950">
+                <th class="border border-slate-300 py-2">책정 예산</th>
+                <th class="border border-slate-300 py-2">찬조 · 수입 (+)</th>
+                <th class="border border-slate-300 py-2">집행 지출 (-)</th>
+                <th class="border border-slate-300 py-2 bg-teal-800 text-white">행사 정산 잔액</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="text-center font-extrabold text-sm">
+                <td class="border border-slate-300 py-2.5">${formatKRW(budget)}</td>
+                <td class="border border-slate-300 py-2.5 text-emerald-700">+${formatKRW(totalIncome)}</td>
+                <td class="border border-slate-300 py-2.5 text-rose-600">-${formatKRW(totalExpense)}</td>
+                <td class="border border-slate-300 py-2.5 bg-teal-50/50 ${netBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatKRW(netBalance)}</td>
               </tr>
             </tbody>
           </table>
@@ -3837,6 +3951,205 @@
         requestAnimationFrame(fitA4ToMobileViewport);
         return;
       }
+
+      // 6. 연간 정기회비 납부·미납 현황서
+      if (currentReportMode === 'annual') {
+        const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+        let totalPaidAll = 0;
+        let totalUnpaidAll = 0;
+
+        const rows = regularMembers.map((m, idx) => {
+          if (isDuesExemptMember(m)) {
+            const cells = Array.from({ length: 12 }, () => `<td class="border border-slate-300 py-1.5 text-center text-slate-400">—</td>`).join('');
+            return `
+              <tr class="text-xs bg-slate-50/60">
+                <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
+                <td class="border border-slate-300 py-1.5 px-2 font-bold whitespace-nowrap">${m.name} <span class="text-[10px] text-slate-400">(${m.role || '총무'})</span></td>
+                ${cells}
+                <td class="border border-slate-300 py-1.5 px-2 text-right text-slate-400 font-semibold">—</td>
+                <td class="border border-slate-300 py-1.5 px-2 text-right text-slate-400 font-semibold">—</td>
+              </tr>
+            `;
+          }
+          let paidCnt = 0;
+          let cells = '';
+          for (let mo = 1; mo <= 12; mo++) {
+            const ym = `${currentYear}-${String(mo).padStart(2, '0')}`;
+            const paid = (appData.payments[ym] || []).includes(m.id);
+            const pDate = paid ? formatShortDate(getMemberMonthPaidDate(ym, m.id)) : '';
+            if (paid) paidCnt++;
+            cells += `<td class="border border-slate-300 py-1.5 px-0.5 text-center font-bold text-[10.5px] ${paid ? 'text-emerald-700' : 'text-rose-500'}">${paid ? (pDate || '●') : '미'}</td>`;
+          }
+          const paidAmt = paidCnt * fee;
+          const unpaidAmt = (12 - paidCnt) * fee;
+          totalPaidAll += paidAmt;
+          totalUnpaidAll += unpaidAmt;
+          return `
+            <tr class="text-xs">
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-bold whitespace-nowrap">${m.name}</td>
+              ${cells}
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold text-emerald-700">${formatKRW(paidAmt)}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold text-rose-600">${formatKRW(unpaidAmt)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        area.innerHTML = `
+          <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
+              <div>
+                <p class="text-xs font-bold text-teal-700 tracking-wider">ANNUAL MEMBERSHIP DUES REPORT</p>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 정기회비 납부·미납 현황서</h2>
+                <p class="text-xs text-slate-500 mt-0.5">기준일: ${new Date().toISOString().slice(0, 10)}</p>
+                ${authorHtml}
+              </div>
+            </div>
+          </div>
+          <div class="mb-3 flex justify-between text-xs font-bold bg-teal-50/70 border border-teal-100 p-2.5 rounded-lg">
+            <span>1인 월 정기회비: ${formatKRW(fee)}</span>
+            <span>연간 총 납부액: <span class="text-emerald-700">${formatKRW(totalPaidAll)}</span> / 미납 합계: <span class="text-rose-600">${formatKRW(totalUnpaidAll)}</span></span>
+          </div>
+          <table class="w-full border-collapse border border-slate-300 text-xs">
+            <thead>
+              <tr class="bg-teal-800 text-white">
+                <th class="border border-teal-600 py-2 px-1">No</th>
+                <th class="border border-teal-600 py-2 px-2">성명</th>
+                ${Array.from({ length: 12 }, (_, i) => `<th class="border border-teal-600 py-2 px-1">${i + 1}월</th>`).join('')}
+                <th class="border border-teal-600 py-2 px-2">납부합계</th>
+                <th class="border border-teal-600 py-2 px-2">미납합계</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
+            <span>회비 입금계좌: ${appData.settings.bankAccount}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-slate-900 text-sm">${appData.settings.groupName}</span>
+              <span class="w-10 h-10 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
+            </div>
+          </div>
+        `;
+        requestAnimationFrame(fitA4ToMobileViewport);
+        return;
+      }
+
+      // 7. 월간 결산 보고서 (기본 모드 - 당월 회비 납부 현황 포함)
+      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+      const summary = calculateFinancialSummary(currentYear, currentMonth);
+      const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
+      const paidCnt = duesTargets.filter(m => paidList.includes(m.id)).length;
+      const unpaidCnt = duesTargets.length - paidCnt;
+
+      const memberGridHtml = regularMembers.map(m => {
+        if (isDuesExemptMember(m)) {
+          return `
+            <div class="border border-slate-200 rounded px-2 py-1 flex items-center justify-between text-[11px] bg-slate-100/70">
+              <span class="font-bold text-slate-800">${m.name} <span class="text-slate-400 font-normal">(${m.role || '총무'})</span></span>
+              <span class="font-bold text-slate-400">—</span>
+            </div>
+          `;
+        }
+        const isPaid = paidList.includes(m.id);
+        const pDate = isPaid ? formatShortDate(getMemberMonthPaidDate(ymPrefix, m.id)) : '';
+        return `
+          <div class="border border-slate-200 rounded px-2 py-1 flex items-center justify-between text-[11px] bg-slate-50/70">
+            <span class="font-bold text-slate-800">${m.name} <span class="text-slate-400 font-normal">(${m.role || '대원'})</span></span>
+            <span class="font-extrabold ${isPaid ? 'text-emerald-600' : 'text-rose-500'}">${isPaid ? (pDate ? `완납(${pDate})` : '완납') : '미납'}</span>
+          </div>
+        `;
+      }).join('');
+
+      const txs = (appData.transactions || [])
+        .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const txRows = txs.length > 0 ? txs.map(tx => {
+        const isExp = isExpenseTx(tx);
+        return `
+          <tr class="text-xs">
+            <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date.slice(5)}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${tx.category || (isExp ? '지출' : '수입')}</td>
+            <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+              ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-5 text-center text-xs text-slate-400">당월 세부 입출금 내역이 없습니다.</td></tr>`;
+
+      area.innerHTML = `
+        <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
+          <div class="flex items-center gap-3">
+            <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
+            <div>
+              <p class="text-xs font-bold text-emerald-700 tracking-wider">MONTHLY FINANCIAL REPORT</p>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고서</h2>
+              <p class="text-xs text-slate-500 mt-0.5">작성일: ${new Date().toISOString().slice(0, 10)}</p>
+              ${authorHtml}
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. 월간 재정 수지 총괄</h3>
+        <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
+          <thead>
+            <tr class="bg-teal-50 text-teal-950">
+              <th class="border border-slate-300 py-2">전월 이월금</th>
+              <th class="border border-slate-300 py-2">당월 정기회비 (+)</th>
+              <th class="border border-slate-300 py-2">당월 특별찬조 (+)</th>
+              <th class="border border-slate-300 py-2">당월 총 지출 (-)</th>
+              <th class="border border-slate-300 py-2 bg-teal-800 text-white">당월 말 현재 잔액</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="text-center font-extrabold text-sm">
+              <td class="border border-slate-300 py-2.5">${formatKRW(summary.prevBalance)}</td>
+              <td class="border border-slate-300 py-2.5 text-emerald-700">+${formatKRW(summary.monthDues)}</td>
+              <td class="border border-slate-300 py-2.5 text-amber-600">+${formatKRW(summary.monthDonation)}</td>
+              <td class="border border-slate-300 py-2.5 text-rose-600">-${formatKRW(summary.monthExpense)}</td>
+              <td class="border border-slate-300 py-2.5 bg-teal-50/50 text-slate-900">${formatKRW(summary.currBalance)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-xs font-extrabold text-slate-900">▮ 2. 정기대원 당월 회비 납부 현황</h3>
+          <span class="text-[11px] font-bold text-slate-600">대상 ${duesTargets.length}명 중 ${paidCnt}명 납부 (미납 ${unpaidCnt}명)</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 mb-5">
+          ${memberGridHtml}
+        </div>
+
+        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 3. 당월 일반 운영 · 특별찬조 및 지출 세부 내역</h3>
+        <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
+          <thead>
+            <tr class="bg-teal-800 text-white">
+              <th class="border border-teal-600 py-2 px-2">일자</th>
+              <th class="border border-teal-600 py-2 px-2">구분</th>
+              <th class="border border-teal-600 py-2 px-2">항목 / 찬조자</th>
+              <th class="border border-teal-600 py-2 px-2">세부 내역</th>
+              <th class="border border-teal-600 py-2 px-2 text-right">금액</th>
+            </tr>
+          </thead>
+          <tbody>${txRows}</tbody>
+        </table>
+
+        <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
+          <div>
+            <p class="font-bold text-slate-800">회비 입금계좌: ${appData.settings.bankAccount}</p>
+            <p class="mt-0.5 text-[11px]">${footerNote}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900 text-sm">${appData.settings.groupName}</span>
+            <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
+          </div>
+        </div>
+      `;
+      requestAnimationFrame(fitA4ToMobileViewport);
+    }
 
       if (currentReportMode === 'annual') {
         const fee = parseAmount(appData.settings.monthlyFee) || 30000;
@@ -4203,6 +4516,1086 @@
 
       copyTextUniversal(text, '💬 카톡 결산 멘트가 복사되었습니다!');
     }
+<script>
+    (function () {
+      const PATROL_LOCAL_KEY = 'dongmun_patrol_logs_cache_v1';
+      const PATROL_SETTINGS_KEY = 'dongmun_patrol_settings_cache_v1';
+
+      window.patrolLogs = [];
+      window.patrolPhotoItems = []; // { id, dataUrl, caption }
+      window.attendPhotoDataUrl = '';
+      window.patrolCustomMembers = [];
+      window.patrolMemberEditMode = false;
+      window.patrolCurrentEditId = null;
+
+      let patrolSettings = {
+        baseOdoStart: 1250,
+        baseAnnualKm: 0,
+        vehicleNumber: '충남 70가 1120 (순찰1호)'
+      };
+
+      const DEFAULT_ROUTE = '동문초소 출발 → 동문초등학교 주변 → 구교리 주택가 골목 → 여성안심귀갓길·원룸촌 → 초소 복귀';
+      const DEFAULT_NOTES = '특이사항 없음 · 이상 무 (취약지역 및 여성안심귀갓길 순찰 완료, 방범시설 정상)';
+      const DEFAULT_ACTION = '특이사항 없음 (이상 무)';
+
+      function loadPatrolCache() {
+        try {
+          const rawLogs = localStorage.getItem(PATROL_LOCAL_KEY);
+          if (rawLogs) {
+            const parsed = JSON.parse(rawLogs);
+            if (Array.isArray(parsed)) window.patrolLogs = parsed;
+          }
+        } catch (e) {}
+
+        try {
+          const rawSet = localStorage.getItem(PATROL_SETTINGS_KEY);
+          if (rawSet) {
+            const parsedSet = JSON.parse(rawSet);
+            patrolSettings = { ...patrolSettings, ...parsedSet };
+          }
+        } catch (e) {}
+      }
+
+      function savePatrolLocalCache() {
+        try {
+          localStorage.setItem(PATROL_LOCAL_KEY, JSON.stringify(window.patrolLogs || []));
+          localStorage.setItem(PATROL_SETTINGS_KEY, JSON.stringify(patrolSettings));
+        } catch (e) {}
+      }
+
+      window.applyPatrolCloudSettings = function (cloudSet) {
+        if (!cloudSet || typeof cloudSet !== 'object') return;
+        patrolSettings = { ...patrolSettings, ...cloudSet };
+        savePatrolLocalCache();
+        const startEl = document.getElementById('patrolOdoStart');
+        const vehEl = document.getElementById('patrolVehicleNumber');
+        if (startEl && document.activeElement !== startEl) {
+          startEl.value = patrolSettings.baseOdoStart ?? 1250;
+        }
+        if (vehEl && document.activeElement !== vehEl && cloudSet.vehicleNumber) {
+          vehEl.value = cloudSet.vehicleNumber;
+        }
+        recalcPatrolOdometer();
+        renderPatrolLogsList();
+      };
+
+      window.mergeCloudPatrolLogs = function (cloudLogs) {
+        if (!Array.isArray(cloudLogs)) return;
+        const map = new Map();
+        (window.patrolLogs || []).forEach(item => {
+          if (item && item.id) map.set(item.id, item);
+        });
+        cloudLogs.forEach(item => {
+          if (item && item.id) {
+            const prev = map.get(item.id);
+            if (!prev || String(item.updatedAt || '') >= String(prev.updatedAt || '')) {
+              map.set(item.id, item);
+            }
+          }
+        });
+        window.patrolLogs = Array.from(map.values()).sort((a, b) =>
+          String(b.date || '').localeCompare(String(a.date || '')) ||
+          String(b.id || '').localeCompare(String(a.id || ''))
+        );
+        savePatrolLocalCache();
+        updatePatrolBadges();
+        renderPatrolLogsList();
+      };
+
+      function getWeekInfo(dateStr) {
+        const d = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+        if (Number.isNaN(d.getTime())) return { label: '2026년 제49주차 (12월 1주)', year: 2026, weekNo: 49 };
+        const year = d.getFullYear();
+        const startOfYear = new Date(year, 0, 1);
+        const days = Math.floor((d - startOfYear) / 86400000);
+        const weekNo = Math.max(1, Math.ceil((days + startOfYear.getDay() + 1) / 7));
+        const month = d.getMonth() + 1;
+        const monthWeek = Math.ceil(d.getDate() / 7);
+        return {
+          year,
+          weekNo,
+          label: `${year}년 제${weekNo}주차 (${month}월 ${monthWeek}주)`
+        };
+      }
+
+      function formatKoreanDateWithDay(dateStr) {
+        if (!dateStr) return '-';
+        const d = new Date(dateStr + 'T00:00:00');
+        if (Number.isNaN(d.getTime())) return dateStr;
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}요일)`;
+      }
+
+      window.switchPatrolSubTab = function (sub) {
+        const formEl = document.getElementById('patrolSubForm');
+        const prevEl = document.getElementById('patrolSubPreview');
+        const listEl = document.getElementById('patrolSubList');
+
+        const btnForm = document.getElementById('patrolSubBtnForm');
+        const btnPrev = document.getElementById('patrolSubBtnPreview');
+        const btnList = document.getElementById('patrolSubBtnList');
+
+        if (!formEl || !prevEl || !listEl) return;
+
+        formEl.classList.toggle('hidden', sub !== 'form');
+        prevEl.classList.toggle('hidden', sub !== 'preview');
+        listEl.classList.toggle('hidden', sub !== 'list');
+
+        const activeBtn = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow cursor-pointer';
+        const idleBtn = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer';
+
+        if (btnForm) btnForm.className = sub === 'form' ? activeBtn : idleBtn;
+        if (btnPrev) btnPrev.className = sub === 'preview' ? activeBtn : idleBtn;
+        if (btnList) btnList.className = sub === 'list' ? activeBtn : idleBtn;
+
+        if (sub === 'preview') {
+          updatePatrolA4Preview();
+        } else if (sub === 'list') {
+          renderPatrolLogsList();
+        }
+      };
+
+      window.clearDefaultTextOnFocus = function (el) {
+        if (!el) return;
+        const def = el.getAttribute('data-default');
+        if (def && el.value.trim() === def.trim()) {
+          el.value = '';
+          onPatrolInputChange();
+        }
+      };
+
+      window.resetPatrolToSmartDefaults = function () {
+        window.patrolCurrentEditId = null;
+        const today = new Date().toISOString().slice(0, 10);
+        const dateEl = document.getElementById('patrolDate');
+        const startTimeEl = document.getElementById('patrolStartTime');
+        const endTimeEl = document.getElementById('patrolEndTime');
+        const weatherEl = document.getElementById('patrolWeather');
+        const methodEl = document.getElementById('patrolMethod');
+        const routeEl = document.getElementById('patrolRoute');
+        const notesEl = document.getElementById('patrolSpecialNotes');
+        const actionEl = document.getElementById('patrolActionTaken');
+        const driverEl = document.getElementById('patrolDriverName');
+        const authorEl = document.getElementById('patrolAuthorName');
+        const odoStartEl = document.getElementById('patrolOdoStart');
+        const odoEndEl = document.getElementById('patrolOdoEnd');
+        const vehEl = document.getElementById('patrolVehicleNumber');
+
+        if (dateEl) dateEl.value = today;
+        if (startTimeEl) startTimeEl.value = '20:30';
+        if (endTimeEl) endTimeEl.value = '22:30';
+        if (weatherEl) weatherEl.value = '맑음';
+        if (methodEl) methodEl.value = '차량순찰';
+        if (routeEl) routeEl.value = DEFAULT_ROUTE;
+        if (notesEl) notesEl.value = DEFAULT_NOTES;
+        if (actionEl) actionEl.value = DEFAULT_ACTION;
+        if (driverEl) driverEl.value = '';
+        if (authorEl) authorEl.value = '';
+        if (vehEl) vehEl.value = patrolSettings.vehicleNumber || '충남 70가 1120 (순찰1호)';
+
+        const latestWithEnd = (window.patrolLogs || []).find(l => l.odoEnd !== '' && l.odoEnd !== null && !Number.isNaN(Number(l.odoEnd)));
+        if (odoStartEl) {
+          odoStartEl.value = latestWithEnd ? Number(latestWithEnd.odoEnd) : (Number(patrolSettings.baseOdoStart) || 1250);
+        }
+        if (odoEndEl) odoEndEl.value = '';
+
+        ['chkLight', 'chkTire', 'chkFuel', 'chkComm'].forEach(id => {
+          const hidden = document.getElementById(id);
+          if (hidden) hidden.value = id === 'chkFuel' ? '정상(충분)' : '정상';
+        });
+        syncVehicleCheckButtons();
+
+        window.attendPhotoDataUrl = '';
+        window.patrolPhotoItems = [];
+        renderAttendPhotoPreview();
+        renderPatrolPhotosList();
+        syncPatrolMembersFromLedger(true);
+        recalcPatrolOdometer();
+        onPatrolInputChange();
+        if (typeof showToast === 'function') showToast('🔄 순찰일지 기본값이 자동 채워졌습니다.');
+      };
+
+      function syncVehicleCheckButtons() {
+        const defs = [
+          { hiddenId: 'chkLight', btnId: 'btnChkLight', labelId: 'labelChkLight', okText: '✅ 양호(정상)', warnText: '⚠️ 점검필요' },
+          { hiddenId: 'chkTire', btnId: 'btnChkTire', labelId: 'labelChkTire', okText: '✅ 양호(정상)', warnText: '⚠️ 점검필요' },
+          { hiddenId: 'chkFuel', btnId: 'btnChkFuel', labelId: 'labelChkFuel', okText: '✅ 양호(충분)', warnText: '⚠️ 보충필요' },
+          { hiddenId: 'chkComm', btnId: 'btnChkComm', labelId: 'labelChkComm', okText: '✅ 양호(정상)', warnText: '⚠️ 점검필요' }
+        ];
+        defs.forEach(d => {
+          const h = document.getElementById(d.hiddenId);
+          const b = document.getElementById(d.btnId);
+          const l = document.getElementById(d.labelId);
+          if (!h || !b || !l) return;
+          const isOk = !String(h.value || '').includes('점검') && !String(h.value || '').includes('보충');
+          l.textContent = isOk ? d.okText : d.warnText;
+          b.className = isOk
+            ? 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 text-left transition cursor-pointer'
+            : 'p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 text-left transition cursor-pointer';
+        });
+      }
+
+      window.togglePatrolVehicleCheck = function (hiddenId, btnId) {
+        const h = document.getElementById(hiddenId);
+        if (!h) return;
+        const isOk = !String(h.value || '').includes('점검') && !String(h.value || '').includes('보충');
+        if (hiddenId === 'chkFuel') {
+          h.value = isOk ? '보충필요' : '정상(충분)';
+        } else {
+          h.value = isOk ? '점검필요' : '정상';
+        }
+        syncVehicleCheckButtons();
+        onPatrolInputChange();
+      };
+
+      // 참석 대원 명단 연동 및 선택
+      let patrolRosterState = []; // { id, name, role, attended, isDriver, isAuthor, isCustom }
+
+      window.syncPatrolMembersFromLedger = function (clearChecks) {
+        const ledgerRegular = (window.appData && Array.isArray(window.appData.members))
+          ? window.appData.members.filter(m => (m.group || 'regular') === 'regular')
+          : [];
+
+        const prevMap = new Map();
+        patrolRosterState.forEach(item => prevMap.set(item.name, item));
+
+        const combined = [];
+        ledgerRegular.forEach(m => {
+          const prev = prevMap.get(m.name);
+          combined.push({
+            id: m.id,
+            name: m.name,
+            role: m.role || '대원',
+            attended: clearChecks ? false : Boolean(prev && prev.attended),
+            isDriver: clearChecks ? false : Boolean(prev && prev.isDriver),
+            isAuthor: clearChecks ? false : Boolean(prev && prev.isAuthor),
+            isCustom: false
+          });
+        });
+
+        (window.patrolCustomMembers || []).forEach(cm => {
+          if (!combined.some(c => c.name === cm.name)) {
+            const prev = prevMap.get(cm.name);
+            combined.push({
+              id: cm.id,
+              name: cm.name,
+              role: cm.role || '임시대원',
+              attended: clearChecks ? false : Boolean(prev && prev.attended),
+              isDriver: clearChecks ? false : Boolean(prev && prev.isDriver),
+              isAuthor: clearChecks ? false : Boolean(prev && prev.isAuthor),
+              isCustom: true
+            });
+          }
+        });
+
+        patrolRosterState = combined;
+        renderPatrolMemberGrid();
+      };
+
+      window.togglePatrolMemberEditMode = function () {
+        window.patrolMemberEditMode = !window.patrolMemberEditMode;
+        const btn = document.getElementById('btnTogglePatrolMemberEdit');
+        if (btn) {
+          btn.textContent = window.patrolMemberEditMode ? '✅ 수정 완료' : '✏️ 명단 수정';
+          btn.className = window.patrolMemberEditMode
+            ? 'px-3.5 py-2 rounded-xl bg-amber-400 border border-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer'
+            : 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs sm:text-sm font-extrabold transition cursor-pointer';
+        }
+        renderPatrolMemberGrid();
+      };
+
+      window.addPatrolCustomMember = function () {
+        const input = document.getElementById('patrolNewMemberName');
+        if (!input) return;
+        const name = input.value.trim();
+        if (!name) return alert('추가할 대원 이름을 입력해 주세요.');
+        if (patrolRosterState.some(m => m.name === name)) {
+          alert('이미 명단에 있는 대원입니다.');
+          return;
+        }
+        const newObj = { id: 'pm_custom_' + Date.now(), name, role: '대원' };
+        window.patrolCustomMembers.push(newObj);
+        patrolRosterState.push({
+          ...newObj,
+          attended: true,
+          isDriver: false,
+          isAuthor: false,
+          isCustom: true
+        });
+        input.value = '';
+        renderPatrolMemberGrid();
+        onPatrolInputChange();
+        if (typeof showToast === 'function') showToast(`${name} 대원이 추가되고 참석 체크되었습니다.`);
+      };
+
+      window.removePatrolMemberItem = function (name) {
+        if (!confirm(`"${name}" 대원을 순찰 명단에서 제외할까요?`)) return;
+        window.patrolCustomMembers = (window.patrolCustomMembers || []).filter(m => m.name !== name);
+        patrolRosterState = patrolRosterState.filter(m => m.name !== name);
+        renderPatrolMemberGrid();
+        onPatrolInputChange();
+      };
+
+      window.togglePatrolAttend = function (idx) {
+        const item = patrolRosterState[idx];
+        if (!item) return;
+        item.attended = !item.attended;
+        if (!item.attended) {
+          item.isDriver = false;
+          item.isAuthor = false;
+        }
+        renderPatrolMemberGrid();
+        onPatrolInputChange();
+      };
+
+      window.togglePatrolRoleFlag = function (event, idx, flagKey) {
+        event.stopPropagation();
+        const item = patrolRosterState[idx];
+        if (!item) return;
+        const nextVal = !item[flagKey];
+
+        if (flagKey === 'isDriver') {
+          patrolRosterState.forEach((m, i) => { m.isDriver = (i === idx && nextVal); });
+          if (nextVal) item.attended = true;
+          const driverInput = document.getElementById('patrolDriverName');
+          if (driverInput) driverInput.value = nextVal ? item.name : '';
+        } else if (flagKey === 'isAuthor') {
+          patrolRosterState.forEach((m, i) => { m.isAuthor = (i === idx && nextVal); });
+          if (nextVal) item.attended = true;
+          const authorInput = document.getElementById('patrolAuthorName');
+          if (authorInput) authorInput.value = nextVal ? item.name : '';
+        }
+
+        renderPatrolMemberGrid();
+        onPatrolInputChange();
+      };
+
+      function renderPatrolMemberGrid() {
+        const grid = document.getElementById('patrolMemberCheckGrid');
+        const countEl = document.getElementById('patrolVerifiedCountText');
+        if (!grid) return;
+
+        const attendedList = patrolRosterState.filter(m => m.attended);
+        if (countEl) countEl.textContent = String(attendedList.length);
+
+        if (patrolRosterState.length === 0) {
+          grid.innerHTML = `<div class="col-span-full py-6 text-center text-sm text-slate-400">등록된 대원이 없습니다. 아래에서 이름을 입력해 추가하세요.</div>`;
+          return;
+        }
+
+        grid.innerHTML = patrolRosterState.map((m, idx) => {
+          const cardCls = m.attended
+            ? 'rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 p-3.5 shadow-xs transition cursor-pointer select-none'
+            : 'rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 p-3.5 transition cursor-pointer select-none';
+
+          const driverBtnCls = m.isDriver
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 text-xs font-bold cursor-pointer';
+
+          const authorBtnCls = m.isAuthor
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-bold cursor-pointer';
+
+          const delBtn = window.patrolMemberEditMode
+            ? `<button type="button" onclick="event.stopPropagation(); removePatrolMemberItem('${m.name.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">삭제</button>`
+            : '';
+
+          return `
+            <div onclick="togglePatrolAttend(${idx})" class="${cardCls}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${m.attended ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">
+                    ${m.attended ? '✓' : ''}
+                  </span>
+                  <span class="text-base font-extrabold text-slate-900">${m.name}</span>
+                  <span class="text-xs font-semibold text-slate-500">${m.role || '대원'}</span>
+                </div>
+                ${delBtn}
+              </div>
+              <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70">
+                <button type="button" onclick="togglePatrolRoleFlag(event, ${idx}, 'isDriver')" class="${driverBtnCls}">
+                  🚗 운전자
+                </button>
+                <button type="button" onclick="togglePatrolRoleFlag(event, ${idx}, 'isAuthor')" class="${authorBtnCls}">
+                  ✍️ 작성자
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 계기판 주행거리 및 연간 적산
+      function getCalculatedAnnualKm(currentTodayDist) {
+        const baseAnnual = Number(patrolSettings.baseAnnualKm) || 0;
+        const savedSum = (window.patrolLogs || [])
+          .filter(l => l.id !== window.patrolCurrentEditId)
+          .reduce((acc, l) => acc + (Number(l.todayDist) || 0), 0);
+        return Math.max(0, baseAnnual + savedSum + (Number(currentTodayDist) || 0));
+      }
+
+      window.onPatrolOdoStartInput = function (val) {
+        const num = Number(val);
+        if (!Number.isNaN(num) && num >= 0) {
+          patrolSettings.baseOdoStart = num;
+          savePatrolLocalCache();
+        }
+        recalcPatrolOdometer();
+      };
+
+      window.savePatrolOdoStartDefault = function (val) {
+        const num = Number(val);
+        if (!Number.isNaN(num) && num >= 0) {
+          patrolSettings.baseOdoStart = num;
+          savePatrolLocalCache();
+          if (typeof window.savePatrolSettingsToCloud === 'function') {
+            window.savePatrolSettingsToCloud(patrolSettings);
+          }
+        }
+        recalcPatrolOdometer();
+      };
+
+      window.editPatrolBaseOdoStart = function () {
+        const currentStart = Number(document.getElementById('patrolOdoStart')?.value ?? patrolSettings.baseOdoStart ?? 1250);
+        const input = prompt('출발 계기판 초기값(km)을 입력하세요:', String(currentStart));
+        if (input === null) return;
+        const parsed = Number(input);
+        if (Number.isNaN(parsed) || parsed < 0) return alert('올바른 숫자(km)를 입력해 주세요.');
+        patrolSettings.baseOdoStart = parsed;
+        const el = document.getElementById('patrolOdoStart');
+        if (el) el.value = parsed;
+        savePatrolLocalCache();
+        if (typeof window.savePatrolSettingsToCloud === 'function') {
+          window.savePatrolSettingsToCloud(patrolSettings);
+        }
+        recalcPatrolOdometer();
+        if (typeof showToast === 'function') showToast(`출발 계기판 초기값이 ${parsed.toFixed(1)} km로 설정되었습니다.`);
+      };
+
+      window.editPatrolBaseAnnualKm = function () {
+        const savedSum = (window.patrolLogs || [])
+          .filter(l => l.id !== window.patrolCurrentEditId)
+          .reduce((acc, l) => acc + (Number(l.todayDist) || 0), 0);
+        const currentTotal = getCalculatedAnnualKm(Number(document.getElementById('patrolTodayDistText')?.dataset?.val || 0));
+        const input = prompt('연간 총 적산 거리(km)를 직접 입력하세요:', currentTotal.toFixed(1));
+        if (input === null) return;
+        const parsed = Number(input);
+        if (Number.isNaN(parsed) || parsed < 0) return alert('올바른 숫자(km)를 입력해 주세요.');
+        const todayDist = Number(document.getElementById('patrolTodayDistText')?.dataset?.val || 0);
+        patrolSettings.baseAnnualKm = Math.max(0, parsed - savedSum - todayDist);
+        savePatrolLocalCache();
+        if (typeof window.savePatrolSettingsToCloud === 'function') {
+          window.savePatrolSettingsToCloud(patrolSettings);
+        }
+        recalcPatrolOdometer();
+        if (typeof showToast === 'function') showToast(`연간 적산 거리가 ${parsed.toFixed(1)} km로 수정되었습니다.`);
+      };
+
+      window.recalcPatrolOdometer = function () {
+        const startVal = Number(document.getElementById('patrolOdoStart')?.value);
+        const endRaw = document.getElementById('patrolOdoEnd')?.value;
+        const endVal = endRaw === '' ? NaN : Number(endRaw);
+
+        let todayDist = 0;
+        if (!Number.isNaN(startVal) && !Number.isNaN(endVal) && endVal >= startVal) {
+          todayDist = Number((endVal - startVal).toFixed(1));
+        }
+
+        const annualDist = getCalculatedAnnualKm(todayDist);
+
+        const todayEl = document.getElementById('patrolTodayDistText');
+        const annualEl = document.getElementById('patrolAnnualDistText');
+        if (todayEl) {
+          todayEl.textContent = `${todayDist.toFixed(1)} km`;
+          todayEl.dataset.val = String(todayDist);
+          todayEl.className = todayDist > 0 ? 'font-black text-blue-700 text-base' : 'font-bold text-slate-500 text-sm';
+        }
+        if (annualEl) {
+          annualEl.textContent = `${annualDist.toFixed(1)} km`;
+        }
+
+        onPatrolInputChange();
+      };
+
+      // 사진 압축 및 관리
+      function compressPatrolImage(file, maxW = 900, quality = 0.75) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      window.handleAttendPhotoUpload = async function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        window.attendPhotoDataUrl = await compressPatrolImage(file, 800, 0.75);
+        event.target.value = '';
+        renderAttendPhotoPreview();
+        onPatrolInputChange();
+      };
+
+      window.removeAttendPhoto = function () {
+        window.attendPhotoDataUrl = '';
+        renderAttendPhotoPreview();
+        onPatrolInputChange();
+      };
+
+      function renderAttendPhotoPreview() {
+        const box = document.getElementById('attendPhotoPreviewBox');
+        const img = document.getElementById('attendPhotoThumb');
+        const status = document.getElementById('attendPhotoStatusText');
+        if (!box || !img) return;
+        if (window.attendPhotoDataUrl) {
+          img.src = window.attendPhotoDataUrl;
+          box.classList.remove('hidden');
+          if (status) status.textContent = '✅ 참석 인증사진이 등록되었습니다.';
+        } else {
+          img.src = '';
+          box.classList.add('hidden');
+          if (status) status.textContent = '출동 전 함께 모인 대원 사진을 찍어 올려주세요.';
+        }
+      }
+
+      window.handleAddPatrolPhotos = async function (event) {
+        const files = Array.from(event.target.files || []);
+        if (files.length === 0) return;
+        for (const f of files) {
+          const dataUrl = await compressPatrolImage(f, 900, 0.72);
+          window.patrolPhotoItems.push({
+            id: 'pphoto_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            dataUrl,
+            caption: `순찰 현장 점검 (${window.patrolPhotoItems.length + 1}번)`
+          });
+        }
+        event.target.value = '';
+        renderPatrolPhotosList();
+        onPatrolInputChange();
+      };
+
+      window.updatePatrolPhotoCaption = function (id, val) {
+        const target = (window.patrolPhotoItems || []).find(p => p.id === id);
+        if (target) {
+          target.caption = val;
+          onPatrolInputChange();
+        }
+      };
+
+      window.removePatrolPhotoItem = function (id) {
+        window.patrolPhotoItems = (window.patrolPhotoItems || []).filter(p => p.id !== id);
+        renderPatrolPhotosList();
+        onPatrolInputChange();
+      };
+
+      window.downloadSinglePhoto = function (dataUrl, prefix) {
+        if (!dataUrl) return;
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `${prefix}_${new Date().toISOString().slice(0, 10)}.jpg`;
+        a.click();
+      };
+
+      function renderPatrolPhotosList() {
+        const listEl = document.getElementById('patrolPhotosList');
+        const hintEl = document.getElementById('patrolPhotosEmptyHint');
+        const count = (window.patrolPhotoItems || []).length;
+        if (hintEl) {
+          hintEl.innerHTML = `현재 등록된 순찰사진: <strong>${count}장</strong> (버튼을 눌러 추가)`;
+        }
+        if (!listEl) return;
+        if (count === 0) {
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = window.patrolPhotoItems.map((item, idx) => `
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
+            <img src="${item.dataUrl}" alt="${item.caption || '순찰사진'}" class="w-full h-40 object-cover rounded-lg border border-slate-200 bg-white" />
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${(item.caption || '').replace(/"/g, '&quot;')}" oninput="updatePatrolPhotoCaption('${item.id}', this.value)" placeholder="사진 설명 ${idx + 1}" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+              <button type="button" onclick="downloadSinglePhoto('${item.dataUrl}', '순찰현장_${idx + 1}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold cursor-pointer">저장</button>
+              <button type="button" onclick="removePatrolPhotoItem('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 실시간 입력 반영 및 A4 보고서 미리보기 갱신
+      window.onPatrolInputChange = function () {
+        const dateVal = document.getElementById('patrolDate')?.value || new Date().toISOString().slice(0, 10);
+        const weekInfo = getWeekInfo(dateVal);
+        const weekBadge = document.getElementById('patrolWeekDisplayBadge');
+        if (weekBadge) weekBadge.textContent = weekInfo.label;
+
+        const vehVal = document.getElementById('patrolVehicleNumber')?.value?.trim();
+        if (vehVal) {
+          patrolSettings.vehicleNumber = vehVal;
+          savePatrolLocalCache();
+        }
+
+        updatePatrolA4Preview();
+      };
+
+      window.updatePatrolA4Preview = function () {
+        const dateVal = document.getElementById('patrolDate')?.value || new Date().toISOString().slice(0, 10);
+        const weekInfo = getWeekInfo(dateVal);
+        const startTime = document.getElementById('patrolStartTime')?.value || '20:30';
+        const endTime = document.getElementById('patrolEndTime')?.value || '22:30';
+        const weather = document.getElementById('patrolWeather')?.value || '맑음';
+        const method = document.getElementById('patrolMethod')?.value || '차량순찰';
+
+        const driverName = (document.getElementById('patrolDriverName')?.value || '').trim() || '-';
+        const authorName = (document.getElementById('patrolAuthorName')?.value || '').trim() || '-';
+        const vehicleNum = (document.getElementById('patrolVehicleNumber')?.value || '').trim() || '-';
+        const odoStartRaw = document.getElementById('patrolOdoStart')?.value;
+        const odoEndRaw = document.getElementById('patrolOdoEnd')?.value;
+
+        const odoStartNum = Number(odoStartRaw);
+        const odoEndNum = odoEndRaw === '' ? NaN : Number(odoEndRaw);
+        const todayDist = (!Number.isNaN(odoStartNum) && !Number.isNaN(odoEndNum) && odoEndNum >= odoStartNum)
+          ? Number((odoEndNum - odoStartNum).toFixed(1))
+          : 0;
+        const annualDist = getCalculatedAnnualKm(todayDist);
+
+        const chkLight = document.getElementById('chkLight')?.value || '정상';
+        const chkTire = document.getElementById('chkTire')?.value || '정상';
+        const chkFuel = document.getElementById('chkFuel')?.value || '정상(충분)';
+        const chkComm = document.getElementById('chkComm')?.value || '정상';
+
+        const routeText = (document.getElementById('patrolRoute')?.value || '').trim() || '-';
+        const notesText = (document.getElementById('patrolSpecialNotes')?.value || '').trim() || '-';
+        const actionText = (document.getElementById('patrolActionTaken')?.value || '').trim() || '-';
+        const attendCaption = (document.getElementById('attendPhotoCaption')?.value || '').trim() || '참석인원 실출동 인증사진';
+
+        const attendees = patrolRosterState.filter(m => m.attended);
+
+        const setText = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        const compactDate = dateVal.replace(/-/g, '');
+        setText('repPatrolDocId', `DM-${compactDate}-01`);
+        setText('repPatrolWeekBadge', weekInfo.label);
+        setText('repPatrolDate', formatKoreanDateWithDay(dateVal));
+        setText('repPatrolWeekDetail', weekInfo.label);
+        setText('repPatrolTime', `${startTime} ~ ${endTime}`);
+        setText('repPatrolWeatherMethod', `${weather} / ${method}`);
+        setText('repPatrolAttendSummary', attendees.length > 0 ? `총 ${attendees.length}명 출동` : '0명 (미선택)');
+        setText('repPatrolAuthor', authorName);
+
+        setText('repPatrolDriverName', driverName);
+        setText('repPatrolVehicleNum', vehicleNum);
+        setText('repPatrolOdoStart', odoStartRaw !== '' && !Number.isNaN(odoStartNum) ? `${odoStartNum.toFixed(1)} km` : '-');
+        setText('repPatrolOdoEnd', odoEndRaw !== '' && !Number.isNaN(odoEndNum) ? `${odoEndNum.toFixed(1)} km` : '-');
+        setText('repPatrolDistToday', `${todayDist.toFixed(1)} km`);
+        setText('repPatrolDistAnnual', `${annualDist.toFixed(1)} km`);
+
+        setText(
+          'repPatrolVehicleChecks',
+          `경광등·전조등: ${chkLight}  |  타이어·외관: ${chkTire}  |  연료·오일: ${chkFuel}  |  무전기·블랙박스: ${chkComm}`
+        );
+
+        const badgesWrap = document.getElementById('repPatrolAttendeeBadges');
+        if (badgesWrap) {
+          if (attendees.length === 0) {
+            badgesWrap.innerHTML = `<span style="font-size:12px;color:#64748b;">선택된 참석 대원이 없습니다.</span>`;
+          } else {
+            badgesWrap.innerHTML = attendees.map(a => {
+              const tags = [];
+              if (a.isDriver) tags.push('운전자');
+              if (a.isAuthor) tags.push('작성자');
+              const tagStr = tags.length > 0 ? ` [${tags.join('·')}]` : '';
+              return `<span style="display:inline-block;padding:3px 8px;border:1px solid #334155;border-radius:4px;font-size:12px;font-weight:700;background:#f8fafc;color:#0f172a;">${a.name} (${a.role || '대원'})${tagStr}</span>`;
+            }).join('');
+          }
+        }
+
+        const attendPhotoBox = document.getElementById('repPatrolAttendPhotoBox');
+        const attendPhotoImg = document.getElementById('repPatrolAttendPhotoImg');
+        const attendPhotoCapEl = document.getElementById('repPatrolAttendPhotoCaptionText');
+        if (attendPhotoBox && attendPhotoImg) {
+          if (window.attendPhotoDataUrl) {
+            attendPhotoImg.src = window.attendPhotoDataUrl;
+            if (attendPhotoCapEl) attendPhotoCapEl.textContent = attendCaption;
+            attendPhotoBox.style.display = 'block';
+          } else {
+            attendPhotoBox.style.display = 'none';
+          }
+        }
+
+        setText('repPatrolRoute', routeText);
+        setText('repPatrolNotes', notesText);
+        setText('repPatrolAction', actionText);
+
+        const photosSec = document.getElementById('repPatrolPhotosSection');
+        const photosGrid = document.getElementById('repPatrolPhotosGrid');
+        const pList = window.patrolPhotoItems || [];
+        if (photosSec && photosGrid) {
+          if (pList.length > 0) {
+            photosGrid.innerHTML = pList.map((p, idx) => `
+              <div style="border:1px solid #cbd5e1;padding:5px;background:#f8fafc;">
+                <img src="${p.dataUrl}" alt="${p.caption || '순찰사진'}" style="width:100%;height:140px;object-fit:cover;display:block;border:1px solid #e2e8f0;" />
+                <div style="font-size:11px;font-weight:700;color:#1e293b;margin-top:4px;text-align:center;">${p.caption || `순찰 현장 사진 ${idx + 1}`}</div>
+              </div>
+            `).join('');
+            photosSec.style.display = 'block';
+          } else {
+            photosGrid.innerHTML = '';
+            photosSec.style.display = 'none';
+          }
+        }
+
+        setText('repPatrolAuditTimestamp', `출력·작성 기준일시: ${new Date().toLocaleString('ko-KR')}`);
+      };
+
+      // 순찰일지 저장 · 목록 · TOP 3
+      window.savePatrolLog = async function (goPreview) {
+        const dateVal = document.getElementById('patrolDate')?.value || new Date().toISOString().slice(0, 10);
+        const startTime = document.getElementById('patrolStartTime')?.value || '20:30';
+        const endTime = document.getElementById('patrolEndTime')?.value || '22:30';
+        const weather = document.getElementById('patrolWeather')?.value || '맑음';
+        const method = document.getElementById('patrolMethod')?.value || '차량순찰';
+        const driverName = (document.getElementById('patrolDriverName')?.value || '').trim();
+        const authorName = (document.getElementById('patrolAuthorName')?.value || '').trim();
+        const vehicleNumber = (document.getElementById('patrolVehicleNumber')?.value || '').trim() || '충남 70가 1120 (순찰1호)';
+        const odoStartRaw = document.getElementById('patrolOdoStart')?.value;
+        const odoEndRaw = document.getElementById('patrolOdoEnd')?.value;
+
+        const odoStart = odoStartRaw === '' ? '' : Number(odoStartRaw);
+        const odoEnd = odoEndRaw === '' ? '' : Number(odoEndRaw);
+        const todayDist = (odoStart !== '' && odoEnd !== '' && !Number.isNaN(odoStart) && !Number.isNaN(odoEnd) && odoEnd >= odoStart)
+          ? Number((odoEnd - odoStart).toFixed(1))
+          : 0;
+
+        const attendees = patrolRosterState.filter(m => m.attended).map(m => ({
+          name: m.name,
+          role: m.role || '대원',
+          isDriver: Boolean(m.isDriver || (driverName && m.name === driverName)),
+          isAuthor: Boolean(m.isAuthor || (authorName && m.name === authorName))
+        }));
+
+        const logObj = {
+          id: window.patrolCurrentEditId || ('plog_' + Date.now()),
+          date: dateVal,
+          startTime,
+          endTime,
+          weather,
+          method,
+          driverName: driverName || (attendees.find(a => a.isDriver)?.name || ''),
+          authorName: authorName || (attendees.find(a => a.isAuthor)?.name || ''),
+          vehicleNumber,
+          odoStart,
+          odoEnd,
+          todayDist,
+          chkLight: document.getElementById('chkLight')?.value || '정상',
+          chkTire: document.getElementById('chkTire')?.value || '정상',
+          chkFuel: document.getElementById('chkFuel')?.value || '정상(충분)',
+          chkComm: document.getElementById('chkComm')?.value || '정상',
+          route: (document.getElementById('patrolRoute')?.value || '').trim() || DEFAULT_ROUTE,
+          specialNotes: (document.getElementById('patrolSpecialNotes')?.value || '').trim() || DEFAULT_NOTES,
+          actionTaken: (document.getElementById('patrolActionTaken')?.value || '').trim() || DEFAULT_ACTION,
+          attendees,
+          attendPhotoDataUrl: window.attendPhotoDataUrl || '',
+          attendPhotoCaption: (document.getElementById('attendPhotoCaption')?.value || '').trim() || '참석인원 실출동 인증사진',
+          patrolPhotos: (window.patrolPhotoItems || []).map(p => ({ ...p })),
+          updatedAt: new Date().toISOString()
+        };
+
+        window.patrolLogs = [
+          logObj,
+          ...(window.patrolLogs || []).filter(item => item.id !== logObj.id)
+        ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        if (odoEnd !== '' && !Number.isNaN(odoEnd)) {
+          patrolSettings.baseOdoStart = odoEnd;
+          patrolSettings.vehicleNumber = vehicleNumber;
+        }
+        savePatrolLocalCache();
+        updatePatrolBadges();
+        renderPatrolLogsList();
+
+        if (typeof window.savePatrolLogToCloud === 'function') {
+          await window.savePatrolLogToCloud(logObj);
+        }
+
+        if (typeof showToast === 'function') showToast('✅ 순찰일지가 저장되었습니다.');
+
+        if (goPreview) {
+          switchPatrolSubTab('preview');
+        }
+      };
+
+      window.loadPatrolLogIntoForm = function (logId, openPreviewAfter) {
+        const target = (window.patrolLogs || []).find(l => l.id === logId);
+        if (!target) return;
+
+        window.patrolCurrentEditId = target.id;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = v ?? '';
+        };
+
+        setVal('patrolDate', target.date || new Date().toISOString().slice(0, 10));
+        setVal('patrolStartTime', target.startTime || '20:30');
+        setVal('patrolEndTime', target.endTime || '22:30');
+        setVal('patrolWeather', target.weather || '맑음');
+        setVal('patrolMethod', target.method || '차량순찰');
+        setVal('patrolDriverName', target.driverName || '');
+        setVal('patrolAuthorName', target.authorName || '');
+        setVal('patrolVehicleNumber', target.vehicleNumber || '충남 70가 1120 (순찰1호)');
+        setVal('patrolOdoStart', target.odoStart !== '' && target.odoStart !== undefined ? target.odoStart : (patrolSettings.baseOdoStart ?? 1250));
+        setVal('patrolOdoEnd', target.odoEnd !== '' && target.odoEnd !== undefined ? target.odoEnd : '');
+        setVal('chkLight', target.chkLight || '정상');
+        setVal('chkTire', target.chkTire || '정상');
+        setVal('chkFuel', target.chkFuel || '정상(충분)');
+        setVal('chkComm', target.chkComm || '정상');
+        setVal('patrolRoute', target.route || DEFAULT_ROUTE);
+        setVal('patrolSpecialNotes', target.specialNotes || DEFAULT_NOTES);
+        setVal('patrolActionTaken', target.actionTaken || DEFAULT_ACTION);
+        setVal('attendPhotoCaption', target.attendPhotoCaption || '참석인원 실출동 인증사진');
+
+        syncVehicleCheckButtons();
+
+        window.attendPhotoDataUrl = target.attendPhotoDataUrl || '';
+        window.patrolPhotoItems = Array.isArray(target.patrolPhotos) ? target.patrolPhotos.map(p => ({ ...p })) : [];
+        renderAttendPhotoPreview();
+        renderPatrolPhotosList();
+
+        syncPatrolMembersFromLedger(true);
+        const attList = Array.isArray(target.attendees) ? target.attendees : [];
+        attList.forEach(a => {
+          let found = patrolRosterState.find(m => m.name === a.name);
+          if (!found) {
+            found = {
+              id: 'pm_restored_' + a.name,
+              name: a.name,
+              role: a.role || '대원',
+              attended: true,
+              isDriver: Boolean(a.isDriver),
+              isAuthor: Boolean(a.isAuthor),
+              isCustom: true
+            };
+            patrolRosterState.push(found);
+          } else {
+            found.attended = true;
+            found.isDriver = Boolean(a.isDriver || (target.driverName && target.driverName === a.name));
+            found.isAuthor = Boolean(a.isAuthor || (target.authorName && target.authorName === a.name));
+          }
+        });
+        renderPatrolMemberGrid();
+        recalcPatrolOdometer();
+        onPatrolInputChange();
+
+        switchPatrolSubTab(openPreviewAfter ? 'preview' : 'form');
+        if (typeof showToast === 'function') showToast(`${target.date} 순찰일지를 불러왔습니다.`);
+      };
+
+      window.deletePatrolLogItem = async function (logId) {
+        if (!confirm('이 순찰일지 기록을 삭제하시겠습니까?')) return;
+        window.patrolLogs = (window.patrolLogs || []).filter(l => l.id !== logId);
+        if (window.patrolCurrentEditId === logId) window.patrolCurrentEditId = null;
+        savePatrolLocalCache();
+        updatePatrolBadges();
+        renderPatrolLogsList();
+        if (typeof window.deletePatrolLogFromCloud === 'function') {
+          await window.deletePatrolLogFromCloud(logId);
+        }
+        if (typeof showToast === 'function') showToast('순찰일지가 삭제되었습니다.');
+      };
+
+      function updatePatrolBadges() {
+        const count = (window.patrolLogs || []).length;
+        const badge = document.getElementById('patrolSubCountBadge');
+        if (badge) badge.textContent = String(count);
+
+        const totalKmEl = document.getElementById('patrolListTotalAnnualKm');
+        if (totalKmEl) {
+          const totalKm = getCalculatedAnnualKm(0);
+          totalKmEl.textContent = `${totalKm.toFixed(1)} km`;
+        }
+      }
+
+      function renderPatrolLogsList() {
+        updatePatrolBadges();
+        const yearNow = Number(document.getElementById('select-year')?.value) || new Date().getFullYear();
+        const yearLabel = document.getElementById('patrolRankingYearLabel');
+        if (yearLabel) yearLabel.textContent = String(yearNow);
+
+        // 연간 참석 TOP 3 집계
+        const countMap = new Map();
+        (window.patrolLogs || []).forEach(log => {
+          const logYear = Number(String(log.date || '').slice(0, 4));
+          if (logYear !== yearNow) return;
+          (log.attendees || []).forEach(a => {
+            if (!a || !a.name) return;
+            const prev = countMap.get(a.name) || { name: a.name, role: a.role || '대원', count: 0 };
+            prev.count += 1;
+            countMap.set(a.name, prev);
+          });
+        });
+
+        const top3 = Array.from(countMap.values())
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'))
+          .slice(0, 3);
+
+        const top3Grid = document.getElementById('patrolTop3RankingGrid');
+        if (top3Grid) {
+          if (top3.length === 0) {
+            top3Grid.innerHTML = `<div class="col-span-full text-center text-xs text-amber-900/70 py-2 font-semibold">${yearNow}년 저장된 참석 기록이 아직 없습니다.</div>`;
+          } else {
+            const medals = ['🥇 1위', '🥈 2위', '🥉 3위'];
+            top3Grid.innerHTML = top3.map((item, i) => `
+              <div class="rounded-xl bg-white/95 border border-amber-200 p-3 flex items-center justify-between shadow-2xs">
+                <div>
+                  <span class="text-xs font-extrabold text-amber-700">${medals[i] || `${i + 1}위`}</span>
+                  <div class="text-sm font-extrabold text-slate-900 mt-0.5">${item.name} <span class="text-xs font-semibold text-slate-500">(${item.role})</span></div>
+                </div>
+                <div class="text-base font-black text-emerald-700">${item.count}회</div>
+              </div>
+            `).join('');
+          }
+        }
+
+        const listContainer = document.getElementById('patrolLogsListContainer');
+        if (!listContainer) return;
+
+        const logs = window.patrolLogs || [];
+        if (logs.length === 0) {
+          listContainer.innerHTML = `<div class="py-10 text-center text-sm text-slate-400 font-semibold">아직 저장된 순찰일지가 없습니다. [✍️ 일지 작성]에서 첫 일지를 작성해 보세요.</div>`;
+          return;
+        }
+
+        listContainer.innerHTML = logs.map(log => {
+          const attNames = (log.attendees || []).map(a => a.name).join(', ') || '미기록';
+          const weekStr = getWeekInfo(log.date).label;
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-amber-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-black text-slate-900">${log.date || '-'}</span>
+                  <span class="text-xs font-bold text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-md">${weekStr}</span>
+                  <span class="text-xs font-semibold text-slate-600">${log.startTime || '20:30'}~${log.endTime || '22:30'}</span>
+                  <span class="text-xs font-extrabold text-blue-700">주행 ${Number(log.todayDist || 0).toFixed(1)} km</span>
+                </div>
+                <div class="text-xs text-slate-700 font-semibold">
+                  참석 (${(log.attendees || []).length}명): ${attNames} · 운전자: <strong>${log.driverName || '-'}</strong>
+                </div>
+                <div class="text-xs text-slate-500 truncate max-w-2xl">${log.route || ''}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" onclick="loadPatrolLogIntoForm('${log.id}', true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                  📄 A4 보기
+                </button>
+                <button type="button" onclick="loadPatrolLogIntoForm('${log.id}', false)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer">
+                  ✏️ 불러오기
+                </button>
+                <button type="button" onclick="deletePatrolLogItem('${log.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-extrabold cursor-pointer">
+                  삭제
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // A4 순찰일지 이미지 복사 및 PNG 저장
+      async function renderPatrolSheetToCanvas() {
+        updatePatrolA4Preview();
+        const sheet = document.getElementById('patrolA4ReportSheet');
+        if (!sheet || typeof html2canvas !== 'function') {
+          throw new Error('A4 보고서 영역 또는 html2canvas 라이브러리를 찾을 수 없습니다.');
+        }
+
+        const prevCss = sheet.getAttribute('style') || '';
+        sheet.style.setProperty('width', '794px', 'important');
+        sheet.style.setProperty('min-width', '794px', 'important');
+        sheet.style.setProperty('box-shadow', 'none', 'important');
+
+        try {
+          await new Promise(r => setTimeout(r, 80));
+          const canvas = await html2canvas(sheet, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            width: 794,
+            height: sheet.scrollHeight,
+            windowWidth: 1200
+          });
+          return canvas;
+        } finally {
+          if (prevCss) sheet.setAttribute('style', prevCss);
+          else sheet.removeAttribute('style');
+        }
+      }
+
+      window.copyPatrolReportImageToClipboard = async function () {
+        const btn = document.getElementById('btnCopyPatrolImage');
+        const origHtml = btn ? btn.innerHTML : '';
+        try {
+          if (btn) btn.innerHTML = '<span>⏳ 이미지 생성 중...</span>';
+          const canvas = await renderPatrolSheetToCanvas();
+          const dataUrl = canvas.toDataURL('image/png', 0.95);
+
+          if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (blob) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              if (typeof showToast === 'function') showToast('📋 A4 순찰일지 이미지가 클립보드에 복사되었습니다! 카톡·밴드에 붙여넣으세요.');
+              return;
+            }
+          }
+
+          const fbImg = document.getElementById('patrolFallbackGeneratedImg');
+          const fbModal = document.getElementById('patrolImageFallbackModal');
+          if (fbImg && fbModal) {
+            fbImg.src = dataUrl;
+            fbModal.classList.remove('hidden');
+          }
+        } catch (err) {
+          alert('이미지 복사 처리 중 안내: ' + err.message);
+        } finally {
+          if (btn && origHtml) btn.innerHTML = origHtml;
+        }
+      };
+
+      window.downloadPatrolReportAsPng = async function () {
+        const btn = document.getElementById('btnSavePatrolPng');
+        const origHtml = btn ? btn.innerHTML : '';
+        try {
+          if (btn) btn.innerHTML = '<span>⏳ PNG 저장 중...</span>';
+          const canvas = await renderPatrolSheetToCanvas();
+          const dateStr = document.getElementById('patrolDate')?.value || new Date().toISOString().slice(0, 10);
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png', 0.95);
+          a.download = `동문자율방범대_순찰일지_${dateStr}.png`;
+          a.click();
+          if (typeof showToast === 'function') showToast('🖼️ A4 순찰일지 PNG 파일이 저장되었습니다.');
+        } catch (err) {
+          alert('PNG 저장 오류: ' + err.message);
+        } finally {
+          if (btn && origHtml) btn.innerHTML = origHtml;
+        }
+      };
+
+      // 초기 실행
+      loadPatrolCache();
+      resetPatrolToSmartDefaults();
+      updatePatrolBadges();
+      renderPatrolLogsList();
+    })();
   </script>
+  </script>
+
 </body>
 </html>
