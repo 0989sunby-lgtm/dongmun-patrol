@@ -1122,6 +1122,11 @@
       return false;
     }
 
+    function findMatchingEventForTx(tx) {
+      const events = appData.events || [];
+      return events.find(ev => isTransactionForEvent(tx, ev)) || null;
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -3520,6 +3525,7 @@
         return;
       }
 
+      // 월간 결산서 (행사별 결산은 합계로 표시)
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
@@ -3534,7 +3540,70 @@
         .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
         .sort((a, b) => a.date.localeCompare(b.date));
 
-      const txRows = monthTxs.length > 0 ? monthTxs.map((tx, idx) => {
+      const nonEventTxs = [];
+      const eventGroupsMap = new Map();
+
+      monthTxs.forEach(tx => {
+        const matchedEv = findMatchingEventForTx(tx);
+        if (!matchedEv) {
+          nonEventTxs.push({
+            kind: 'tx',
+            sortDate: tx.date || '',
+            tx
+          });
+        } else {
+          if (!eventGroupsMap.has(matchedEv.id)) {
+            eventGroupsMap.set(matchedEv.id, {
+              kind: 'event_total',
+              ev: matchedEv,
+              sortDate: matchedEv.date || tx.date || '',
+              income: 0,
+              expense: 0,
+              count: 0,
+              dates: []
+            });
+          }
+          const grp = eventGroupsMap.get(matchedEv.id);
+          const amt = parseAmount(tx.amount);
+          if (isExpenseTx(tx)) grp.expense += amt;
+          else grp.income += amt;
+          grp.count += 1;
+          if (tx.date) grp.dates.push(tx.date);
+        }
+      });
+
+      const combinedRows = [
+        ...nonEventTxs,
+        ...Array.from(eventGroupsMap.values())
+      ].sort((a, b) => (a.sortDate || '').localeCompare(b.sortDate || ''));
+
+      const txRows = combinedRows.length > 0 ? combinedRows.map((item, idx) => {
+        if (item.kind === 'event_total') {
+          const { ev, income, expense, count, dates } = item;
+          const net = income - expense;
+          const minDate = dates.length ? [...dates].sort()[0] : (ev.date || '-');
+          const maxDate = dates.length ? [...dates].sort().slice(-1)[0] : (ev.date || '-');
+          const dateLabel = minDate === maxDate ? minDate : `${minDate}~${maxDate}`;
+          const summaryParts = [];
+          if (income > 0) summaryParts.push(`후원·지원 +${formatKRW(income)}`);
+          if (expense > 0) summaryParts.push(`지출 -${formatKRW(expense)}`);
+          const memoSummary = `${summaryParts.join(' / ') || '집계 없음'} (총 ${count}건 합계)`;
+
+          return `
+            <tr class="text-xs bg-sky-50/50">
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-semibold">${idx + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center whitespace-nowrap">${dateLabel}</td>
+              <td class="border border-slate-300 py-1.5 px-1.5 font-bold text-sky-800"><div class="report-cat-two-line text-center">행사별결산 합계</div></td>
+              <td class="border border-slate-300 py-1.5 px-2 font-extrabold text-slate-900">${ev.title} (합계)</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-slate-700 font-semibold">${memoSummary}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-extrabold ${net >= 0 ? 'text-teal-800' : 'text-rose-600'}">
+                ${net >= 0 ? '+' : ''}${formatKRW(net)}
+              </td>
+            </tr>
+          `;
+        }
+
+        const tx = item.tx;
         const isExp = isExpenseTx(tx);
         const catDisplay = replaceLegacyTerm(tx.category || (isExp ? '지출' : '수입'));
         return `
@@ -3596,14 +3665,14 @@
           </tr>
         </table>
 
-        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 3. 당월 후원·지원 및 지출 세부 내역</h3>
+        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 3. 당월 후원·지원 및 지출 세부 내역 (행사별 결산 합계 반영)</h3>
         <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
           <thead>
             <tr class="bg-teal-50 text-teal-950">
               <th class="border border-slate-300 py-1.5 w-10">No</th>
               <th class="border border-slate-300 py-1.5 w-24">일자</th>
               <th class="border border-slate-300 py-1.5 w-28">구분</th>
-              <th class="border border-slate-300 py-1.5 w-40">항목 / 이름</th>
+              <th class="border border-slate-300 py-1.5 w-44">항목 / 행사명</th>
               <th class="border border-slate-300 py-1.5">세부 내역</th>
               <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
             </tr>
