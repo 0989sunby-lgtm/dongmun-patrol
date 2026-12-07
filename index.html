@@ -138,88 +138,107 @@
       </div>
     </section>
 
-    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 -->
+    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 (드롭다운 접기/펼치기) -->
     <section class="no-print bg-white rounded-2xl p-4 sm:p-6 border border-teal-100/90 shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">👥 정기대원 연간 회비 납부 및 미납 현황 (<span id="matrix-year-label">2026년</span> 1~<span id="matrix-cutoff-month">12</span>월 기준)</h2>
-          <p id="matrix-guide-text" class="text-xs text-slate-500 mt-0.5">현재 <strong>열람 전용 모드</strong>입니다. 대원 이름 클릭 시 개인 납부 내역이 복사됩니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">₩30,000</strong>)</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-            <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer" title="대장·부대장·총무·재무·대원 순 정렬">
-              🎖️ 직책순
-            </button>
-            <button type="button" id="btn-sort-name" onclick="setMemberSortMode('name')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer" title="성명 가나다순 정렬">
-              가나다순
-            </button>
-            <span class="text-teal-200 mx-0.5">|</span>
-            <button type="button" id="btn-role-display" onclick="toggleRoleDisplayStyle()" class="px-2 py-1 rounded-md text-teal-700 hover:bg-teal-100/60 transition cursor-pointer" title="직책 배지형 / 텍스트형 전환">
-              🏷️ 배지형
-            </button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="matrix-section-toggle" onclick="toggleMatrixDropdown()" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+          <span id="matrix-dropdown-arrow" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 font-extrabold text-xs group-hover:bg-teal-100 transition">▾</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-800 transition">
+              👥 정기대원 연간 회비 납부 및 미납 현황 (<span id="matrix-year-label">2026년</span> 1~<span id="matrix-cutoff-month">12</span>월 기준)
+            </h2>
+            <p id="matrix-dropdown-sub" class="text-xs text-slate-500 mt-0.5">
+              클릭하여 납부·미납 현황 표를 펼치거나 접을 수 있습니다. · <span id="matrix-collapsed-summary" class="font-semibold text-rose-600">미납 인원 0명 · 미납 합계 ₩0</span>
+            </p>
           </div>
+        </button>
 
-          <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-            <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
-              전체 (<span id="count-all-members">0</span>)
-            </button>
-            <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-              미납자 (<span id="count-unpaid-members">0</span>)
-            </button>
-          </div>
-
-          <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-            <span>📋 누적 미납자 복사</span>
-          </button>
-
-          <button type="button" onclick="copyUnpaidNotice()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
-            <span>💬 <span id="btn-unpaid-month">12월</span> 안내</span>
-          </button>
-
-          <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-            <span>🔒 수정 잠금 중</span>
-          </button>
-          <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-2xs">
-            <span>+ 대원 추가</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleMatrixDropdown()" id="btn-matrix-dropdown-label" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition cursor-pointer">
+            펼치기 ▾
           </button>
         </div>
       </div>
 
-      <!-- 미납 집계 요약 배너 -->
-      <div id="unpaid-summary-bar" class="mb-4 px-4 py-2.5 rounded-xl bg-rose-50/75 border border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 text-rose-900 font-semibold">
-          <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 12월</strong> 누적 미납 집계:</span>
-          <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
-        </div>
-        <span class="text-[11px] text-teal-700 font-medium">💡 대원 이름을 누르면 해당 대원의 연간 납부 현황 카톡 멘트가 복사됩니다.</span>
-      </div>
+      <div id="matrix-collapsible-body" class="hidden pt-4 mt-4 border-t border-teal-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="matrix-guide-text" class="text-xs text-slate-500">현재 <strong>열람 전용 모드</strong>입니다. 대원 이름 클릭 시 개인 납부 내역이 복사됩니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">₩30,000</strong>)</p>
 
-      <div class="overflow-x-auto border border-teal-100 rounded-xl">
-        <table class="w-full text-sm text-left border-collapse min-w-[1040px]">
-          <thead>
-            <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
-              <th class="py-3 px-3 font-bold sticky left-0 bg-teal-50 z-10 w-40">대원명 / 직책</th>
-              <th class="py-3 px-1 text-center font-semibold">1월</th>
-              <th class="py-3 px-1 text-center font-semibold">2월</th>
-              <th class="py-3 px-1 text-center font-semibold">3월</th>
-              <th class="py-3 px-1 text-center font-semibold">4월</th>
-              <th class="py-3 px-1 text-center font-semibold">5월</th>
-              <th class="py-3 px-1 text-center font-semibold">6월</th>
-              <th class="py-3 px-1 text-center font-semibold">7월</th>
-              <th class="py-3 px-1 text-center font-semibold">8월</th>
-              <th class="py-3 px-1 text-center font-semibold">9월</th>
-              <th class="py-3 px-1 text-center font-semibold">10월</th>
-              <th class="py-3 px-1 text-center font-semibold">11월</th>
-              <th class="py-3 px-1 text-center font-semibold">12월</th>
-              <th class="py-3 px-2.5 text-right font-bold w-24 text-emerald-700">납부합계</th>
-              <th class="py-3 px-2 text-center font-bold w-20 text-rose-700 bg-rose-50/60">미납개월</th>
-              <th class="py-3 px-2.5 text-right font-bold w-24 text-rose-700 bg-rose-50/60">미납액</th>
-              <th id="th-member-manage" class="admin-only hidden py-3 px-2 text-center font-semibold w-14">관리</th>
-            </tr>
-          </thead>
-          <tbody id="member-matrix-body" class="divide-y divide-slate-100"></tbody>
-        </table>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
+              <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer" title="대장·부대장·총무·재무·대원 순 정렬">
+                🎖️ 직책순
+              </button>
+              <button type="button" id="btn-sort-name" onclick="setMemberSortMode('name')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer" title="성명 가나다순 정렬">
+                가나다순
+              </button>
+              <span class="text-teal-200 mx-0.5">|</span>
+              <button type="button" id="btn-role-display" onclick="toggleRoleDisplayStyle()" class="px-2 py-1 rounded-md text-teal-700 hover:bg-teal-100/60 transition cursor-pointer" title="직책 배지형 / 텍스트형 전환">
+                🏷️ 배지형
+              </button>
+            </div>
+
+            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
+              <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
+                전체 (<span id="count-all-members">0</span>)
+              </button>
+              <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                미납자 (<span id="count-unpaid-members">0</span>)
+              </button>
+            </div>
+
+            <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>📋 누적 미납자 복사</span>
+            </button>
+
+            <button type="button" onclick="copyUnpaidNotice()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>💬 <span id="btn-unpaid-month">12월</span> 안내</span>
+            </button>
+
+            <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>🔒 수정 잠금 중</span>
+            </button>
+            <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-2xs">
+              <span>+ 대원 추가</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 미납 집계 요약 배너 -->
+        <div id="unpaid-summary-bar" class="px-4 py-2.5 rounded-xl bg-rose-50/75 border border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-rose-900 font-semibold">
+            <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 12월</strong> 누적 미납 집계:</span>
+            <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
+          </div>
+          <span class="text-[11px] text-teal-700 font-medium">💡 대원 이름을 누르면 해당 대원의 연간 납부 현황 카톡 멘트가 복사됩니다.</span>
+        </div>
+
+        <div class="overflow-x-auto border border-teal-100 rounded-xl">
+          <table class="w-full text-sm text-left border-collapse min-w-[1040px]">
+            <thead>
+              <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
+                <th class="py-3 px-3 font-bold sticky left-0 bg-teal-50 z-10 w-40">대원명 / 직책</th>
+                <th class="py-3 px-1 text-center font-semibold">1월</th>
+                <th class="py-3 px-1 text-center font-semibold">2월</th>
+                <th class="py-3 px-1 text-center font-semibold">3월</th>
+                <th class="py-3 px-1 text-center font-semibold">4월</th>
+                <th class="py-3 px-1 text-center font-semibold">5월</th>
+                <th class="py-3 px-1 text-center font-semibold">6월</th>
+                <th class="py-3 px-1 text-center font-semibold">7월</th>
+                <th class="py-3 px-1 text-center font-semibold">8월</th>
+                <th class="py-3 px-1 text-center font-semibold">9월</th>
+                <th class="py-3 px-1 text-center font-semibold">10월</th>
+                <th class="py-3 px-1 text-center font-semibold">11월</th>
+                <th class="py-3 px-1 text-center font-semibold">12월</th>
+                <th class="py-3 px-2.5 text-right font-bold w-24 text-emerald-700">납부합계</th>
+                <th class="py-3 px-2 text-center font-bold w-20 text-rose-700 bg-rose-50/60">미납개월</th>
+                <th class="py-3 px-2.5 text-right font-bold w-24 text-rose-700 bg-rose-50/60">미납액</th>
+                <th id="th-member-manage" class="admin-only hidden py-3 px-2 text-center font-semibold w-14">관리</th>
+              </tr>
+            </thead>
+            <tbody id="member-matrix-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -419,7 +438,7 @@
           </div>
           <div class="sm:col-span-3">
             <label class="block text-slate-500 font-semibold mb-1">비고</label>
-            <input type="text" id="new-member-note" placeholder="특이사항 / 근무조 / 추천인 등" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            <input type="text" id="new-member-note" placeholder="특이사항 / 추천인 등" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
           </div>
           <div class="sm:col-span-2 flex items-end">
             <button type="button" onclick="addMember()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">
@@ -837,6 +856,7 @@
     window.currentMonth = now.getMonth() + 1;
     window.isAdmin = false;
     window.isMatrixLocked = true;
+    window.isMatrixExpanded = false;
     window.memberSortMode = 'role';
     window.roleDisplayStyle = 'badge';
     window.memberFilterMode = 'all';
@@ -940,6 +960,22 @@
 
   <!-- 일반 스크립트 (통합 장부) -->
   <script>
+    function toggleMatrixDropdown(forceState) {
+      if (typeof forceState === 'boolean') {
+        window.isMatrixExpanded = forceState;
+      } else {
+        window.isMatrixExpanded = !window.isMatrixExpanded;
+      }
+
+      const body = document.getElementById('matrix-collapsible-body');
+      const arrow = document.getElementById('matrix-dropdown-arrow');
+      const btnLabel = document.getElementById('btn-matrix-dropdown-label');
+
+      if (body) body.classList.toggle('hidden', !window.isMatrixExpanded);
+      if (arrow) arrow.textContent = window.isMatrixExpanded ? '▴' : '▾';
+      if (btnLabel) btnLabel.textContent = window.isMatrixExpanded ? '접기 ▴' : '펼치기 ▾';
+    }
+
     function toggleMobileHeaderPanel() {
       window.isMobileHeaderExpanded = !window.isMobileHeaderExpanded;
       const topBar = document.getElementById('mobile-collapsible-top');
@@ -1119,6 +1155,7 @@
       if (pin === String(appData.settings.adminPin || '2636')) {
         isAdmin = true;
         isMatrixLocked = true;
+        toggleMatrixDropdown(true);
         document.getElementById('btn-admin-toggle').textContent = '🔓 관리자 인증됨 (잠그기)';
         document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
         if (noticeArea) {
@@ -1466,11 +1503,19 @@
         return { member, stats };
       });
 
+      const statsSummaryText = `미납 인원 ${totalUnpaidMembers}명 · 총 ${totalUnpaidMonthsSum}개월분 · 미납 합계 ${formatKRW(totalUnpaidAmountSum)}`;
       document.getElementById('count-all-members').textContent = String(sortedMembers.length);
       document.getElementById('count-unpaid-members').textContent = String(totalUnpaidMembers);
       document.getElementById('unpaid-bar-period').textContent = `${currentYear}년 1월 ~ ${currentMonth}월`;
-      document.getElementById('unpaid-bar-stats').textContent =
-        `미납 인원 ${totalUnpaidMembers}명 · 총 ${totalUnpaidMonthsSum}개월분 · 미납 합계 ${formatKRW(totalUnpaidAmountSum)}`;
+      document.getElementById('unpaid-bar-stats').textContent = statsSummaryText;
+
+      const collapsedSummaryEl = document.getElementById('matrix-collapsed-summary');
+      if (collapsedSummaryEl) {
+        collapsedSummaryEl.textContent = statsSummaryText;
+        collapsedSummaryEl.className = totalUnpaidMembers > 0
+          ? 'font-semibold text-rose-600'
+          : 'font-semibold text-emerald-700';
+      }
 
       const visibleList = memberFilterMode === 'unpaid'
         ? enrichedMembers.filter(item => !item.stats.isExempt && item.stats.unpaidMonthsCount > 0)
