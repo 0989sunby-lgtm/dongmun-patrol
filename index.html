@@ -28,7 +28,7 @@
                 ● 실시간 동기화
               </span>
             </div>
-            <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 특별찬조금 · 행사정산 · 대원/자문위원 명단 통합 관리</p>
+            <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원·지원금 · 행사정산 · 대원/자문위원 명단 통합 관리</p>
           </div>
         </div>
 
@@ -112,11 +112,11 @@
 
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-100">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
-          <span id="label-month-donation">당월 특별찬조금</span>
+          <span id="label-month-donation">당월 후원·지원금</span>
           <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold">★</span>
         </div>
         <p id="card-month-donation" class="text-xl sm:text-2xl font-extrabold text-amber-500 mt-2">₩0</p>
-        <p id="card-donation-count" class="text-[11px] text-slate-500 mt-1">찬조 0건 접수</p>
+        <p id="card-donation-count" class="text-[11px] text-slate-500 mt-1">후원·지원 0건 접수</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-rose-100">
@@ -234,7 +234,7 @@
     <section id="section-ledger" class="no-print hidden space-y-4">
       <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 찬조 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 후원·지원 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
           <span class="text-xs text-slate-500">가로 일렬 입력 후 등록하면 아래 통합 장부에 즉시 반영됩니다.</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
@@ -244,9 +244,9 @@
           </div>
           <div class="sm:col-span-2">
             <label class="block text-slate-500 font-semibold mb-1">수입/지출 구분</label>
-            <select id="tx-type" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold">
+            <select id="tx-type" onchange="updateTxTitleLabelByType()" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold">
               <option value="expense">지출 (-)</option>
-              <option value="donation">특별찬조 (+)</option>
+              <option value="donation">후원·지원 (+)</option>
               <option value="dues">기타회비 (+)</option>
             </select>
           </div>
@@ -258,8 +258,8 @@
             </select>
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-slate-500 font-semibold mb-1">항목 / 찬조자명</label>
-            <input type="text" id="tx-title" placeholder="예: 간식비 / 김철수 자문위원" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+            <label id="tx-title-label" class="block text-slate-500 font-semibold mb-1">항목 / 이름</label>
+            <input type="text" id="tx-title" placeholder="예: 간식비 / 홍길동" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
           </div>
           <div class="sm:col-span-3">
             <label class="block text-slate-500 font-semibold mb-1">금액 (원)</label>
@@ -267,7 +267,7 @@
           </div>
           <div class="sm:col-span-5">
             <label class="block text-slate-500 font-semibold mb-1">세부 내역 메모 (선택)</label>
-            <input type="text" id="tx-memo" placeholder="예: 순대, 운영비 지출, 특별찬조금 입금 등" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+            <input type="text" id="tx-memo" placeholder="예: 순대, 운영비 지출, 후원·지원금 입금 등" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
           </div>
           <div class="sm:col-span-4">
             <label class="block text-slate-500 font-semibold mb-1">영수증 사진 첨부 (선택)</label>
@@ -298,7 +298,7 @@
         <div class="bg-teal-50/50 p-3 rounded-xl border border-teal-100 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
             <div class="relative flex-1 min-w-[180px] max-w-xs">
-              <input type="text" id="search-keyword" oninput="renderLedgerTable()" placeholder="🔍 항목, 찬조자, 메모 검색..." class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-7 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-teal-500" />
+              <input type="text" id="search-keyword" oninput="renderLedgerTable()" placeholder="🔍 항목, 이름, 메모 검색..." class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-7 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-teal-500" />
               <button type="button" onclick="resetLedgerSearch()" title="검색 초기화" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer">✕</button>
             </div>
             <div class="flex items-center gap-1.5 text-xs">
@@ -315,7 +315,7 @@
             <div class="flex items-center gap-1 bg-teal-100/70 p-1 rounded-lg text-xs font-semibold">
               <button type="button" onclick="setLedgerFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs cursor-pointer">전체</button>
               <button type="button" onclick="setLedgerFilter('dues')" id="filter-dues" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">회비</button>
-              <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">찬조</button>
+              <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">후원·지원</button>
               <button type="button" onclick="setLedgerFilter('expense')" id="filter-expense" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">지출</button>
             </div>
 
@@ -333,7 +333,7 @@
               <tr class="bg-teal-50/70 text-teal-950 border-b border-teal-100 text-xs">
                 <th class="py-3 px-4 w-28 whitespace-nowrap">일자</th>
                 <th class="py-3 px-4 w-36 whitespace-nowrap">구분 / 분류</th>
-                <th class="py-3 px-4 w-52 whitespace-nowrap">항목 / 찬조자</th>
+                <th class="py-3 px-4 w-52 whitespace-nowrap">항목 / 이름</th>
                 <th class="py-3 px-4 min-w-[220px] whitespace-nowrap">세부 내역 메모</th>
                 <th class="py-3 px-4 text-right w-36 whitespace-nowrap">금액</th>
                 <th class="py-3 px-4 text-center w-24 whitespace-nowrap">영수증</th>
@@ -521,9 +521,9 @@
         </div>
         <div>
           <label class="block font-bold text-slate-600 mb-1">수입/지출 구분</label>
-          <select id="edit-tx-type" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold">
+          <select id="edit-tx-type" onchange="updateEditTxTitleLabelByType()" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold">
             <option value="expense">지출 (-)</option>
-            <option value="donation">특별찬조 (+)</option>
+            <option value="donation">후원·지원 (+)</option>
             <option value="dues">기타회비 (+)</option>
           </select>
         </div>
@@ -533,7 +533,7 @@
         <select id="edit-tx-category" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold"></select>
       </div>
       <div>
-        <label class="block font-bold text-slate-600 mb-1">항목 / 찬조자명 *</label>
+        <label id="edit-tx-title-label" class="block font-bold text-slate-600 mb-1">항목 / 이름 *</label>
         <input type="text" id="edit-tx-title" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
       </div>
       <div>
@@ -785,7 +785,7 @@
         monthlyFee: 30000,
         bankAccount: '농협 351-0000-0000-00 (예금주: 김진국)',
         adminPin: DEFAULT_ADMIN_PIN,
-        reportFooter: '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
+        reportFooter: '위와 같이 당월 회비 및 후원·지원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
         stampText: '재무/확인'
       },
       members: [
@@ -864,6 +864,7 @@
     }
 
     initDateSelectors();
+    updateTxTitleLabelByType();
     renderAll();
 
     onSnapshot(DOC_REF, (snap) => {
@@ -956,6 +957,45 @@
         }
         if (label) label.textContent = '📂 메뉴 펼치기';
       }
+    }
+
+    function updateTxTitleLabelByType() {
+      const typeVal = document.getElementById('tx-type')?.value || 'expense';
+      const labelEl = document.getElementById('tx-title-label');
+      const inputEl = document.getElementById('tx-title');
+      if (!labelEl || !inputEl) return;
+
+      if (typeVal === 'expense') {
+        labelEl.textContent = '항목 / 이름';
+        inputEl.placeholder = '예: 간식비 / 홍길동';
+      } else if (typeVal === 'donation') {
+        labelEl.textContent = '항목 / 후원·지원자명';
+        inputEl.placeholder = '예: 행사 후원 / 김철수 자문위원';
+      } else {
+        labelEl.textContent = '항목 / 이름';
+        inputEl.placeholder = '예: 추가회비 / 홍길동';
+      }
+    }
+
+    function updateEditTxTitleLabelByType() {
+      const typeVal = document.getElementById('edit-tx-type')?.value || 'expense';
+      const labelEl = document.getElementById('edit-tx-title-label');
+      if (!labelEl) return;
+      labelEl.textContent = typeVal === 'donation' ? '항목 / 후원·지원자명 *' : '항목 / 이름 *';
+    }
+
+    function updateEventTxPlaceholderByType(evId) {
+      const typeVal = document.getElementById(`ev-tx-type-${evId}`)?.value || 'expense';
+      const inputEl = document.getElementById(`ev-tx-title-${evId}`);
+      if (!inputEl) return;
+      inputEl.placeholder = typeVal === 'donation' ? '항목 / 후원·지원자명 *' : '항목 / 이름 *';
+    }
+
+    function replaceLegacyTerm(text) {
+      return String(text || '')
+        .replace(/특별찬조/g, '후원·지원')
+        .replace(/찬조금/g, '후원·지원금')
+        .replace(/찬조/g, '후원·지원');
     }
 
     function parseAmount(val) {
@@ -1177,7 +1217,7 @@
       const duesTargets = getDuesTargetMembers();
 
       document.getElementById('label-month-dues').textContent = `${currentMonth}월 정기회비`;
-      document.getElementById('label-month-donation').textContent = `${currentMonth}월 특별찬조금`;
+      document.getElementById('label-month-donation').textContent = `${currentMonth}월 후원·지원금`;
       document.getElementById('label-month-expense').textContent = `${currentMonth}월 총 지출`;
 
       document.getElementById('card-total-balance').textContent = formatKRW(summary.currBalance);
@@ -1191,7 +1231,7 @@
       document.getElementById('card-dues-rate').textContent = `완납 ${paidCnt}명 / ${totalMembers}명 (${rate}%)`;
 
       document.getElementById('card-month-donation').textContent = formatKRW(summary.monthDonation);
-      document.getElementById('card-donation-count').textContent = `찬조 ${summary.donationCount}건 접수`;
+      document.getElementById('card-donation-count').textContent = `후원·지원 ${summary.donationCount}건 접수`;
       document.getElementById('card-month-expense').textContent = formatKRW(summary.monthExpense);
       document.getElementById('card-expense-count').textContent = `지출 ${summary.expenseCount}건 집행`;
 
@@ -1835,7 +1875,8 @@
 
       tbody.innerHTML = filtered.map(tx => {
         const isExp = isExpenseTx(tx);
-        const catLabel = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '찬조' : '수입'));
+        const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입'));
+        const catLabel = replaceLegacyTerm(rawCat);
         const badge = isExp
           ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${catLabel}</span>`
           : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">${catLabel}</span>`;
@@ -1848,7 +1889,7 @@
             <td class="py-3 px-4 text-slate-600 font-mono whitespace-nowrap">${tx.date}</td>
             <td class="py-3 px-4 whitespace-nowrap">${badge}</td>
             <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${tx.title}</td>
-            <td class="py-3 px-4 text-slate-600 min-w-[220px] break-keep leading-snug">${tx.memo || '-'}</td>
+            <td class="py-3 px-4 text-slate-600 min-w-[220px] break-keep leading-snug">${replaceLegacyTerm(tx.memo) || '-'}</td>
             <td class="py-3 px-4 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
               ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
             </td>
@@ -1902,6 +1943,7 @@
       document.getElementById('edit-tx-id').value = tx.id;
       document.getElementById('edit-tx-date').value = tx.date || '';
       document.getElementById('edit-tx-type').value = isExpenseTx(tx) ? 'expense' : (tx.type || 'donation');
+      updateEditTxTitleLabelByType();
       catSel.value = normalizedCat;
       document.getElementById('edit-tx-title').value = tx.title || '';
       document.getElementById('edit-tx-amount').value = parseAmount(tx.amount);
@@ -2235,14 +2277,14 @@
       if (!ev) return;
       const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
 
-      let csv = '\uFEFF행사명,일자,구분,항목/찬조자,세부내역,금액\n';
+      let csv = '\uFEFF행사명,일자,구분,항목/이름,세부내역,금액\n';
       relatedTxs.forEach(tx => {
         const isExp = isExpenseTx(tx);
-        const typeLabel = isExp ? '지출' : (tx.type === 'donation' ? '특별찬조' : '수입');
+        const typeLabel = isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입');
         const signedAmt = isExp ? -parseAmount(tx.amount) : parseAmount(tx.amount);
-        csv += `"${ev.title}",${tx.date || ''},${typeLabel},"${tx.title || ''}","${tx.memo || ''}",${signedAmt}\n`;
+        csv += `"${ev.title}",${tx.date || ''},${typeLabel},"${tx.title || ''}","${replaceLegacyTerm(tx.memo) || ''}",${signedAmt}\n`;
       });
-      csv += `\n"요약","책정예산:${budget}","찬조수입:${income}","집행지출:${expense}","정산잔액:${netRemain}",\n`;
+      csv += `\n"요약","책정예산:${budget}","후원·지원수입:${income}","집행지출:${expense}","정산잔액:${netRemain}",\n`;
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
@@ -2266,7 +2308,7 @@
       const fileInput = document.getElementById(`ev-tx-receipt-${evId}`);
 
       if (!date || !title || !amount) {
-        return alert('일자, 항목/찬조자명, 금액을 모두 입력해 주세요.');
+        return alert('일자, 항목/이름, 금액을 모두 입력해 주세요.');
       }
 
       let receiptBase64 = '';
@@ -2315,7 +2357,7 @@
               const isExp = isExpenseTx(tx);
               const typeBadge = isExp
                 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">지출</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${tx.type === 'donation' ? '찬조' : '수입'}</span>`;
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${tx.type === 'donation' ? '후원·지원' : '수입'}</span>`;
               const hasReceipt = Boolean(tx.receiptBase64 || tx.receiptId);
               const receiptBtn = hasReceipt
                 ? `<button type="button" onclick="event.stopPropagation(); viewReceipt('${tx.id}')" class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold cursor-pointer">🧾 보기</button>`
@@ -2326,7 +2368,7 @@
                   <td class="py-2 px-2.5 font-mono text-slate-600 whitespace-nowrap">${tx.date || '-'}</td>
                   <td class="py-2 px-2.5 text-center whitespace-nowrap">${typeBadge}</td>
                   <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${tx.title}</td>
-                  <td class="py-2 px-2.5 text-slate-600">${tx.memo || '-'}</td>
+                  <td class="py-2 px-2.5 text-slate-600">${replaceLegacyTerm(tx.memo) || '-'}</td>
                   <td class="py-2 px-2.5 text-right font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
                     ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
                   </td>
@@ -2351,7 +2393,7 @@
 
             <div class="admin-only ${isAdmin ? '' : 'hidden'} bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-teal-950">➕ [${ev.title}] 수입 · 찬조 · 지출 바로 추가 (영수증 첨부 가능)</span>
+                <span class="text-xs font-extrabold text-teal-950">➕ [${ev.title}] 수입 · 후원·지원 · 지출 바로 추가 (영수증 첨부 가능)</span>
                 <span class="text-[11px] text-teal-700">등록 즉시 이 행사 결산에 반영됩니다</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
@@ -2359,14 +2401,14 @@
                   <input type="date" id="ev-tx-date-${ev.id}" value="${ev.date || defaultDate}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-medium" />
                 </div>
                 <div class="sm:col-span-2">
-                  <select id="ev-tx-type-${ev.id}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                  <select id="ev-tx-type-${ev.id}" onchange="updateEventTxPlaceholderByType('${ev.id}')" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
                     <option value="expense">지출 (-)</option>
-                    <option value="donation">특별찬조 (+)</option>
+                    <option value="donation">후원·지원 (+)</option>
                     <option value="dues">기타수입 (+)</option>
                   </select>
                 </div>
                 <div class="sm:col-span-3">
-                  <input type="text" id="ev-tx-title-${ev.id}" placeholder="항목 / 찬조자명 *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                  <input type="text" id="ev-tx-title-${ev.id}" placeholder="항목 / 이름 *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
                 </div>
                 <div class="sm:col-span-2">
                   <input type="number" id="ev-tx-amount-${ev.id}" placeholder="금액(원) *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
@@ -2391,8 +2433,8 @@
                   <tr class="bg-teal-50/70 text-teal-950 border-b border-teal-100">
                     <th class="py-2 px-2.5 text-center w-10">No</th>
                     <th class="py-2 px-2.5 w-24">일자</th>
-                    <th class="py-2 px-2.5 text-center w-16">구분</th>
-                    <th class="py-2 px-2.5 w-44">항목 / 찬조자</th>
+                    <th class="py-2 px-2.5 text-center w-20">구분</th>
+                    <th class="py-2 px-2.5 w-44">항목 / 이름</th>
                     <th class="py-2 px-2.5">세부 내역 메모</th>
                     <th class="py-2 px-2.5 text-right w-28">금액</th>
                     <th class="py-2 px-2.5 text-center w-16">영수증</th>
@@ -2406,7 +2448,7 @@
                   <tr>
                     <td colspan="4" class="py-2 px-2.5 text-slate-700">세부 정산 소계 (${relatedTxs.length}건)</td>
                     <td class="py-2 px-2.5 text-slate-600">
-                      찬조·수입 <span class="text-emerald-700">+${formatKRW(income)}</span> / 지출 <span class="text-rose-600">-${formatKRW(expense)}</span>
+                      후원·지원 <span class="text-emerald-700">+${formatKRW(income)}</span> / 지출 <span class="text-rose-600">-${formatKRW(expense)}</span>
                     </td>
                     <td class="py-2 px-2.5 text-right ${netRemain >= 0 ? 'text-teal-700' : 'text-rose-600'}">
                       잔액 ${formatKRW(netRemain)}
@@ -2443,7 +2485,7 @@
             <p class="text-xs text-slate-500">${ev.memo || '-'}</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
               <div class="bg-slate-50 rounded-xl p-2.5"><span class="text-slate-400 block">책정 예산</span><strong class="text-slate-800 text-sm">${formatKRW(budget)}</strong></div>
-              <div class="bg-emerald-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">찬조·수입 (+)</span><strong class="text-emerald-600 text-sm">+${formatKRW(income)}</strong></div>
+              <div class="bg-emerald-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">후원·지원 (+)</span><strong class="text-emerald-600 text-sm">+${formatKRW(income)}</strong></div>
               <div class="bg-rose-50/60 rounded-xl p-2.5"><span class="text-slate-500 block">집행 지출 (-)</span><strong class="text-rose-600 text-sm">-${formatKRW(expense)}</strong></div>
               <div class="bg-teal-50/70 rounded-xl p-2.5"><span class="text-slate-500 block">정산 잔액</span><strong class="${netRemain >= 0 ? 'text-teal-700' : 'text-rose-600'} text-sm">${formatKRW(netRemain)}</strong></div>
             </div>
@@ -2664,10 +2706,10 @@
         ? getFilteredLedgerTransactions()
         : (appData.transactions || []).filter(tx => tx.date && tx.date.startsWith(ymPrefix));
 
-      let csv = '\uFEFF일자,구분,분류,항목,세부내역,금액\n';
+      let csv = '\uFEFF일자,구분,분류,항목/이름,세부내역,금액\n';
       list.forEach(tx => {
-        const typeLabel = isExpenseTx(tx) ? '지출' : (tx.type === 'donation' ? '찬조' : '수입');
-        csv += `${tx.date},${typeLabel},"${tx.category || ''}","${tx.title}","${tx.memo || ''}",${parseAmount(tx.amount)}\n`;
+        const typeLabel = isExpenseTx(tx) ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입');
+        csv += `${tx.date},${typeLabel},"${replaceLegacyTerm(tx.category) || ''}","${tx.title}","${replaceLegacyTerm(tx.memo) || ''}",${parseAmount(tx.amount)}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
@@ -2756,7 +2798,7 @@
       document.getElementById('set-group-name').value = appData.settings.groupName;
       document.getElementById('set-monthly-fee').value = appData.settings.monthlyFee;
       document.getElementById('set-bank-account').value = appData.settings.bankAccount;
-      document.getElementById('set-report-footer').value = appData.settings.reportFooter || '';
+      document.getElementById('set-report-footer').value = replaceLegacyTerm(appData.settings.reportFooter || '');
       document.getElementById('set-stamp-text').value = appData.settings.stampText || '재무/확인';
       document.getElementById('set-admin-pin').value = appData.settings.adminPin;
       document.getElementById('settings-modal').style.display = 'flex';
@@ -3005,7 +3047,8 @@
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
       const regularMembers = getSortedMembers(getRegularMembers());
       const duesTargets = getDuesTargetMembers();
-      const footerNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 찬조·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
+      const rawFooterNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 후원·지원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
+      const footerNote = replaceLegacyTerm(rawFooterNote);
 
       if (currentReportMode === 'roster_regular') {
         area.innerHTML = buildRosterA4Html('regular', authorHtml);
@@ -3066,7 +3109,7 @@
                 <img src="${imgSrc}" alt="${tx.title}" class="max-h-full max-w-full object-contain" />
               </div>
               <div class="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px]">
-                <span class="text-slate-600 truncate max-w-[180px]">${tx.memo || tx.category || '-'}</span>
+                <span class="text-slate-600 truncate max-w-[180px]">${replaceLegacyTerm(tx.memo || tx.category) || '-'}</span>
                 <span class="font-extrabold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${isExp ? '-' : '+'}${formatKRW(tx.amount)}</span>
               </div>
             </div>
@@ -3092,7 +3135,7 @@
 
           <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
             <div>
-              <p class="font-bold text-slate-800">${appData.settings.groupName} 지출·찬조 증빙 자료</p>
+              <p class="font-bold text-slate-800">${appData.settings.groupName} 지출·후원·지원 증빙 자료</p>
               <p class="mt-0.5 text-[11px]">위와 같이 ${currentYear}년 ${currentMonth}월 집행 내역 영수증 증빙을 첨부합니다.</p>
             </div>
             <div class="flex items-center gap-2">
@@ -3159,7 +3202,7 @@
               <tr class="bg-teal-50 text-teal-950">
                 <th class="border border-slate-300 py-2">전년도 이월금</th>
                 <th class="border border-slate-300 py-2">연간 정기회비 (+)</th>
-                <th class="border border-slate-300 py-2">연간 특별찬조 (+)</th>
+                <th class="border border-slate-300 py-2">연간 후원·지원 (+)</th>
                 <th class="border border-slate-300 py-2">연간 총 지출 (-)</th>
                 <th class="border border-slate-300 py-2 bg-teal-800 text-white">연말 최종 누적 잔액</th>
               </tr>
@@ -3181,7 +3224,7 @@
               <tr class="bg-teal-800 text-white">
                 <th class="border border-teal-600 py-2 px-2 w-14">월</th>
                 <th class="border border-teal-600 py-2 px-2">정기회비 (+)</th>
-                <th class="border border-teal-600 py-2 px-2">특별찬조 (+)</th>
+                <th class="border border-teal-600 py-2 px-2">후원·지원 (+)</th>
                 <th class="border border-teal-600 py-2 px-2">월 수입계</th>
                 <th class="border border-teal-600 py-2 px-2">월 지출계 (-)</th>
                 <th class="border border-teal-600 py-2 px-2">당월 수지차</th>
@@ -3233,16 +3276,16 @@
               <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
               <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date || '-'}</td>
               <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
-                ${isExp ? '지출' : (tx.type === 'donation' ? '특별찬조' : '수입')}
+                ${isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입')}
               </td>
               <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
-              <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${replaceLegacyTerm(tx.memo) || '-'}</td>
               <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
                 ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
               </td>
             </tr>
           `;
-        }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 찬조·지출 내역이 없습니다.</td></tr>`;
+        }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 후원·지원·지출 내역이 없습니다.</td></tr>`;
 
         area.innerHTML = `
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
@@ -3262,7 +3305,7 @@
             <thead>
               <tr class="bg-teal-50 text-teal-950">
                 <th class="border border-slate-300 py-2">책정 예산</th>
-                <th class="border border-slate-300 py-2">찬조·수입 합계 (+)</th>
+                <th class="border border-slate-300 py-2">후원·지원 합계 (+)</th>
                 <th class="border border-slate-300 py-2">집행 지출 합계 (-)</th>
                 <th class="border border-slate-300 py-2 bg-teal-800 text-white">행사 최종 정산 잔액</th>
               </tr>
@@ -3284,7 +3327,7 @@
                 <th class="border border-slate-300 py-1.5 w-10">No</th>
                 <th class="border border-slate-300 py-1.5 w-24">일자</th>
                 <th class="border border-slate-300 py-1.5 w-20">구분</th>
-                <th class="border border-slate-300 py-1.5 w-44">항목 / 찬조자</th>
+                <th class="border border-slate-300 py-1.5 w-44">항목 / 이름</th>
                 <th class="border border-slate-300 py-1.5">세부 내역</th>
                 <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
               </tr>
@@ -3411,13 +3454,14 @@
 
       const txRows = monthTxs.length > 0 ? monthTxs.map((tx, idx) => {
         const isExp = isExpenseTx(tx);
+        const catDisplay = replaceLegacyTerm(tx.category || (isExp ? '지출' : '수입'));
         return `
           <tr class="text-xs">
             <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${tx.category || (isExp ? '지출' : '수입')}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${catDisplay}</td>
             <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${tx.memo || '-'}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${replaceLegacyTerm(tx.memo) || '-'}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${isExp ? '-' : '+'}${formatKRW(tx.amount)}</td>
           </tr>
         `;
@@ -3442,7 +3486,7 @@
             <tr class="bg-teal-50 text-teal-950">
               <th class="border border-slate-300 py-2">전월 이월금</th>
               <th class="border border-slate-300 py-2">정기회비 (+)</th>
-              <th class="border border-slate-300 py-2">특별찬조 (+)</th>
+              <th class="border border-slate-300 py-2">후원·지원 (+)</th>
               <th class="border border-slate-300 py-2">당월 총 지출 (-)</th>
               <th class="border border-slate-300 py-2 bg-teal-800 text-white">당월 마감 잔액</th>
             </tr>
@@ -3470,14 +3514,14 @@
           </tr>
         </table>
 
-        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 3. 당월 특별찬조 및 지출 세부 내역</h3>
+        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 3. 당월 후원·지원 및 지출 세부 내역</h3>
         <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
           <thead>
             <tr class="bg-teal-50 text-teal-950">
               <th class="border border-slate-300 py-1.5 w-10">No</th>
               <th class="border border-slate-300 py-1.5 w-24">일자</th>
               <th class="border border-slate-300 py-1.5 w-24">구분</th>
-              <th class="border border-slate-300 py-1.5 w-40">항목 / 찬조자</th>
+              <th class="border border-slate-300 py-1.5 w-40">항목 / 이름</th>
               <th class="border border-slate-300 py-1.5">세부 내역</th>
               <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
             </tr>
@@ -3562,7 +3606,7 @@
         const text = `[${appData.settings.groupName} ${currentYear}년도 연간 종합 결산 보고]\n\n` +
           `• 전년도 이월금: ${formatKRW(janSummary.prevBalance)}\n` +
           `• 연간 정기회비: +${formatKRW(sumDues)}\n` +
-          `• 연간 특별찬조: +${formatKRW(sumDon)}\n` +
+          `• 연간 후원·지원: +${formatKRW(sumDon)}\n` +
           `• 연간 총 지출: -${formatKRW(sumExp)}\n` +
           `• 연말 최종 누적잔액: ${formatKRW(endBal)}\n\n` +
           `한 해 동안 함께해주신 대원 및 자문위원님께 깊이 감사드립니다.`;
@@ -3577,7 +3621,7 @@
         const text = `[${appData.settings.groupName} 행사 결산 보고]\n` +
           `■ 행사명: ${ev.title} (${ev.date || '일정미정'})\n\n` +
           `• 책정 예산: ${formatKRW(budget)}\n` +
-          `• 찬조·수입: +${formatKRW(totalIncome)}\n` +
+          `• 후원·지원: +${formatKRW(totalIncome)}\n` +
           `• 집행 지출: -${formatKRW(totalExpense)}\n` +
           `• 정산 잔액: ${formatKRW(netBalance)}\n\n` +
           `협조해주신 대원 및 자문위원님께 진심으로 감사드립니다.`;
@@ -3607,7 +3651,7 @@
       const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고]\n\n` +
         `• 전월 이월금: ${formatKRW(summary.prevBalance)}\n` +
         `• 당월 정기회비: +${formatKRW(summary.monthDues)}\n` +
-        `• 당월 특별찬조: +${formatKRW(summary.monthDonation)}\n` +
+        `• 당월 후원·지원: +${formatKRW(summary.monthDonation)}\n` +
         `• 당월 총 지출: -${formatKRW(summary.monthExpense)}\n` +
         `• 현재 누적 잔액: ${formatKRW(summary.currBalance)}\n\n` +
         `• 입금계좌: ${appData.settings.bankAccount}`;
