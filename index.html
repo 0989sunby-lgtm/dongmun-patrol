@@ -208,8 +208,8 @@
       </div>
     </section>
 
-    <!-- 상단탭 숨김 처리 -->
-    <div id="main-tabs-bar" class="no-print hidden flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
+    <!-- 상단 탭 메뉴 (클릭 시 해당 영역 펼치기 / 다시 클릭 시 접기) -->
+    <div id="main-tabs-bar" class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
       <div class="flex flex-wrap gap-2">
         <button type="button" id="main-tab-ledger" onclick="switchMainTab('ledger')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           📒 일반 · 행사 장부 내역 보기
@@ -1050,24 +1050,32 @@
     }
 
     function switchMainTab(tab) {
-      const nextTab = (window.activeMainTab === tab) ? null : tab;
-      window.activeMainTab = nextTab;
+      const tabs = ['ledger', 'members', 'events'];
+      const isClosing = window.activeMainTab === tab;
+      window.activeMainTab = isClosing ? null : tab;
 
-      document.getElementById('section-ledger').classList.toggle('hidden', nextTab !== 'ledger');
-      document.getElementById('section-members').classList.toggle('hidden', nextTab !== 'members');
-      document.getElementById('section-events').classList.toggle('hidden', nextTab !== 'events');
-
-      const activeCls = 'px-4 py-2 rounded-xl bg-teal-600 text-white shadow-xs text-xs sm:text-sm font-bold transition cursor-pointer';
+      const activeCls = 'px-4 py-2 rounded-xl bg-teal-600 text-white border border-teal-600 shadow-xs text-xs sm:text-sm font-bold transition cursor-pointer';
       const inactiveCls = 'px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer';
 
-      const ledgerBtn = document.getElementById('main-tab-ledger');
-      ledgerBtn.className = nextTab === 'ledger' ? activeCls : inactiveCls;
-      ledgerBtn.textContent = nextTab === 'ledger'
-        ? '📒 일반 · 행사 장부 내역 접기 ▲'
-        : '📒 일반 · 행사 장부 내역 보기';
+      tabs.forEach((key) => {
+        const section = document.getElementById(`section-${key}`);
+        const btn = document.getElementById(`main-tab-${key}`);
+        const isOpen = window.activeMainTab === key;
 
-      document.getElementById('main-tab-members').className = nextTab === 'members' ? activeCls : inactiveCls;
-      document.getElementById('main-tab-events').className = nextTab === 'events' ? activeCls : inactiveCls;
+        if (section) section.classList.toggle('hidden', !isOpen);
+        if (btn) btn.className = isOpen ? activeCls : inactiveCls;
+      });
+
+      const ledgerBtn = document.getElementById('main-tab-ledger');
+      if (ledgerBtn) {
+        ledgerBtn.textContent = window.activeMainTab === 'ledger'
+          ? '📒 일반 · 행사 장부 내역 접기 ▲'
+          : '📒 일반 · 행사 장부 내역 보기';
+      }
+
+      if (window.activeMainTab === 'ledger') renderLedgerTable();
+      if (window.activeMainTab === 'members') renderMembersAndNotices();
+      if (window.activeMainTab === 'events') renderEventsList();
     }
 
     function getRegularMembers() {
