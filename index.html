@@ -17,10 +17,10 @@
 
   <!-- 상단 헤더 (에메랄드-민트 & 스카이블루 그라데이션) -->
   <header class="no-print bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-3.5 space-y-2.5 sm:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shadow-xs" />
+          <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 object-contain shadow-xs shrink-0" />
           <div>
             <div class="flex items-center gap-2">
               <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대</h1>
@@ -28,11 +28,17 @@
                 ● 실시간 동기화
               </span>
             </div>
-            <p class="text-[11px] text-emerald-50/90">정기회비 · 특별찬조금 · 행사정산 · 대원/자문위원 명단 통합 관리</p>
+            <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 특별찬조금 · 행사정산 · 대원/자문위원 명단 통합 관리</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
+        <!-- 모바일 메뉴 펼치기/접기 버튼 -->
+        <button type="button" id="btn-mobile-header-toggle" onclick="toggleMobileHeaderPanel()" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 border border-white/35 text-white text-xs font-extrabold transition cursor-pointer">
+          <span id="mobile-header-toggle-label">📂 메뉴 펼치기</span>
+        </button>
+
+        <!-- 열람 전용/관리자 인증 및 연월 선택 줄 (모바일 기본 접힘, sm 이상 항상 표시) -->
+        <div id="mobile-collapsible-top" class="hidden sm:flex w-full sm:w-auto flex-wrap items-center gap-1.5 pt-1 sm:pt-0">
           <button type="button" id="btn-admin-toggle" onclick="toggleAdminAuth()" class="px-3 py-1.5 rounded-lg bg-amber-300/25 border border-amber-200/60 text-amber-100 text-xs font-bold hover:bg-amber-300/35 transition cursor-pointer">
             🔒 열람 전용 (관리자 인증)
           </button>
@@ -44,8 +50,8 @@
         </div>
       </div>
 
-      <!-- 빠른 실행 버튼 모음 -->
-      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/20">
+      <!-- 빠른 실행 / 엑셀 / 전체 백업 버튼 줄 (모바일 기본 접힘, sm 이상 항상 표시) -->
+      <div id="mobile-collapsible-actions" class="hidden sm:flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/20">
         <button type="button" onclick="openA4Modal('monthly')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-teal-800 text-xs font-extrabold shadow-xs transition cursor-pointer">
           📄 A4 결산서
         </button>
@@ -831,6 +837,7 @@
     window.selectedMemberGroup = 'regular';
     window.expandedEventIds = {};
     window.activeMainTab = null;
+    window.isMobileHeaderExpanded = false;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -922,6 +929,35 @@
 
   <!-- 일반 스크립트 (통합 장부) -->
   <script>
+    function toggleMobileHeaderPanel() {
+      window.isMobileHeaderExpanded = !window.isMobileHeaderExpanded;
+      const topBar = document.getElementById('mobile-collapsible-top');
+      const actionBar = document.getElementById('mobile-collapsible-actions');
+      const label = document.getElementById('mobile-header-toggle-label');
+
+      if (window.isMobileHeaderExpanded) {
+        if (topBar) {
+          topBar.classList.remove('hidden');
+          topBar.classList.add('flex');
+        }
+        if (actionBar) {
+          actionBar.classList.remove('hidden');
+          actionBar.classList.add('flex');
+        }
+        if (label) label.textContent = '🔼 메뉴 접기';
+      } else {
+        if (topBar) {
+          topBar.classList.add('hidden');
+          topBar.classList.remove('flex');
+        }
+        if (actionBar) {
+          actionBar.classList.add('hidden');
+          actionBar.classList.remove('flex');
+        }
+        if (label) label.textContent = '📂 메뉴 펼치기';
+      }
+    }
+
     function parseAmount(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
       const cleaned = String(val ?? '').replace(/[^0-9.-]/g, '');
