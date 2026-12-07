@@ -208,8 +208,8 @@
       </div>
     </section>
 
-    <!-- 메인 탭 메뉴 (기본 진입 시 모두 접혀 있으며, 클릭하면 열리고 다시 클릭하면 접힘) -->
-    <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
+    <!-- 상단탭 숨김 처리 -->
+    <div id="main-tabs-bar" class="no-print hidden flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
       <div class="flex flex-wrap gap-2">
         <button type="button" id="main-tab-ledger" onclick="switchMainTab('ledger')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           📒 일반 · 행사 장부 내역 보기
@@ -859,7 +859,6 @@
     initDateSelectors();
     renderAll();
 
-    // 통합 장부 (회비·명단·행사·공지) 실시간 동기화
     onSnapshot(DOC_REF, (snap) => {
       if (snap.exists()) {
         const data = snap.data();
@@ -1164,7 +1163,6 @@
       }
     }
 
-    // 정기대원 연간 회비 납부 및 미납 매트릭스
     function getRolePriority(role) {
       const r = (role || '대원').trim();
       if (r.includes('대장') && !r.includes('부대장')) return 1;
@@ -1658,7 +1656,6 @@
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
-    // 입출금 내역
     function syncCategoryDropdown() {
       const sel = document.getElementById('tx-category-select');
       const editSel = document.getElementById('edit-tx-category');
@@ -1950,7 +1947,6 @@
       return n1 === n2 || compactTextKey(n1) === compactTextKey(n2);
     }
 
-    // 자문위원 / 정기대원 드롭다운 전환 + 명단 + 공지사항
     function onMemberGroupChange() {
       selectedMemberGroup = document.getElementById('select-member-group').value;
       renderMembersAndNotices();
@@ -2170,7 +2166,6 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
-    // 행사 예산 · 특별 정산
     function getEventCalcStats(ev) {
       const relatedTxs = (appData.transactions || [])
         .filter(t => isTransactionForEvent(t, ev))
@@ -2503,7 +2498,6 @@
       showToast('행사가 삭제되었습니다.');
     }
 
-    // 영수증 사진 압축 및 장부 등록
     function compressReceiptImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -2774,9 +2768,6 @@
       showToast(`✅ 명단(${memberCount}명)과 설정을 제외한 모든 데이터가 초기화되었습니다.`);
     }
 
-    // =========================================================
-    // A4 결산서 & 행사별 결산서 & 연간 회비 & 연간 종합 & 영수증철 & 명단
-    // =========================================================
     function fitA4ToMobileViewport() {
       const area = document.getElementById('a4-print-area');
       const viewport = document.getElementById('a4-preview-viewport');
@@ -3362,7 +3353,6 @@
         return;
       }
 
-      // 월간 결산 보고서 (monthly)
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
