@@ -11,6 +11,15 @@
     body { font-family: 'Noto Sans KR', sans-serif; background-color: #f2faf8; }
     .a4-portrait { width: 794px; min-height: 1123px; }
     .a4-landscape { width: 1123px; min-height: 794px; }
+    .report-cat-two-line {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.25;
+      max-height: 2.5em;
+      word-break: keep-all;
+    }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
@@ -838,6 +847,7 @@
     window.expandedEventIds = {};
     window.activeMainTab = null;
     window.isMobileHeaderExpanded = false;
+    window._reportRenderSeq = 0;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -2256,10 +2266,20 @@
       showToast(`${m.name}님이 삭제되었습니다.`);
     }
 
+    function deduplicateTransactionsById(list) {
+      const seen = new Map();
+      (list || []).forEach((tx, idx) => {
+        const key = tx && tx.id ? String(tx.id) : `__idx_${idx}`;
+        if (!seen.has(key)) seen.set(key, tx);
+      });
+      return Array.from(seen.values());
+    }
+
     function getEventCalcStats(ev) {
-      const relatedTxs = (appData.transactions || [])
-        .filter(t => isTransactionForEvent(t, ev))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const matched = deduplicateTransactionsById(
+        (appData.transactions || []).filter(t => isTransactionForEvent(t, ev))
+      );
+      const relatedTxs = matched.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const income = relatedTxs
         .filter(t => !isExpenseTx(t))
         .reduce((s, t) => s + parseAmount(t.amount), 0);
@@ -2882,14 +2902,19 @@
     window.addEventListener('resize', fitA4ToMobileViewport);
 
     function openA4Modal(mode) {
+      const modal = document.getElementById('a4-modal');
+      const area = document.getElementById('a4-print-area');
       currentReportMode = mode || 'monthly';
       syncReportEventDropdown();
-      document.getElementById('a4-modal').style.display = 'flex';
+      if (area) area.innerHTML = '';
+      modal.style.display = 'flex';
       switchReportMode(currentReportMode);
     }
 
     function closeA4Modal() {
+      const area = document.getElementById('a4-print-area');
       document.getElementById('a4-modal').style.display = 'none';
+      if (area) area.innerHTML = '';
     }
 
     function switchReportMode(mode) {
@@ -3048,7 +3073,10 @@
     }
 
     async function refreshReportView() {
+      const renderToken = ++window._reportRenderSeq;
       const area = document.getElementById('a4-print-area');
+      if (!area) return;
+
       const author = document.getElementById('report-author-input').value.trim();
       const authorHtml = author ? `<p class="text-xs font-bold text-slate-600 mt-0.5">작성자: ${author}</p>` : '';
       const regularMembers = getSortedMembers(getRegularMembers());
@@ -3056,26 +3084,32 @@
       const rawFooterNote = appData.settings.reportFooter || '위와 같이 당월 회비 및 후원·지원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.';
       const footerNote = replaceLegacyTerm(rawFooterNote);
 
-      if (currentReportMode === 'roster_regular') {
-        area.innerHTML = buildRosterA4Html('regular', authorHtml);
+      const commitHtml = (htmlStr) => {
+        if (renderToken !== window._reportRenderSeq) return false;
+        area.innerHTML = '';
+        area.innerHTML = htmlStr;
         requestAnimationFrame(fitA4ToMobileViewport);
+        return true;
+      };
+
+      if (currentReportMode === 'roster_regular') {
+        commitHtml(buildRosterA4Html('regular', authorHtml));
         return;
       }
 
       if (currentReportMode === 'roster_advisor') {
-        area.innerHTML = buildRosterA4Html('advisor', authorHtml);
-        requestAnimationFrame(fitA4ToMobileViewport);
+        commitHtml(buildRosterA4Html('advisor', authorHtml));
         return;
       }
 
       if (currentReportMode === 'receipts') {
         const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-        const monthTxs = (appData.transactions || [])
+        const monthTxs = deduplicateTransactionsById(appData.transactions || [])
           .filter(tx => tx.date && tx.date.startsWith(ymPrefix) && (tx.receiptBase64 || tx.receiptId))
           .sort((a, b) => a.date.localeCompare(b.date));
 
         if (monthTxs.length === 0) {
-          area.innerHTML = `
+          commitHtml(`
             <div class="border-b-2 border-teal-900 pb-4 mb-5 flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
@@ -3087,8 +3121,7 @@
             <div class="py-24 text-center text-slate-500 font-bold text-sm">
               ${currentYear}년 ${currentMonth}월에 첨부된 영수증 사진이 없습니다.
             </div>
-          `;
-          requestAnimationFrame(fitA4ToMobileViewport);
+          `);
           return;
         }
 
@@ -3099,6 +3132,8 @@
           }
           return { tx, idx: idx + 1, imgSrc };
         }));
+
+        if (renderToken !== window._reportRenderSeq) return;
 
         const validItems = loadedItems.filter(item => Boolean(item.imgSrc));
         const totalReceiptAmt = validItems.reduce((s, item) => s + parseAmount(item.tx.amount), 0);
@@ -3122,7 +3157,7 @@
           `;
         }).join('');
 
-        area.innerHTML = `
+        commitHtml(`
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
@@ -3149,8 +3184,7 @@
               <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
             </div>
           </div>
-        `;
-        requestAnimationFrame(fitA4ToMobileViewport);
+        `);
         return;
       }
 
@@ -3189,7 +3223,7 @@
         const totalIncomeYear = sumDuesYear + sumDonationYear;
         const netYear = totalIncomeYear - sumExpenseYear;
 
-        area.innerHTML = `
+        commitHtml(`
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
@@ -3261,29 +3295,26 @@
               <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
             </div>
           </div>
-        `;
-        requestAnimationFrame(fitA4ToMobileViewport);
+        `);
         return;
       }
 
       if (currentReportMode === 'event') {
         const data = getSelectedEventReportData();
         if (!data) {
-          area.innerHTML = `<div class="py-20 text-center text-slate-500 font-bold">등록된 행사가 없습니다. [🎪 행사 예산 · 특별 정산] 탭에서 행사를 먼저 등록해 주세요.</div>`;
-          requestAnimationFrame(fitA4ToMobileViewport);
+          commitHtml(`<div class="py-20 text-center text-slate-500 font-bold">등록된 행사가 없습니다. [🎪 행사 예산 · 특별 정산] 탭에서 행사를 먼저 등록해 주세요.</div>`);
           return;
         }
 
         const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
         const txRows = txs.length > 0 ? txs.map((tx, idx) => {
           const isExp = isExpenseTx(tx);
+          const typeText = isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입');
           return `
             <tr class="text-xs">
               <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
-              <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date || '-'}</td>
-              <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
-                ${isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입')}
-              </td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center whitespace-nowrap">${tx.date || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-1.5 font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}"><div class="report-cat-two-line text-center">${typeText}</div></td>
               <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
               <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${replaceLegacyTerm(tx.memo) || '-'}</td>
               <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
@@ -3293,7 +3324,7 @@
           `;
         }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 후원·지원·지출 내역이 없습니다.</td></tr>`;
 
-        area.innerHTML = `
+        commitHtml(`
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
@@ -3332,7 +3363,7 @@
               <tr class="bg-teal-50 text-teal-950">
                 <th class="border border-slate-300 py-1.5 w-10">No</th>
                 <th class="border border-slate-300 py-1.5 w-24">일자</th>
-                <th class="border border-slate-300 py-1.5 w-20">구분</th>
+                <th class="border border-slate-300 py-1.5 w-28">구분</th>
                 <th class="border border-slate-300 py-1.5 w-44">항목 / 이름</th>
                 <th class="border border-slate-300 py-1.5">세부 내역</th>
                 <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
@@ -3351,8 +3382,7 @@
               <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
             </div>
           </div>
-        `;
-        requestAnimationFrame(fitA4ToMobileViewport);
+        `);
         return;
       }
 
@@ -3397,7 +3427,7 @@
           `;
         }).join('');
 
-        area.innerHTML = `
+        commitHtml(`
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
               <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
@@ -3441,8 +3471,7 @@
               <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
             </div>
           </div>
-        `;
-        requestAnimationFrame(fitA4ToMobileViewport);
+        `);
         return;
       }
 
@@ -3456,7 +3485,9 @@
       }).join(', ') || '없음';
 
       const unpaidNames = duesTargets.filter(m => !paidList.includes(m.id)).map(m => m.name).join(', ') || '없음';
-      const monthTxs = (appData.transactions || []).filter(tx => tx.date && tx.date.startsWith(ymPrefix)).sort((a, b) => a.date.localeCompare(b.date));
+      const monthTxs = deduplicateTransactionsById(appData.transactions || [])
+        .filter(tx => tx.date && tx.date.startsWith(ymPrefix))
+        .sort((a, b) => a.date.localeCompare(b.date));
 
       const txRows = monthTxs.length > 0 ? monthTxs.map((tx, idx) => {
         const isExp = isExpenseTx(tx);
@@ -3464,8 +3495,8 @@
         return `
           <tr class="text-xs">
             <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center">${tx.date}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${catDisplay}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center whitespace-nowrap">${tx.date}</td>
+            <td class="border border-slate-300 py-1.5 px-1.5 font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}"><div class="report-cat-two-line text-center">${catDisplay}</div></td>
             <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-slate-600">${replaceLegacyTerm(tx.memo) || '-'}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${isExp ? '-' : '+'}${formatKRW(tx.amount)}</td>
@@ -3473,7 +3504,7 @@
         `;
       }).join('') : `<tr><td colspan="6" class="border border-slate-300 py-6 text-center text-xs text-slate-400">당월 세부 수입/지출 내역이 없습니다.</td></tr>`;
 
-      area.innerHTML = `
+      commitHtml(`
         <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
           <div class="flex items-center gap-3">
             <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
@@ -3526,7 +3557,7 @@
             <tr class="bg-teal-50 text-teal-950">
               <th class="border border-slate-300 py-1.5 w-10">No</th>
               <th class="border border-slate-300 py-1.5 w-24">일자</th>
-              <th class="border border-slate-300 py-1.5 w-24">구분</th>
+              <th class="border border-slate-300 py-1.5 w-28">구분</th>
               <th class="border border-slate-300 py-1.5 w-40">항목 / 이름</th>
               <th class="border border-slate-300 py-1.5">세부 내역</th>
               <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
@@ -3545,8 +3576,7 @@
             <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
           </div>
         </div>
-      `;
-      requestAnimationFrame(fitA4ToMobileViewport);
+      `);
     }
 
     async function downloadA4Image() {
