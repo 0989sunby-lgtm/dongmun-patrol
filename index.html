@@ -984,11 +984,15 @@
       labelEl.textContent = typeVal === 'donation' ? '항목 / 후원·지원자명 *' : '항목 / 이름 *';
     }
 
+    function getEventTxPlaceholder(typeVal) {
+      return typeVal === 'donation' ? '항목 / 후원·지원자명 *' : '항목 / 이름 *';
+    }
+
     function updateEventTxPlaceholderByType(evId) {
       const typeVal = document.getElementById(`ev-tx-type-${evId}`)?.value || 'expense';
       const inputEl = document.getElementById(`ev-tx-title-${evId}`);
       if (!inputEl) return;
-      inputEl.placeholder = typeVal === 'donation' ? '항목 / 후원·지원자명 *' : '항목 / 이름 *';
+      inputEl.placeholder = getEventTxPlaceholder(typeVal);
     }
 
     function replaceLegacyTerm(text) {
@@ -2351,6 +2355,8 @@
       grid.innerHTML = events.map(ev => {
         const { relatedTxs, budget, income, expense, netRemain } = getEventCalcStats(ev);
         const isExpanded = Boolean(expandedEventIds[ev.id]);
+        const currentInlineType = document.getElementById(`ev-tx-type-${ev.id}`)?.value || 'expense';
+        const initialTitlePlaceholder = getEventTxPlaceholder(currentInlineType);
 
         const detailRowsHtml = relatedTxs.length > 0
           ? relatedTxs.map((tx, idx) => {
@@ -2402,13 +2408,13 @@
                 </div>
                 <div class="sm:col-span-2">
                   <select id="ev-tx-type-${ev.id}" onchange="updateEventTxPlaceholderByType('${ev.id}')" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
-                    <option value="expense">지출 (-)</option>
-                    <option value="donation">후원·지원 (+)</option>
-                    <option value="dues">기타수입 (+)</option>
+                    <option value="expense" ${currentInlineType === 'expense' ? 'selected' : ''}>지출 (-)</option>
+                    <option value="donation" ${currentInlineType === 'donation' ? 'selected' : ''}>후원·지원 (+)</option>
+                    <option value="dues" ${currentInlineType === 'dues' ? 'selected' : ''}>기타수입 (+)</option>
                   </select>
                 </div>
                 <div class="sm:col-span-3">
-                  <input type="text" id="ev-tx-title-${ev.id}" placeholder="항목 / 이름 *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                  <input type="text" id="ev-tx-title-${ev.id}" placeholder="${initialTitlePlaceholder}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
                 </div>
                 <div class="sm:col-span-2">
                   <input type="number" id="ev-tx-amount-${ev.id}" placeholder="금액(원) *" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
