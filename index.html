@@ -213,14 +213,14 @@
             <span>📌 <strong id="unpaid-bar-period">2026년 1월 ~ 12월</strong> 누적 미납 집계:</span>
             <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
           </div>
-          <span class="text-[11px] text-teal-700 font-medium">💡 연차 배지(예: 2년째)를 클릭하면 <strong>몇 년 몇 개월 몇 일째</strong>인지 상세 표시됩니다.</span>
+          <span class="text-[11px] text-teal-700 font-medium">💡 연차 배지(예: 2년째) 클릭 시 <strong>현재 근속일수 + 다음 5·10·20년 기념일 D-day</strong>가 표시됩니다.</span>
         </div>
 
         <div class="overflow-x-auto border border-teal-100 rounded-xl">
-          <table class="w-full text-sm text-left border-collapse min-w-[1120px]">
+          <table class="w-full text-sm text-left border-collapse min-w-[1140px]">
             <thead>
               <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
-                <th class="py-3 px-3 font-bold sticky left-0 bg-teal-50 z-10 w-56">대원명 / 직책 / 가입일·연차</th>
+                <th class="py-3 px-3 font-bold sticky left-0 bg-teal-50 z-10 w-60">대원명 / 직책 / 가입일·연차</th>
                 <th class="py-3 px-1 text-center font-semibold">1월</th>
                 <th class="py-3 px-1 text-center font-semibold">2월</th>
                 <th class="py-3 px-1 text-center font-semibold">3월</th>
@@ -462,7 +462,7 @@
         <div class="px-4 py-3 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">🛡️ 정기대원 명단 (가입일순 자동 정렬 · 연차 및 5·10·20년 표시)</h3>
-            <p class="text-[11px] text-teal-700 mt-0.5">💡 연차 배지(예: 2년째)를 클릭하면 <strong>몇 년 몇 개월 몇 일째</strong>인지 상세 확인할 수 있습니다.</p>
+            <p class="text-[11px] text-teal-700 mt-0.5">💡 연차 배지(예: 2년째) 클릭 시 <strong>현재 근속일수 및 다음 5·10·20년 근속 기념일까지 남은 일수(D-day)</strong>가 표시됩니다.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-current-group-a4" onclick="openCurrentGroupRosterA4()" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">
@@ -478,7 +478,7 @@
                 <th class="py-2.5 px-3">이름</th>
                 <th class="py-2.5 px-3">직책</th>
                 <th class="py-2.5 px-3">가입일</th>
-                <th class="py-2.5 px-3">연차 · 근속구간 (클릭 시 상세일수)</th>
+                <th class="py-2.5 px-3">연차 · 근속구간 (클릭 시 상세·남은일수)</th>
                 <th class="py-2.5 px-3">전화번호</th>
                 <th class="py-2.5 px-3">비고</th>
                 <th class="admin-only hidden py-2.5 px-3 text-center">수정 / 삭제</th>
@@ -1103,6 +1103,20 @@
       }
     }
 
+    function buildMilestoneDate(jy, jm, jd, addYears) {
+      const targetYear = jy + addYears;
+      const maxDayInMonth = new Date(targetYear, jm, 0).getDate();
+      const targetDay = Math.min(jd, maxDayInMonth);
+      return new Date(targetYear, jm - 1, targetDay);
+    }
+
+    function formatISODateFromObj(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function getTenureInfo(joinDateStr) {
       if (!joinDateStr) {
         return {
@@ -1115,6 +1129,7 @@
           totalDays: 0,
           ordinalLabel: '',
           detailLabel: '',
+          nextMilestoneLabel: '',
           tierMilestone: 0,
           tierLabel: '',
           badgeClass: ''
@@ -1135,6 +1150,7 @@
           totalDays: 0,
           ordinalLabel: '',
           detailLabel: '',
+          nextMilestoneLabel: '',
           tierMilestone: 0,
           tierLabel: '',
           badgeClass: ''
@@ -1144,6 +1160,7 @@
       const todayObj = new Date();
       const refDate = new Date(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
       const startDate = new Date(jy, jm - 1, jd);
+      const msPerDay = 1000 * 60 * 60 * 24;
 
       let diffYears = refDate.getFullYear() - startDate.getFullYear();
       let diffMonths = refDate.getMonth() - startDate.getMonth();
@@ -1168,7 +1185,7 @@
         totalDays = 0;
         detailLabel = '가입 예정';
       } else {
-        totalDays = Math.floor((refDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        totalDays = Math.floor((refDate.getTime() - startDate.getTime()) / msPerDay) + 1;
         const inclusiveDays = diffDays + 1;
         const segments = [];
         if (diffYears > 0) segments.push(`${diffYears}년`);
@@ -1180,6 +1197,24 @@
       const fullYears = Math.max(0, diffYears);
       const yearsOrdinal = Math.max(1, (refDate.getFullYear() - jy) + 1);
       const ordinalLabel = `${yearsOrdinal}년째`;
+
+      // 다음 5년 · 10년 · 20년 기념일까지 남은 일수 계산
+      const milestones = [5, 10, 20];
+      let nextMilestoneLabel = '';
+      for (const mYears of milestones) {
+        const targetDate = buildMilestoneDate(jy, jm, jd, mYears);
+        const remainDays = Math.round((targetDate.getTime() - refDate.getTime()) / msPerDay);
+        if (remainDays > 0) {
+          nextMilestoneLabel = `🎯 ${mYears}년 기념일(${formatISODateFromObj(targetDate)})까지 D-${remainDays.toLocaleString('ko-KR')}일`;
+          break;
+        } else if (remainDays === 0) {
+          nextMilestoneLabel = `🎉 오늘이 바로 ${mYears}년 근속 기념일입니다!`;
+          break;
+        }
+      }
+      if (!nextMilestoneLabel) {
+        nextMilestoneLabel = '🏆 20년 이상 장기근속 달성';
+      }
 
       let tierMilestone = 0;
       let tierLabel = '';
@@ -1209,6 +1244,7 @@
         totalDays,
         ordinalLabel,
         detailLabel,
+        nextMilestoneLabel,
         tierMilestone,
         tierLabel,
         badgeClass
@@ -1602,7 +1638,7 @@
 
       const tenure = getTenureInfo(member.joinDate);
       const tenureLine = tenure.hasDate
-        ? `\n• 가입일 / 근속: ${member.joinDate} (${tenure.ordinalLabel} · ${tenure.detailLabel}${tenure.tierLabel ? ' · ' + tenure.tierLabel : ''})`
+        ? `\n• 가입일 / 근속: ${member.joinDate} (${tenure.ordinalLabel} · ${tenure.detailLabel} / ${tenure.nextMilestoneLabel})`
         : '';
 
       const paidText = stats.paidMonthDetails.length > 0
@@ -1762,17 +1798,28 @@
         const roleLabel = member.role || '대원';
         const tenure = getTenureInfo(member.joinDate);
         const isTenureDetailOpen = Boolean(window.expandedTenureMemberIds[member.id]);
-        const tenureButtonText = isTenureDetailOpen ? tenure.detailLabel : tenure.ordinalLabel;
-        const tenureButtonClass = isTenureDetailOpen
-          ? 'px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-extrabold shadow-2xs transition cursor-pointer'
-          : 'px-1.5 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-900 text-[10px] font-bold transition cursor-pointer';
 
         const tenureSubHtml = tenure.hasDate
-          ? `<div class="flex items-center gap-1 flex-wrap mt-0.5">
-               <span class="text-[10px] font-semibold text-slate-500">${member.joinDate}</span>
-               <button type="button" onclick="event.stopPropagation(); toggleTenureDetail('${member.id}')" title="클릭 시 몇 년 몇 개월 몇 일째인지 전환" class="${tenureButtonClass}">${tenureButtonText}</button>
-               ${tenure.tierLabel ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel}</span>` : ''}
-             </div>`
+          ? (isTenureDetailOpen
+              ? `<div class="mt-1 space-y-1">
+                   <div class="flex items-center gap-1 flex-wrap">
+                     <span class="text-[10px] font-semibold text-slate-500">${member.joinDate}</span>
+                     <button type="button" onclick="event.stopPropagation(); toggleTenureDetail('${member.id}')" title="클릭 시 간략 표시로 전환" class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-extrabold shadow-2xs transition cursor-pointer">
+                       ${tenure.detailLabel} ▴
+                     </button>
+                     ${tenure.tierLabel ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel}</span>` : ''}
+                   </div>
+                   <div class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-[10px] font-bold text-amber-900 leading-snug">
+                     ${tenure.nextMilestoneLabel}
+                   </div>
+                 </div>`
+              : `<div class="flex items-center gap-1 flex-wrap mt-0.5">
+                   <span class="text-[10px] font-semibold text-slate-500">${member.joinDate}</span>
+                   <button type="button" onclick="event.stopPropagation(); toggleTenureDetail('${member.id}')" title="클릭 시 현재 근속일수 및 다음 5·10·20년 기념일 남은 일수 보기" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-900 text-[10px] font-bold transition cursor-pointer">
+                     ${tenure.ordinalLabel}
+                   </button>
+                   ${tenure.tierLabel ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel}</span>` : ''}
+                 </div>`)
           : '';
 
         const roleHTML = roleDisplayStyle === 'badge'
@@ -2357,16 +2404,26 @@
 
         const tenure = getTenureInfo(m.joinDate);
         const isTenureDetailOpen = Boolean(window.expandedTenureMemberIds[m.id]);
-        const tenureBtnText = isTenureDetailOpen ? tenure.detailLabel : tenure.ordinalLabel;
-        const tenureBtnCls = isTenureDetailOpen
-          ? 'px-2 py-0.5 rounded bg-teal-600 text-white border border-teal-700 text-[11px] font-extrabold shadow-2xs transition cursor-pointer'
-          : 'px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-[11px] font-extrabold transition cursor-pointer';
 
         const tenureHtml = tenure.hasDate
-          ? `<div class="flex items-center gap-1 flex-wrap">
-               <button type="button" onclick="toggleTenureDetail('${m.id}')" title="클릭 시 몇 년 몇 개월 몇 일째인지 전환" class="${tenureBtnCls}">${tenureBtnText}</button>
-               ${tenure.tierLabel ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel} 근속</span>` : ''}
-             </div>`
+          ? (isTenureDetailOpen
+              ? `<div class="space-y-1">
+                   <div class="flex items-center gap-1 flex-wrap">
+                     <button type="button" onclick="toggleTenureDetail('${m.id}')" title="클릭 시 간략 표시로 전환" class="px-2 py-0.5 rounded bg-teal-600 text-white border border-teal-700 text-[11px] font-extrabold shadow-2xs transition cursor-pointer">
+                       ${tenure.detailLabel} ▴
+                     </button>
+                     ${tenure.tierLabel ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel} 근속</span>` : ''}
+                   </div>
+                   <div class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-[10.5px] font-bold text-amber-900">
+                     ${tenure.nextMilestoneLabel}
+                   </div>
+                 </div>`
+              : `<div class="flex items-center gap-1 flex-wrap">
+                   <button type="button" onclick="toggleTenureDetail('${m.id}')" title="클릭 시 현재 근속일수 및 다음 5·10·20년 기념일 남은 일수 보기" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-[11px] font-extrabold transition cursor-pointer">
+                     ${tenure.ordinalLabel}
+                   </button>
+                   ${tenure.tierLabel ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel} 근속</span>` : ''}
+                 </div>`)
           : `<span class="text-slate-300 text-xs">-</span>`;
 
         return `
@@ -3920,168 +3977,119 @@
     }
 
     async function downloadA4Image() {
-      const target = document.getElementById('a4-print-area');
-      const prevZoom = target.style.zoom;
-      const prevTransform = target.style.transform;
-      target.style.zoom = '1';
-      target.style.transform = 'none';
-
-      showToast('A4 한 장 고해상도 이미지를 생성 중입니다...');
+      const area = document.getElementById('a4-print-area');
+      const prevZoom = area.style.zoom;
+      area.style.zoom = '1';
+      showToast('A4 고화질 이미지 생성 중...');
       try {
-        const canvas = await html2canvas(target, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#ffffff',
-          windowWidth: isA4Landscape ? 1200 : 860
-        });
+        const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
         const link = document.createElement('a');
-        let fileLabel = `${currentYear}년_${currentMonth}월_결산서`;
-        if (currentReportMode === 'event') fileLabel = '행사별_결산서';
-        if (currentReportMode === 'annual') fileLabel = `${currentYear}년_연간회비_납부현황`;
-        if (currentReportMode === 'yearly_summary') fileLabel = `${currentYear}년_연간종합결산서`;
-        if (currentReportMode === 'receipts') fileLabel = `${currentYear}년_${currentMonth}월_영수증증빙철`;
-        if (currentReportMode === 'roster_regular') fileLabel = `정기대원_명단_${new Date().toISOString().slice(0, 10)}`;
-        if (currentReportMode === 'roster_advisor') fileLabel = `자문위원_명단_${new Date().toISOString().slice(0, 10)}`;
-        link.download = `동문자율방범대_${fileLabel}.png`;
+        const nameMap = {
+          monthly: `${currentYear}년_${currentMonth}월_결산서`,
+          event: `행사별_결산서_${currentYear}`,
+          annual: `${currentYear}년_연간회비_납부현황`,
+          yearly_summary: `${currentYear}년_연간종합_결산보고서`,
+          receipts: `${currentYear}년_${currentMonth}월_영수증증빙철`,
+          roster_regular: `정기대원_명부_${new Date().toISOString().slice(0, 10)}`,
+          roster_advisor: `자문위원_명부_${new Date().toISOString().slice(0, 10)}`
+        };
+        const suffix = nameMap[currentReportMode] || `${currentYear}년_${currentMonth}월_결산서`;
+        link.download = `동문자율방범대_${suffix}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        showToast('🖼️ A4 한 장 이미지가 저장되었습니다!');
+        showToast('A4 한 장 이미지가 저장되었습니다!');
       } catch (e) {
-        alert('이미지 저장 중 오류가 발생했습니다: ' + e.message);
+        alert('이미지 저장 중 오류가 발생했습니다.');
       } finally {
-        target.style.zoom = prevZoom;
-        target.style.transform = prevTransform;
+        area.style.zoom = prevZoom;
+        fitA4ToMobileViewport();
       }
     }
 
-    function copyKakaoSummary() {
-      const duesTargets = getSortedMembers(getDuesTargetMembers());
-
-      if (currentReportMode === 'roster_regular' || currentReportMode === 'roster_advisor') {
-        const isAdvisor = currentReportMode === 'roster_advisor';
-        const title = isAdvisor ? '자문위원 명단' : '정기대원 명단';
-        const rawList = isAdvisor ? getAdvisorMembers() : getRegularMembers();
-        const list = getSortedMembers(rawList);
-        const lines = list.map((m, i) => {
-          const tenure = getTenureInfo(m.joinDate);
-          const tenurePart = tenure.hasDate ? ` / 가입:${m.joinDate}(${tenure.detailLabel})` : '';
-          return `${i + 1}. ${m.name} (${m.role || (isAdvisor ? '자문위원' : '대원')})${tenurePart}${m.phone ? ' : ' + m.phone : ''}`;
-        });
-        const text = `[${appData.settings.groupName} ${title} (총 ${list.length}명)]\n\n${lines.join('\n') || '등록 인원 없음'}`;
-        copyTextUniversal(text, `💬 ${title} 텍스트가 복사되었습니다!`);
-        return;
-      }
-
-      if (currentReportMode === 'yearly_summary') {
-        const janSummary = calculateFinancialSummary(currentYear, 1);
-        let runningBal = janSummary.prevBalance;
-        let sumDues = 0, sumDonation = 0, sumExpense = 0;
-        for (let m = 1; m <= 12; m++) {
-          const s = calculateFinancialSummary(currentYear, m);
-          sumDues += s.monthDues;
-          sumDonation += s.monthDonation;
-          sumExpense += s.monthExpense;
-          runningBal += (s.monthDues + s.monthDonation - s.monthExpense);
-        }
-        const text = `[${appData.settings.groupName} ${currentYear}년도 연간 종합 결산 보고]\n\n` +
-          `• 전년도 이월금: ${formatKRW(janSummary.prevBalance)}\n` +
-          `• 연간 정기회비: +${formatKRW(sumDues)}\n` +
-          `• 연간 후원·지원: +${formatKRW(sumDonation)}\n` +
-          `• 연간 총 지출: -${formatKRW(sumExpense)}\n` +
-          `• 연말 누적 잔액: ${formatKRW(runningBal)}\n\n` +
-          `한 해 동안 함께해 주신 모든 대원분들께 진심으로 감사드립니다!`;
-        copyTextUniversal(text, '💬 연간 종합 결산 카톡 멘트가 복사되었습니다!');
-        return;
-      }
-
-      if (currentReportMode === 'event') {
-        const data = getSelectedEventReportData();
-        if (!data) return alert('선택된 행사가 없습니다.');
-        const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
-        const detailLines = txs.map(tx => {
-          const isExp = isExpenseTx(tx);
-          return `  - [${tx.date || ''}] ${tx.title}: ${isExp ? '-' : '+'}${formatKRW(tx.amount)}${tx.memo ? ' (' + replaceLegacyTerm(tx.memo) + ')' : ''}`;
-        }).join('\n') || '  - 세부 내역 없음';
-
-        const text = `[${appData.settings.groupName} 행사 결산 보고 - ${ev.title}]\n\n` +
-          `• 행사일자: ${ev.date || '일정 미정'}\n` +
-          `• 책정 예산: ${formatKRW(budget)}\n` +
-          `• 후원·지원 합계: +${formatKRW(totalIncome)}\n` +
-          `• 집행 지출 합계: -${formatKRW(totalExpense)}\n` +
-          `• 최종 정산 잔액: ${formatKRW(netBalance)}\n\n` +
-          `■ 세부 집행 내역\n${detailLines}\n\n` +
-          `행사에 함께해 주신 모든 대원 여러분께 진심으로 감사드립니다!`;
-
-        copyTextUniversal(text, `💬 [${ev.title}] 결산 카톡 멘트가 복사되었습니다!`);
-        return;
-      }
-
-      if (currentReportMode === 'annual') {
-        let totalPaid = 0, totalUnpaid = 0, unpaidMemberCount = 0;
-        const unpaidDetails = [];
-        duesTargets.forEach(m => {
-          const st = getMemberDuesSummary(m);
-          totalPaid += st.yearlyPaidAmount;
-          totalUnpaid += st.unpaidAmount;
-          if (st.unpaidMonthsCount > 0) {
-            unpaidMemberCount++;
-            unpaidDetails.push(`${m.name}(${st.unpaidMonthsCount}개월/${formatKRW(st.unpaidAmount)})`);
-          }
-        });
-        const text = `[${appData.settings.groupName} ${currentYear}년 연간 회비 납부현황 (1~${currentMonth}월 기준)]\n\n` +
-          `• 누적 회비 납부액: ${formatKRW(totalPaid)}\n` +
-          `• 누적 미납 인원: ${unpaidMemberCount}명 (합계 ${formatKRW(totalUnpaid)})\n` +
-          `• 미납 내역: ${unpaidDetails.join(', ') || '전원 완납'}\n` +
-          `• 입금계좌: ${appData.settings.bankAccount}\n\n` +
-          `확인 부탁드립니다. 늘 감사드립니다!`;
-
-        copyTextUniversal(text, '💬 연간 회비 납부현황 카톡 멘트가 복사되었습니다!');
-        return;
-      }
-
-      const summary = calculateFinancialSummary(currentYear, currentMonth);
-      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-      const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const unpaid = duesTargets.filter(m => !paidList.includes(m.id)).map(m => m.name);
-
-      const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고]\n\n` +
-        `• 전월 이월금: ${formatKRW(summary.prevBalance)}\n` +
-        `• 당월 정기회비: +${formatKRW(summary.monthDues)}\n` +
-        `• 당월 후원·지원: +${formatKRW(summary.monthDonation)}\n` +
-        `• 당월 총 지출: -${formatKRW(summary.monthExpense)}\n` +
-        `• 당월 마감 잔액: ${formatKRW(summary.currBalance)}\n\n` +
-        `• 미납 대원: ${unpaid.length > 0 ? unpaid.join(', ') : '없음 (전원 완납)'}\n` +
-        `• 입금계좌: ${appData.settings.bankAccount}\n\n` +
-        `늘 함께해 주시는 대원 여러분께 감사드립니다!`;
-
-      copyTextUniversal(text, '💬 당월 결산 보고 카톡 멘트가 복사되었습니다!');
-    }
-
-    function copyTextUniversal(text, successMessage) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(successMessage))
-          .catch(() => fallbackCopyText(text, successMessage));
+    function copyTextUniversal(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
       } else {
-        fallbackCopyText(text, successMessage);
+        fallbackCopy(text, successMsg);
       }
     }
 
-    function fallbackCopyText(text, successMessage) {
+    function fallbackCopy(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
       ta.style.left = '-9999px';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMessage);
-      } catch (e) {
-        alert('복사에 실패했습니다. 수동으로 복사해 주세요.');
-      }
+      document.execCommand('copy');
       document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    function copyKakaoSummary() {
+      if (currentReportMode === 'roster_regular' || currentReportMode === 'roster_advisor') {
+        const isAdvisor = currentReportMode === 'roster_advisor';
+        const label = isAdvisor ? '자문위원' : '정기대원';
+        const members = getSortedMembers(isAdvisor ? getAdvisorMembers() : getRegularMembers());
+        const lines = members.map((m, idx) => {
+          const tenure = getTenureInfo(m.joinDate);
+          const tenurePart = tenure.hasDate ? ` [${m.joinDate} / ${tenure.ordinalLabel}]` : '';
+          return `${idx + 1}. ${m.name} (${m.role || label})${tenurePart} : ${m.phone || '연락처 미등록'}${m.note ? ' - ' + m.note : ''}`;
+        });
+        const text = `[${appData.settings.groupName} ${label} 명단 (총 ${members.length}명)]\n\n` +
+          (lines.length ? lines.join('\n') : '등록된 인원이 없습니다.');
+        copyTextUniversal(text, `💬 ${label} 명단 텍스트가 복사되었습니다!`);
+        return;
+      }
+
+      if (currentReportMode === 'yearly_summary') {
+        const janSummary = calculateFinancialSummary(currentYear, 1);
+        let sumDues = 0, sumDon = 0, sumExp = 0;
+        for (let m = 1; m <= 12; m++) {
+          const s = calculateFinancialSummary(currentYear, m);
+          sumDues += s.monthDues;
+          sumDon += s.monthDonation;
+          sumExp += s.monthExpense;
+        }
+        const finalBal = janSummary.prevBalance + sumDues + sumDon - sumExp;
+        const text = `[${appData.settings.groupName} ${currentYear}년도 연간 종합 결산 보고]\n\n` +
+          `• 전년도 이월금: ${formatKRW(janSummary.prevBalance)}\n` +
+          `• 연간 정기회비: +${formatKRW(sumDues)}\n` +
+          `• 연간 후원·지원: +${formatKRW(sumDon)}\n` +
+          `• 연간 총 지출: -${formatKRW(sumExp)}\n` +
+          `• 연말 최종 누적 잔액: ${formatKRW(finalBal)}\n\n` +
+          `• 입금계좌: ${appData.settings.bankAccount}\n` +
+          `대원 여러분의 노고에 깊이 감사드립니다!`;
+        copyTextUniversal(text, `💬 ${currentYear}년 연간 종합 결산 멘트가 복사되었습니다!`);
+        return;
+      }
+
+      if (currentReportMode === 'event') {
+        const data = getSelectedEventReportData();
+        if (!data) return alert('복사할 행사가 없습니다.');
+        const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
+        const lines = txs.map((t, i) => `${i + 1}. [${t.date}] ${t.title} : ${isExpenseTx(t) ? '-' : '+'}${formatKRW(t.amount)}${t.memo ? ' (' + replaceLegacyTerm(t.memo) + ')' : ''}`);
+        const text = `[${appData.settings.groupName} 행사 결산 보고]\n` +
+          `■ 행사명: ${ev.title} (${ev.date || '일정 미정'})\n\n` +
+          `• 책정 예산: ${formatKRW(budget)}\n` +
+          `• 후원·지원 합계: +${formatKRW(totalIncome)}\n` +
+          `• 집행 지출 합계: -${formatKRW(totalExpense)}\n` +
+          `• 최종 정산 잔액: ${formatKRW(netBalance)}\n\n` +
+          `■ 세부 내역\n${lines.length ? lines.join('\n') : '등록된 세부 내역 없음'}`;
+        copyTextUniversal(text, `💬 [${ev.title}] 결산 카톡 멘트가 복사되었습니다!`);
+        return;
+      }
+
+      const summary = calculateFinancialSummary(currentYear, currentMonth);
+      const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고]\n\n` +
+        `• 전월 이월금: ${formatKRW(summary.prevBalance)}\n` +
+        `• 당월 정기회비: +${formatKRW(summary.monthDues)}\n` +
+        `• 당월 후원·지원: +${formatKRW(summary.monthDonation)}\n` +
+        `• 당월 총 지출: -${formatKRW(summary.monthExpense)}\n` +
+        `• 당월 마감 잔액: ${formatKRW(summary.currBalance)}\n\n` +
+        `• 회비 입금계좌: ${appData.settings.bankAccount}\n` +
+        `대원 여러분 늘 감사합니다!`;
+      copyTextUniversal(text, '💬 카톡 결산 보고 멘트가 복사되었습니다!');
     }
   </script>
 </body>
