@@ -1267,13 +1267,20 @@
       return (Number(year) * 100 + Number(month)) > (wy * 100 + wm);
     }
 
+    // 해당 연도의 직책을 기준으로 월별 회비 면제 여부를 판정합니다.
+    // 총무·사무국장은 재직한 연도의 1~12월 회비를 부과하지 않습니다.
+    // roleByYear에 해당 연도 직책이 있으면 그 값을 우선하고,
+    // 없으면 기존 member.role을 사용합니다.
     function isDuesExemptInMonth(member, year, month) {
       if (!member) return false;
       if (isWithdrawnInMonth(member, year, month)) return true;
+
       const note = String(member.note || '').trim();
       if (note.includes('면제')) return true;
-      const yearRole = getMemberRoleInYear(member, year);
-      return isClerkRoleName(yearRole);
+
+      const yearRole = getMemberRoleInYear(member, Number(year));
+      const normalizedRole = String(yearRole || '').replace(/\s+/g, '');
+      return normalizedRole.includes('총무') || normalizedRole.includes('사무국장');
     }
 
     function isDuesWrittenOff(memberId, year, month) {
@@ -1882,7 +1889,7 @@
       const unpaidMonthNumbers = [];
       const unpaidMonthLabels = [];
 
-      // 전년도 미납도 누적 미납에 포함합니다. 불용·면제·가입 전·탈퇴 후 월은 제외합니다.
+      // 전년도 미납도 누적 미납에 포함합니다. 해당 연도 총무·사무국장 재직월, 불용·가입 전·탈퇴 후 월은 제외합니다.
       const previousYear = Number(currentYear) - 1;
       for (let m = 1; m <= 12; m++) {
         if (isBeforeJoinMonth(member, previousYear, m)) continue;
