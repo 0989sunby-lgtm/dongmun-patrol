@@ -1593,12 +1593,27 @@
       if (window.activeMainTab === 'events') renderEventsList();
     }
 
+    // 탈퇴한 회원은 탈퇴한 연도까지 해당 연도 명단에 표시하고,
+    // 다음 연도부터 일반 명단에서는 숨깁니다. 원본 회원/회계 데이터는 삭제하지 않습니다.
+    function isArchivedFromYear(member, year) {
+      if (!member || !member.withdrawalDate) return false;
+      const parts = String(member.withdrawalDate).split('-');
+      const withdrawalYear = Number(parts[0]);
+      const withdrawalMonth = Number(parts[1]);
+      if (!withdrawalYear || !withdrawalMonth) return false;
+      return Number(year) > withdrawalYear;
+    }
+
     function getRegularMembers() {
-      return (appData.members || []).filter(m => (m.group || 'regular') === 'regular');
+      return (appData.members || []).filter(m =>
+        (m.group || 'regular') === 'regular' && !isArchivedFromYear(m, currentYear)
+      );
     }
 
     function getAdvisorMembers() {
-      return (appData.members || []).filter(m => (m.group || 'regular') === 'advisor');
+      return (appData.members || []).filter(m =>
+        (m.group || 'regular') === 'advisor' && !isArchivedFromYear(m, currentYear)
+      );
     }
 
     function getTransactionEffectiveYM(tx) {
@@ -2797,7 +2812,7 @@
     function renderMembersAndNotices() {
       const isAdvisor = selectedMemberGroup === 'advisor';
       const groupLabel = isAdvisor ? '자문위원' : '정기대원';
-      const rawList = (appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup);
+      const rawList = (appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup && !isArchivedFromYear(m, currentYear));
       const list = getSortedMembers(rawList);
 
       document.getElementById('group-summary-badge').textContent = `${groupLabel} 총 ${list.length}명 등록됨 (가입일순)`;
