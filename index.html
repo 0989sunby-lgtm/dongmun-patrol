@@ -262,7 +262,7 @@
       <span class="text-[11px] text-teal-600/80 font-medium">원하시는 항목 버튼을 눌러 펼쳐보세요</span>
     </div>
 
-    <!-- 탭 1: 일반 · 행사 입출금 장부 내역 (세부 내역 메모 열 제거 · 월별 자동 분배 표시) -->
+    <!-- 탭 1: 일반 · 행사 입출금 장부 내역 -->
     <section id="section-ledger" class="no-print hidden space-y-4">
       <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -458,7 +458,7 @@
         <div class="px-4 py-3 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">🛡️ 정기대원 명단 (가입일순 자동 정렬 · 연차 및 10·20년 배지 표시)</h3>
-            <p class="text-[11px] text-teal-700 mt-0.5">💡 직책을 '총무'에서 '대원'으로 수정하면 해당 시점부터 즉시 회비 납부 대상 및 매트릭스 체크 대상으로 전환됩니다.</p>
+            <p class="text-[11px] text-teal-700 mt-0.5">💡 직책을 '총무'에서 '대원'으로 바꾸거나 [수정] 창에서 총무 면제 연도를 체크 해제하면 다음 연도부터 즉시 회비 납부 대상이 됩니다.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-current-group-a4" onclick="openCurrentGroupRosterA4()" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">
@@ -472,7 +472,7 @@
               <tr class="bg-teal-50/70 text-teal-950 border-b border-teal-100 text-xs">
                 <th class="py-2.5 px-3 text-center w-12">No</th>
                 <th class="py-2.5 px-3">이름</th>
-                <th class="py-2.5 px-3">직책</th>
+                <th class="py-2.5 px-3">직책 / 총무면제연도</th>
                 <th class="py-2.5 px-3">가입일</th>
                 <th class="py-2.5 px-3">연차 · 10/20년 배지</th>
                 <th class="py-2.5 px-3">전화번호</th>
@@ -696,19 +696,32 @@
         <input type="text" id="edit-member-name" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
       <div>
-        <label class="block font-bold text-slate-600 mb-1">직책 (총무 ↔ 대원 전환 시 해당 연·월 회비 대상 자동 반영)</label>
+        <label class="block font-bold text-slate-600 mb-1">현재 직책</label>
         <div class="flex flex-wrap gap-1 mb-1.5">
-          <button type="button" onclick="document.getElementById('edit-member-role').value='대장'" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">대장</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='부대장'" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">부대장</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='사무국장'" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">사무국장</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='총무'" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold cursor-pointer">총무(면제)</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='재무'" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">재무</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='순찰팀장'" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">순찰팀장</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='대원'" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold cursor-pointer">대원</button>
-          <button type="button" onclick="document.getElementById('edit-member-role').value='자문위원'" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold cursor-pointer">자문위원</button>
+          <button type="button" onclick="onQuickSelectEditRole('대장')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">대장</button>
+          <button type="button" onclick="onQuickSelectEditRole('부대장')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">부대장</button>
+          <button type="button" onclick="onQuickSelectEditRole('사무국장')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">사무국장</button>
+          <button type="button" onclick="onQuickSelectEditRole('총무')" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold cursor-pointer">총무(면제)</button>
+          <button type="button" onclick="onQuickSelectEditRole('재무')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">재무</button>
+          <button type="button" onclick="onQuickSelectEditRole('순찰팀장')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold cursor-pointer">순찰팀장</button>
+          <button type="button" onclick="onQuickSelectEditRole('대원')" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold cursor-pointer">대원</button>
+          <button type="button" onclick="onQuickSelectEditRole('자문위원')" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold cursor-pointer">자문위원</button>
         </div>
         <input type="text" id="edit-member-role" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
       </div>
+
+      <!-- 연도별 총무 재직(회비 면제) 관리 박스 -->
+      <div class="rounded-xl bg-amber-50/75 border border-amber-200 p-3 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-amber-950">📌 총무 재직(회비 면제) 연도 선택</span>
+          <span class="text-[10.5px] text-amber-800 font-semibold">체크 해제된 해는 대원 회비 부과</span>
+        </div>
+        <div id="edit-member-clerk-years-wrap" class="flex flex-wrap gap-2 pt-0.5"></div>
+        <p class="text-[10.5px] text-slate-600 leading-snug">
+          ※ 예: <strong>2026년</strong>만 총무였고 <strong>2027년</strong>부터 대원인 경우, <strong>2026년만 체크</strong>하고 2027년은 체크 해제해 주세요.
+        </p>
+      </div>
+
       <div>
         <div class="flex items-center justify-between mb-1">
           <label class="block font-bold text-slate-600">가입일 (가입월 이전 미표시 · 10/20년 배지 자동 계산)</label>
@@ -879,14 +892,14 @@
         stampText: '재무/확인'
       },
       members: [
-        { id: 'm1', group: 'regular', name: '김대장', role: '대장', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm2', group: 'regular', name: '이부대장', role: '부대장', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm3', group: 'regular', name: '박총무', role: '총무', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm4', group: 'regular', name: '최재무', role: '재무', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm5', group: 'regular', name: '정행사', role: '행사부장', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm6', group: 'regular', name: '강대원', role: '대원', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm7', group: 'regular', name: '조대원', role: '대원', joinDate: '', phone: '', note: '', clerkMonths: {} },
-        { id: 'm8', group: 'regular', name: '윤신입', role: '신입대원', joinDate: '', phone: '', note: '', clerkMonths: {} }
+        { id: 'm1', group: 'regular', name: '김대장', role: '대장', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm2', group: 'regular', name: '이부대장', role: '부대장', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm3', group: 'regular', name: '박총무', role: '총무', joinDate: '', phone: '', note: '', clerkYears: { '2026': true }, clerkMonths: {} },
+        { id: 'm4', group: 'regular', name: '최재무', role: '재무', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm5', group: 'regular', name: '정행사', role: '행사부장', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm6', group: 'regular', name: '강대원', role: '대원', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm7', group: 'regular', name: '조대원', role: '대원', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} },
+        { id: 'm8', group: 'regular', name: '윤신입', role: '신입대원', joinDate: '', phone: '', note: '', clerkYears: {}, clerkMonths: {} }
       ],
       events: [
         { id: 'ev_default_1', title: '연합 순찰 및 대원 특별 활동', date: '2026-12-19', budget: 1500000, memo: '동문자율방범대 연말 연합 합동 활동' }
@@ -910,7 +923,12 @@
           if (parsed.settings.openingCarryover === undefined) parsed.settings.openingCarryover = 0;
           if (!parsed.settings.monthlyCarryovers) parsed.settings.monthlyCarryovers = {};
           if (Array.isArray(parsed.members)) {
-            parsed.members = parsed.members.map(m => ({ joinDate: '', clerkMonths: {}, ...m }));
+            parsed.members = parsed.members.map(m => ({
+              joinDate: '',
+              clerkYears: {},
+              clerkMonths: {},
+              ...m
+            }));
           }
           return parsed;
         }
@@ -990,6 +1008,7 @@
           joinDate: m.joinDate || '',
           phone: m.phone || '',
           note: m.note || '',
+          clerkYears: m.clerkYears && typeof m.clerkYears === 'object' ? m.clerkYears : {},
           clerkMonths: m.clerkMonths && typeof m.clerkMonths === 'object' ? m.clerkMonths : {},
           ...m
         }));
@@ -1161,7 +1180,6 @@
       return `${m}.${d}`;
     }
 
-    // 가입한 달(YYYY-MM) 이전 월인지 판별
     function isBeforeJoinMonth(member, year, month) {
       if (!member || !member.joinDate) return false;
       const parts = String(member.joinDate).split('-');
@@ -1173,29 +1191,6 @@
       return targetYM < joinYM;
     }
 
-    // 특정 연·월(YYYY-MM)에 총무(또는 회비면제 직책)로 재직 중이었는지 판별
-    function isClerkInMonth(member, year, month) {
-      if (!member) return false;
-      const ym = `${year}-${String(month).padStart(2, '0')}`;
-      const cm = member.clerkMonths;
-
-      // 명시적 연·월별 총무 이력 맵이 있는 경우 우선 적용
-      if (cm && typeof cm === 'object' && Object.keys(cm).length > 0) {
-        if (Object.prototype.hasOwnProperty.call(cm, ym)) {
-          return Boolean(cm[ym]);
-        }
-        // 기록된 이력 중 해당 월 이전(또는 같은 달)의 가장 최근 직책 상태 상속
-        const sortedKeys = Object.keys(cm).filter(k => k <= ym).sort();
-        if (sortedKeys.length > 0) {
-          return Boolean(cm[sortedKeys[sortedKeys.length - 1]]);
-        }
-        return false;
-      }
-
-      // 이력 맵이 없는 기존 회원: 현재 직책이 총무/사무국장/면제인 경우 해당
-      return isCurrentlyClerkRole(member);
-    }
-
     function isCurrentlyClerkRole(member) {
       if (!member) return false;
       const role = String(member.role || '').trim();
@@ -1203,22 +1198,86 @@
       return role.includes('총무') || role.includes('사무국장') || note.includes('면제');
     }
 
-    // 직책 변경 시 해당 연·월(currentYear-currentMonth) 및 이후 월에 총무 여부 기록
-    function syncMemberClerkHistoryOnRoleChange(member, newRole) {
+    // 특정 연·월(YYYY-MM)에 총무(회비면제)인지 판별: 연도 경계(올해 총무 -> 내년 대원)를 엄격히 분리!
+    function isClerkInMonth(member, year, month) {
+      if (!member) return false;
+      const yKey = String(year);
+      const ym = `${year}-${String(month).padStart(2, '0')}`;
+      const cy = member.clerkYears && typeof member.clerkYears === 'object' ? member.clerkYears : {};
+      const cm = member.clerkMonths && typeof member.clerkMonths === 'object' ? member.clerkMonths : {};
+
+      // 1. 해당 월(YYYY-MM)에 명시된 기록이 최우선
+      if (Object.prototype.hasOwnProperty.call(cm, ym)) {
+        return Boolean(cm[ym]);
+      }
+
+      // 2. 같은 연도(YYYY-01 ~ YYYY-MM) 내 직전 월 기록이 있으면 해당 연도 내에서는 상속
+      const sameYearPrevKeys = Object.keys(cm)
+        .filter(k => k.startsWith(`${yKey}-`) && k <= ym)
+        .sort();
+      if (sameYearPrevKeys.length > 0) {
+        return Boolean(cm[sameYearPrevKeys[sameYearPrevKeys.length - 1]]);
+      }
+
+      // 3. 연도별(YYYY) 명시 기록 확인 (예: 2026년 true, 2027년 false)
+      if (Object.prototype.hasOwnProperty.call(cy, yKey)) {
+        return Boolean(cy[yKey]);
+      }
+
+      // 4. 다른 연도(예: 2026년)에만 총무 이력이 기록되어 있고, 조회 연도(예: 2027년)에는 기록이 없는 경우 -> 다음 해에는 대원이므로 false!
+      const hasAnyYearHistory = Object.keys(cy).length > 0;
+      const hasAnyMonthHistory = Object.keys(cm).length > 0;
+      if (hasAnyYearHistory || hasAnyMonthHistory) {
+        return false;
+      }
+
+      // 5. 아직 연·월 이력이 한 번도 저장되지 않은 기존 회원은 현재 직책 기준
+      return isCurrentlyClerkRole(member);
+    }
+
+    // 직책 변경 시 올해·다음 해 총무 이력 자동 갱신
+    function syncMemberClerkHistoryOnRoleChange(member, prevRole, newRole) {
       if (!member) return;
+      if (!member.clerkYears || typeof member.clerkYears !== 'object') {
+        member.clerkYears = {};
+      }
       if (!member.clerkMonths || typeof member.clerkMonths !== 'object') {
         member.clerkMonths = {};
       }
-      const nextIsClerk = String(newRole || '').includes('총무') || String(newRole || '').includes('사무국장');
-      const startYM = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
 
-      // 선택된 연·월부터 12월(또는 해당 연도 말)까지 직책 전환 상태 기록
+      const prevIsClerk = String(prevRole || '').includes('총무') || String(prevRole || '').includes('사무국장');
+      const nextIsClerk = String(newRole || '').includes('총무') || String(newRole || '').includes('사무국장');
+
+      // 올해 총무였다가 다음 해에 대원으로 전환하는 대표 케이스:
+      // 올해(currentYear)가 아직 총무로 기록되지 않았고(예: 2026년 총무였음), 현재 월이 1월(새해 전환) 또는 이전 직책이 총무였다가 대원으로 바뀐 경우
+      if (prevIsClerk && !nextIsClerk) {
+        if (currentMonth === 1) {
+          // 새해(예: 2027년 1월)에 직책을 대원으로 변경한 경우: 전년도(2026년)는 총무 면제 유지, 올해(2027년)부터는 대원!
+          const prevYearKey = String(currentYear - 1);
+          if (!Object.prototype.hasOwnProperty.call(member.clerkYears, prevYearKey)) {
+            member.clerkYears[prevYearKey] = true;
+          }
+          member.clerkYears[String(currentYear)] = false;
+        } else {
+          // 연도 도중(예: 2026년 7월)에 대원으로 바뀐 경우: 해당 월~12월까지 대원 전환, 내년(currentYear+1)도 대원
+          member.clerkYears[String(currentYear + 1)] = false;
+        }
+      } else if (!prevIsClerk && nextIsClerk) {
+        // 대원이었던 사람이 총무가 된 경우: 선택한 연도·월부터 총무 면제 적용
+        member.clerkYears[String(currentYear)] = true;
+      }
+
       for (let m = currentMonth; m <= 12; m++) {
         const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
         member.clerkMonths[ym] = nextIsClerk;
       }
-      // 직책이 대원으로 변경된 경우 이전 달에 잘못 남은 동일 연도 총무 플래그는 보존하되, 대원 전환 월부터는 false
-      member.clerkMonths[startYM] = nextIsClerk;
+    }
+
+    function getMemberClerkYearsBadges(member) {
+      const cy = member.clerkYears && typeof member.clerkYears === 'object' ? member.clerkYears : {};
+      const activeYears = Object.keys(cy).filter(y => cy[y] === true).sort();
+      if (activeYears.length === 0) return '';
+      return activeYears.map(y => `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${y}년 총무면제</span>`).join(' ');
     }
 
     function toggleTenureDetail(memberId) {
@@ -1518,7 +1577,6 @@
       return (appData.members || []).filter(m => (m.group || 'regular') === 'advisor');
     }
 
-    // 특정 연·월 기준 회비 면제 여부(총무 재직 월 등)
     function isDuesExemptInMonth(member, year, month) {
       if (!member) return false;
       const note = String(member.note || '').trim();
@@ -1526,7 +1584,6 @@
       return isClerkInMonth(member, year, month);
     }
 
-    // 트랜잭션이 속한 월(YYYY-MM)을 반환 (1년치 일시납 회비는 payKey 월에 귀속!)
     function getTransactionEffectiveYM(tx) {
       if (!tx) return '';
       if (tx.type === 'dues' && tx.payKey && /^\d{4}-\d{2}$/.test(String(tx.payKey))) {
@@ -1809,7 +1866,7 @@
 
       const stats = getMemberDuesSummary(member);
       if (stats.isExempt) {
-        showToast(`${member.name} (${member.role || '총무'})님은 회비 면제 대상입니다.`);
+        showToast(`${member.name} (${member.role || '총무'})님은 ${currentYear}년 회비 면제 대상입니다.`);
         return;
       }
 
@@ -2044,7 +2101,7 @@
 
         const manageCell = isAdmin
           ? `<td class="py-2.5 px-2 text-center space-x-1">
-               <button type="button" onclick="openEditMemberModal('${member.id}')" title="이름/직책/가입일 수정" class="text-slate-400 hover:text-teal-600 transition cursor-pointer text-xs">✎</button>
+               <button type="button" onclick="openEditMemberModal('${member.id}')" title="이름/직책/총무면제연도 수정" class="text-slate-400 hover:text-teal-600 transition cursor-pointer text-xs">✎</button>
                <button type="button" onclick="deleteMember('${member.id}')" title="대원 삭제" class="text-slate-300 hover:text-rose-500 transition cursor-pointer text-xs">✕</button>
              </td>`
           : '';
@@ -2142,7 +2199,6 @@
       document.getElementById('dues-date-modal').style.display = 'none';
     }
 
-    // 1년치·여러 달치 일시납 시 각 월(payKey: YYYY-MM)별로 1건씩 장부 기록 생성 -> 해당 월 장부에서만 자동 표시됨
     async function confirmSaveDuesDate() {
       if (!isAdmin) return;
       const memberId = document.getElementById('dues-modal-member-id').value;
@@ -2272,6 +2328,46 @@
       copyTextUniversal(text, `📋 누적 미납자 명단(${unpaidItems.length}명 / ${formatKRW(totalAmount)})이 복사되었습니다!`);
     }
 
+    function renderClerkYearsCheckboxes(member) {
+      const wrap = document.getElementById('edit-member-clerk-years-wrap');
+      if (!wrap) return;
+      const cy = member && member.clerkYears && typeof member.clerkYears === 'object' ? member.clerkYears : {};
+      const years = [2025, 2026, 2027, 2028, 2029, 2030];
+
+      wrap.innerHTML = years.map(y => {
+        const yStr = String(y);
+        let checked = false;
+        if (Object.prototype.hasOwnProperty.call(cy, yStr)) {
+          checked = Boolean(cy[yStr]);
+        } else if (member && isCurrentlyClerkRole(member) && y === currentYear && Object.keys(cy).length === 0) {
+          checked = true;
+        }
+        return `
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-amber-300/80 text-[11px] font-bold text-slate-800 cursor-pointer select-none">
+            <input type="checkbox" class="chk-clerk-year rounded border-slate-300 text-amber-600" value="${yStr}" ${checked ? 'checked' : ''} />
+            <span>${y}년</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function onQuickSelectEditRole(roleName) {
+      const roleInput = document.getElementById('edit-member-role');
+      if (!roleInput) return;
+      roleInput.value = roleName;
+
+      const isClerkRole = roleName.includes('총무') || roleName.includes('사무국장');
+      const chkList = document.querySelectorAll('.chk-clerk-year');
+      chkList.forEach(chk => {
+        const yNum = Number(chk.value);
+        if (isClerkRole) {
+          if (yNum === currentYear) chk.checked = true;
+        } else {
+          if (yNum === currentYear) chk.checked = false;
+        }
+      });
+    }
+
     function openQuickAddMemberModal() {
       if (!isAdmin) return;
       document.getElementById('edit-member-modal-title').textContent = '👤 정기대원 빠른 추가';
@@ -2282,6 +2378,7 @@
       document.getElementById('edit-member-joindate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('edit-member-phone').value = '';
       document.getElementById('edit-member-note').value = '';
+      renderClerkYearsCheckboxes({ role: '대원', clerkYears: {} });
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
@@ -2337,7 +2434,6 @@
       setLedgerFilter('all');
     }
 
-    // 선택된 당월(ymPrefix) 기준 입출금 내역만 추출 (1월은 1월분, 2월은 2월분 자동 분배 + 기존 payments 동기화 보완)
     function getEffectiveMonthLedgerItems(year, month) {
       const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
@@ -2735,15 +2831,22 @@
                  </div>`)
           : `<span class="text-slate-300 text-xs">-</span>`;
 
+        const clerkYearsBadges = getMemberClerkYearsBadges(m);
         const exemptTag = isDuesExemptInMonth(m, currentYear, currentMonth)
-          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">당월면제</span>`
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">${currentYear}년 면제</span>`
           : '';
 
         return `
           <tr class="hover:bg-teal-50/40">
             <td class="py-2.5 px-3 text-center text-slate-500">${idx + 1}</td>
             <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${m.name}</td>
-            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${m.role || (isAdvisor ? '자문위원' : '대원')}${exemptTag}</td>
+            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span>${m.role || (isAdvisor ? '자문위원' : '대원')}</span>
+                ${exemptTag}
+                ${clerkYearsBadges}
+              </div>
+            </td>
             <td class="py-2.5 px-3 whitespace-nowrap">${joinHtml}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${tenureHtml}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${phoneHtml}</td>
@@ -2822,8 +2925,10 @@
       const note = document.getElementById('new-member-note').value.trim();
 
       if (!name) return alert('이름을 입력하세요.');
+      const clerkYears = {};
       const clerkMonths = {};
       if (role.includes('총무') || role.includes('사무국장')) {
+        clerkYears[String(currentYear)] = true;
         for (let m = currentMonth; m <= 12; m++) {
           clerkMonths[`${currentYear}-${String(m).padStart(2, '0')}`] = true;
         }
@@ -2837,6 +2942,7 @@
         joinDate,
         phone,
         note,
+        clerkYears,
         clerkMonths
       });
 
@@ -2860,6 +2966,7 @@
       document.getElementById('edit-member-joindate').value = m.joinDate || '';
       document.getElementById('edit-member-phone').value = m.phone || '';
       document.getElementById('edit-member-note').value = m.note || '';
+      renderClerkYearsCheckboxes(m);
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
 
@@ -2871,13 +2978,20 @@
 
       const roleVal = document.getElementById('edit-member-role').value.trim();
 
+      const checkedClerkYears = {};
+      document.querySelectorAll('.chk-clerk-year').forEach(chk => {
+        checkedClerkYears[chk.value] = Boolean(chk.checked);
+      });
+
       if (!id) {
         const clerkMonths = {};
-        if (roleVal.includes('총무') || roleVal.includes('사무국장')) {
-          for (let m = currentMonth; m <= 12; m++) {
-            clerkMonths[`${currentYear}-${String(m).padStart(2, '0')}`] = true;
+        Object.entries(checkedClerkYears).forEach(([yKey, isClerkY]) => {
+          if (isClerkY) {
+            for (let m = 1; m <= 12; m++) {
+              clerkMonths[`${yKey}-${String(m).padStart(2, '0')}`] = true;
+            }
           }
-        }
+        });
         appData.members.push({
           id: 'm_' + Date.now(),
           group: document.getElementById('edit-member-group').value || 'regular',
@@ -2886,6 +3000,7 @@
           joinDate: document.getElementById('edit-member-joindate').value || '',
           phone: document.getElementById('edit-member-phone').value.trim(),
           note: document.getElementById('edit-member-note').value.trim(),
+          clerkYears: checkedClerkYears,
           clerkMonths
         });
         await saveToCloud();
@@ -2905,8 +3020,24 @@
       m.phone = document.getElementById('edit-member-phone').value.trim();
       m.note = document.getElementById('edit-member-note').value.trim();
 
+      m.clerkYears = checkedClerkYears;
+      if (!m.clerkMonths || typeof m.clerkMonths !== 'object') {
+        m.clerkMonths = {};
+      }
+      // 체크박스에서 해제된 연도의 월별 잔여 총무 플래그 정리
+      Object.entries(checkedClerkYears).forEach(([yKey, isClerkY]) => {
+        if (!isClerkY) {
+          for (let mo = 1; mo <= 12; mo++) {
+            const ym = `${yKey}-${String(mo).padStart(2, '0')}`;
+            if (m.clerkMonths[ym] === true) {
+              m.clerkMonths[ym] = false;
+            }
+          }
+        }
+      });
+
       if (prevRole !== roleVal) {
-        syncMemberClerkHistoryOnRoleChange(m, roleVal);
+        syncMemberClerkHistoryOnRoleChange(m, prevRole, roleVal);
       }
 
       await saveToCloud();
@@ -3470,7 +3601,9 @@
 
           window.appData = {
             settings: { ...appData.settings, ...(parsed.settings || {}) },
-            members: Array.isArray(parsed.members) ? parsed.members.map(m => ({ joinDate: '', clerkMonths: {}, ...m })) : [],
+            members: Array.isArray(parsed.members)
+              ? parsed.members.map(m => ({ joinDate: '', clerkYears: {}, clerkMonths: {}, ...m }))
+              : [],
             events: Array.isArray(parsed.events) ? parsed.events : [],
             payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {},
             paymentDates: parsed.paymentDates && typeof parsed.paymentDates === 'object' ? parsed.paymentDates : {},
@@ -4004,7 +4137,7 @@
               </td>
             </tr>
           `;
-        }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사로 등록된 후원·지원·지출 내역이 없습니다.</td></tr>`;
+        }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-8 text-center text-xs text-slate-400">이 행사에 등록된 수입/지출 내역이 없습니다.</td></tr>`;
 
         commitHtml(`
           <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
@@ -4013,20 +4146,21 @@
               <div>
                 <p class="text-xs font-bold text-sky-700 tracking-wider">SPECIAL EVENT SETTLEMENT REPORT</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} 행사 결산 보고서</h2>
-                <p class="text-xs text-slate-500 mt-0.5">행사명: <strong class="text-slate-900">${ev.title}</strong> · 행사일자: ${ev.date || '일정 미정'}</p>
+                <p class="text-xs text-slate-600 font-bold mt-1">행사명: ${ev.title} · 행사일자: ${ev.date || '일정 미정'}</p>
+                ${ev.memo ? `<p class="text-[11px] text-slate-500 mt-0.5">비고: ${ev.memo}</p>` : ''}
                 ${authorHtml}
               </div>
             </div>
           </div>
 
-          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. 행사 예산 및 정산 총괄</h3>
+          <h3 class="text-xs font-extrabold text-slate-900 mb-2">▮ 1. 행사 예산 및 수입·지출 결산 요약</h3>
           <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
             <thead>
               <tr class="bg-teal-50 text-teal-950">
                 <th class="border border-slate-300 py-2">책정 예산</th>
-                <th class="border border-slate-300 py-2">후원·지원 합계 (+)</th>
+                <th class="border border-slate-300 py-2">후원·지원 (+)</th>
                 <th class="border border-slate-300 py-2">집행 지출 합계 (-)</th>
-                <th class="border border-slate-300 py-2 bg-teal-800 text-white">행사 최종 정산 잔액</th>
+                <th class="border border-slate-300 py-2 bg-teal-800 text-white">행사 최종 잔액</th>
               </tr>
             </thead>
             <tbody>
@@ -4034,20 +4168,20 @@
                 <td class="border border-slate-300 py-2.5">${formatKRW(budget)}</td>
                 <td class="border border-slate-300 py-2.5 text-emerald-700">+${formatKRW(totalIncome)}</td>
                 <td class="border border-slate-300 py-2.5 text-rose-600">-${formatKRW(totalExpense)}</td>
-                <td class="border border-slate-300 py-2.5 bg-teal-50/50 ${netBalance >= 0 ? 'text-teal-800' : 'text-rose-600'}">${formatKRW(netBalance)}</td>
+                <td class="border border-slate-300 py-2.5 bg-teal-50/50 ${netBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatKRW(netBalance)}</td>
               </tr>
             </tbody>
           </table>
 
-          <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 2. 행사 세부 수입 · 지출 집행 내역 (${txs.length}건)</h3>
-          <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
+          <h3 class="text-xs font-extrabold text-slate-900 mb-2">▮ 2. 행사 세부 수입 · 지출 내역 (${txs.length}건)</h3>
+          <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
             <thead>
-              <tr class="bg-teal-50 text-teal-950">
-                <th class="border border-slate-300 py-1.5 w-10">No</th>
-                <th class="border border-slate-300 py-1.5 w-28">입금/집행일</th>
-                <th class="border border-slate-300 py-1.5 w-28">구분</th>
-                <th class="border border-slate-300 py-1.5">입금자 / 항목</th>
-                <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
+              <tr class="bg-teal-800 text-white">
+                <th class="border border-teal-600 py-1.5 w-10">No</th>
+                <th class="border border-teal-600 py-1.5 w-24">일자</th>
+                <th class="border border-teal-600 py-1.5 w-24">구분</th>
+                <th class="border border-teal-600 py-1.5 text-left px-2">입금자 / 항목</th>
+                <th class="border border-teal-600 py-1.5 text-right px-2 w-28">금액</th>
               </tr>
             </thead>
             <tbody>${txRows}</tbody>
@@ -4055,7 +4189,7 @@
 
           <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
             <div>
-              <p class="font-bold text-slate-800">행사 비고: ${ev.memo || '특이사항 없음'}</p>
+              <p class="font-bold text-slate-800">정산 계좌: ${appData.settings.bankAccount}</p>
               <p class="mt-0.5 text-[11px]">${footerNote}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -4068,70 +4202,83 @@
       }
 
       if (currentReportMode === 'annual') {
-        const fee = parseAmount(appData.settings.monthlyFee) || 30000;
-        let grandPaidTotal = 0;
-        let grandUnpaidTotal = 0;
+        let totalYearPaid = 0, totalYearUnpaid = 0, unpaidMemberCount = 0;
 
-        const rowsHtml = regularMembers.map((m, idx) => {
+        const annualRows = regularMembers.map((m, idx) => {
           const stats = getMemberDuesSummary(m);
-          grandPaidTotal += stats.yearlyPaidAmount;
-          grandUnpaidTotal += stats.unpaidAmount;
+          if (!stats.isExempt) {
+            totalYearPaid += stats.yearlyPaidAmount;
+            totalYearUnpaid += stats.unpaidAmount;
+            if (stats.unpaidMonthsCount > 0) unpaidMemberCount++;
+          }
 
-          const monthCells = Array.from({ length: 12 }, (_, mIdx) => {
-            const mo = mIdx + 1;
+          let monthCols = '';
+          for (let mo = 1; mo <= 12; mo++) {
             if (isBeforeJoinMonth(m, currentYear, mo)) {
-              return `<td class="border border-slate-300 py-1 px-0.5 text-center text-[10px] text-transparent select-none">·</td>`;
+              monthCols += `<td class="border border-slate-300 py-1.5 px-0.5 text-center text-[9.5px] font-bold text-transparent select-none">·</td>`;
+              continue;
             }
             if (isDuesExemptInMonth(m, currentYear, mo)) {
-              return `<td class="border border-slate-300 py-1 px-0.5 text-center text-[10px] text-slate-300">—</td>`;
+              monthCols += `<td class="border border-slate-300 py-1.5 px-0.5 text-center text-[9.5px] font-bold text-slate-300">—</td>`;
+              continue;
             }
             const ym = `${currentYear}-${String(mo).padStart(2, '0')}`;
             const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(m.id);
-            const paidDate = isPaid ? getMemberMonthPaidDate(ym, m.id) : '';
-            const shortD = formatShortDate(paidDate);
-            const mark = isPaid ? (shortD ? `✓${shortD}` : '✓') : (mo <= currentMonth ? '!' : '·');
-            const colorCls = isPaid
-              ? 'text-emerald-700 font-bold bg-emerald-50/40'
-              : (mo <= currentMonth ? 'text-rose-600 font-bold bg-rose-50/60' : 'text-slate-300');
-            return `<td class="border border-slate-300 py-1 px-0.5 text-center text-[10px] tracking-tighter whitespace-nowrap ${colorCls}">${mark}</td>`;
-          }).join('');
+            const pDate = isPaid ? getMemberMonthPaidDate(ym, m.id) : '';
+            const shortD = formatShortDate(pDate);
+            const isOverdue = !isPaid && mo <= currentMonth;
+            const mark = isPaid
+              ? `<span class="text-emerald-700 font-extrabold">${shortD || '○'}</span>`
+              : (isOverdue ? '<span class="text-rose-600 font-extrabold">×</span>' : '<span class="text-slate-300">·</span>');
+            monthCols += `<td class="border border-slate-300 py-1.5 px-0.5 text-center text-[9.5px] leading-tight whitespace-nowrap ${mo === currentMonth ? 'bg-teal-50/70' : ''}">${mark}</td>`;
+          }
 
           return `
             <tr class="text-[11px]">
-              <td class="border border-slate-300 py-1 px-1.5 text-center text-slate-500">${idx + 1}</td>
-              <td class="border border-slate-300 py-1 px-2 font-bold text-slate-900 whitespace-nowrap">${m.name}</td>
-              <td class="border border-slate-300 py-1 px-1.5 text-center text-slate-600 whitespace-nowrap">${m.role || '대원'}</td>
-              ${monthCells}
-              <td class="border border-slate-300 py-1 px-2 text-right font-bold text-emerald-700 whitespace-nowrap">${stats.isExempt ? '—' : formatKRW(stats.yearlyPaidAmount)}</td>
-              <td class="border border-slate-300 py-1 px-1.5 text-center font-bold ${stats.unpaidMonthsCount > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'} whitespace-nowrap">${stats.isExempt ? '—' : (stats.unpaidMonthsCount > 0 ? stats.unpaidMonthsCount + '개월' : '0')}</td>
-              <td class="border border-slate-300 py-1 px-2 text-right font-bold ${stats.unpaidAmount > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'} whitespace-nowrap">${stats.isExempt ? '—' : formatKRW(stats.unpaidAmount)}</td>
+              <td class="border border-slate-300 py-1.5 text-center text-slate-500">${idx + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-900 whitespace-nowrap">${m.name} <span class="text-[10px] font-normal text-slate-500">(${m.role || '대원'})</span></td>
+              ${monthCols}
+              <td class="border border-slate-300 py-1.5 px-1.5 text-right font-bold text-emerald-700 whitespace-nowrap">${stats.isExempt ? '면제' : formatKRW(stats.yearlyPaidAmount)}</td>
+              <td class="border border-slate-300 py-1.5 px-1.5 text-right font-bold whitespace-nowrap ${stats.unpaidMonthsCount > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
+                ${stats.isExempt ? '-' : (stats.unpaidMonthsCount > 0 ? `${stats.unpaidMonthsCount}개월 (${formatKRW(stats.unpaidAmount)})` : '완납')}
+              </td>
             </tr>
           `;
         }).join('');
 
         commitHtml(`
-          <div class="border-b-2 border-teal-900 pb-3 mb-4 flex justify-between items-center gap-4">
+          <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" class="w-11 h-11 object-contain" />
+              <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
               <div>
-                <p class="text-[11px] font-bold text-teal-700 tracking-wider">ANNUAL MEMBERSHIP DUES LEDGER</p>
-                <h2 class="text-xl font-extrabold text-slate-900">${appData.settings.groupName} ${currentYear}년도 연간 회비 납부현황</h2>
-                <p class="text-[11px] text-slate-500">기준: ${currentYear}년 1월 ~ ${currentMonth}월 (월 ${formatKRW(fee)} · 납부일 m.d 표기)</p>
+                <p class="text-xs font-bold text-teal-700 tracking-wider">ANNUAL DUES & UNPAID REPORT</p>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년도 연간 회비 납부 현황표</h2>
+                <p class="text-xs text-slate-500 mt-0.5">기준: ${currentYear}년 1월 ~ ${currentMonth}월 누적 집계 (1인 월 회비: ${formatKRW(appData.settings.monthlyFee)})</p>
                 ${authorHtml}
               </div>
             </div>
-            <div class="text-right text-[11px] bg-teal-50/80 border border-teal-100 rounded-lg px-3 py-2">
-              <p class="text-emerald-700 font-bold">연간 납부 총액: ${formatKRW(grandPaidTotal)}</p>
-              <p class="text-rose-600 font-bold mt-0.5">누적 미납 합계: ${formatKRW(grandUnpaidTotal)}</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-4 text-xs">
+            <div class="border border-slate-300 rounded-lg p-2.5 bg-emerald-50/50">
+              <span class="text-slate-500 block">연간 회비 수납 총액</span>
+              <strong class="text-emerald-700 text-base font-extrabold">+${formatKRW(totalYearPaid)}</strong>
+            </div>
+            <div class="border border-slate-300 rounded-lg p-2.5 bg-rose-50/60">
+              <span class="text-slate-500 block">1~${currentMonth}월 누적 미납 총액</span>
+              <strong class="text-rose-600 text-base font-extrabold">${formatKRW(totalYearUnpaid)}</strong>
+            </div>
+            <div class="border border-slate-300 rounded-lg p-2.5 bg-teal-50/50">
+              <span class="text-slate-500 block">누적 미납 인원</span>
+              <strong class="text-slate-900 text-base font-extrabold">${unpaidMemberCount}명</strong>
             </div>
           </div>
 
-          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+          <table class="w-full border-collapse border border-slate-300 text-xs mb-4">
             <thead>
-              <tr class="bg-teal-800 text-white">
-                <th class="border border-teal-600 py-1.5 px-1 w-8">No</th>
-                <th class="border border-teal-600 py-1.5 px-1.5 text-left w-20">성명</th>
-                <th class="border border-teal-600 py-1.5 px-1 w-16">직책</th>
+              <tr class="bg-teal-800 text-white text-[10px]">
+                <th class="border border-teal-600 py-1.5 w-7">No</th>
+                <th class="border border-teal-600 py-1.5 px-2 text-left w-28">성명(직책)</th>
                 <th class="border border-teal-600 py-1.5 w-9">1월</th>
                 <th class="border border-teal-600 py-1.5 w-9">2월</th>
                 <th class="border border-teal-600 py-1.5 w-9">3월</th>
@@ -4144,70 +4291,78 @@
                 <th class="border border-teal-600 py-1.5 w-9">10월</th>
                 <th class="border border-teal-600 py-1.5 w-9">11월</th>
                 <th class="border border-teal-600 py-1.5 w-9">12월</th>
-                <th class="border border-teal-600 py-1.5 px-1.5 text-right w-20">납부합계</th>
-                <th class="border border-teal-600 py-1.5 px-1 w-14">미납월</th>
-                <th class="border border-teal-600 py-1.5 px-1.5 text-right w-20">미납액</th>
+                <th class="border border-teal-600 py-1.5 px-1.5 text-right w-20">연간납부</th>
+                <th class="border border-teal-600 py-1.5 px-1.5 text-right w-28">누적미납</th>
               </tr>
             </thead>
-            <tbody>${rowsHtml}</tbody>
+            <tbody>${annualRows}</tbody>
           </table>
 
-          <div class="mt-4 pt-2 border-t border-slate-300 flex justify-between items-center text-[11px] text-slate-600">
-            <p>입금계좌: <strong>${appData.settings.bankAccount}</strong> · 표기: ✓m.d(납부월·일), !(미납), —(해당월 총무면제)</p>
-            <span class="font-extrabold text-slate-900">${appData.settings.groupName}</span>
+          <div class="mt-4 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
+            <div>
+              <p class="font-bold text-slate-800">범례: 월.일/○ = 납부완료 · × = 미납 · — = 총무면제 (가입월 이전 공란)</p>
+              <p class="mt-0.5 text-[11px]">입금계좌: ${appData.settings.bankAccount}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-slate-900 text-sm">${appData.settings.groupName}</span>
+              <span class="w-11 h-11 rounded-full border-2 border-rose-500 text-rose-600 font-extrabold text-[10px] flex items-center justify-center text-center leading-tight">${appData.settings.stampText || '재무/확인'}</span>
+            </div>
           </div>
         `);
         return;
       }
 
+      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
-      const monthTxs = coalesceSameDateDuesTransactions(
-        getEffectiveMonthLedgerItems(currentYear, currentMonth)
-      ).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
+      const duesTargets = regularMembers.filter(
+        m => !isBeforeJoinMonth(m, currentYear, currentMonth) && !isDuesExemptInMonth(m, currentYear, currentMonth)
+      );
+      const paidNames = duesTargets.filter(m => paidList.includes(m.id)).map(m => m.name);
+      const unpaidNames = duesTargets.filter(m => !paidList.includes(m.id)).map(m => m.name);
+
+      const monthTxs = coalesceSameDateDuesTransactions(getEffectiveMonthLedgerItems(currentYear, currentMonth))
+        .filter(tx => tx.type !== 'dues')
+        .sort((a, b) => a.date.localeCompare(b.date));
 
       const txRows = monthTxs.length > 0 ? monthTxs.map((tx, idx) => {
         const isExp = isExpenseTx(tx);
-        const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '정기회비'));
-        const catText = replaceLegacyTerm(rawCat);
+        const catDisplay = replaceLegacyTerm(tx.category) || (isExp ? '지출' : '후원·지원');
         return `
           <tr class="text-xs">
             <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-center whitespace-nowrap">${tx.date}</td>
-            <td class="border border-slate-300 py-1.5 px-1.5 font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}"><div class="report-cat-two-line text-center">${catText}</div></td>
+            <td class="border border-slate-300 py-1.5 px-1.5 font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}"><div class="report-cat-two-line text-center">${catDisplay}</div></td>
             <td class="border border-slate-300 py-1.5 px-2 font-bold">${tx.title}</td>
             <td class="border border-slate-300 py-1.5 px-2 text-right font-bold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
               ${isExp ? '-' : '+'}${formatKRW(tx.amount)}
             </td>
           </tr>
         `;
-      }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-8 text-center text-xs text-slate-400">해당 월 입출금 내역이 없습니다.</td></tr>`;
+      }).join('') : `<tr><td colspan="5" class="border border-slate-300 py-6 text-center text-xs text-slate-400">당월 후원·지원 및 지출 내역이 없습니다.</td></tr>`;
 
       commitHtml(`
         <div class="border-b-2 border-teal-900 pb-4 mb-5 flex justify-between items-center gap-4">
           <div class="flex items-center gap-3">
             <img src="logo.png" onerror="this.style.display='none'" alt="로고" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" class="w-12 h-12 object-contain" />
             <div>
-              <p class="text-xs font-bold text-teal-700 tracking-wider">PATROL UNIT FINANCIAL SETTLEMENT</p>
-              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고서</h2>
-              <p class="text-xs text-slate-500 mt-0.5">발행일: ${new Date().toISOString().slice(0, 10)} · 정기대원 ${regularMembers.length}명 기준</p>
+              <p class="text-xs font-bold text-teal-700 tracking-wider">MONTHLY FINANCIAL REPORT</p>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 회비 결산 보고서</h2>
+              <p class="text-xs text-slate-500 mt-0.5">기준일: ${new Date().toISOString().slice(0, 10)} · 정기대원 ${duesTargets.length}명 대상</p>
               ${authorHtml}
             </div>
           </div>
-          <div class="text-right text-xs text-slate-500">
-            <p class="font-bold text-slate-700">회비 입금계좌</p>
-            <p class="mt-0.5">${appData.settings.bankAccount}</p>
-          </div>
         </div>
 
-        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 1. ${currentMonth}월 재정 수지 요약</h3>
+        <h3 class="text-xs font-extrabold text-slate-900 mb-2">▮ 1. 재정 수지 총괄 현황</h3>
         <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
           <thead>
             <tr class="bg-teal-50 text-teal-950">
               <th class="border border-slate-300 py-2">전월 이월금</th>
-              <th class="border border-slate-300 py-2">당월 정기회비 (+)</th>
-              <th class="border border-slate-300 py-2">당월 후원·지원 (+)</th>
-              <th class="border border-slate-300 py-2">당월 총 지출 (-)</th>
-              <th class="border border-slate-300 py-2 bg-teal-800 text-white">당월 잔액</th>
+              <th class="border border-slate-300 py-2">정기회비 수입 (+)</th>
+              <th class="border border-slate-300 py-2">후원·지원 (+)</th>
+              <th class="border border-slate-300 py-2">당월 지출 (-)</th>
+              <th class="border border-slate-300 py-2 bg-teal-800 text-white">현재 잔액</th>
             </tr>
           </thead>
           <tbody>
@@ -4221,15 +4376,29 @@
           </tbody>
         </table>
 
-        <h3 class="text-xs font-extrabold text-slate-900 mb-1.5">▮ 2. ${currentMonth}월 입출금 상세 내역 (${monthTxs.length}건)</h3>
-        <table class="w-full border-collapse border border-slate-300 text-xs mb-6">
+        <h3 class="text-xs font-extrabold text-slate-900 mb-2">▮ 2. 당월 정기회비 납부 현황 (1인 ${formatKRW(appData.settings.monthlyFee)})</h3>
+        <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
+          <tbody>
+            <tr>
+              <th class="border border-slate-300 bg-emerald-50/60 text-emerald-800 py-2 px-3 w-28 text-left">완납 (${paidNames.length}명)</th>
+              <td class="border border-slate-300 py-2 px-3 leading-relaxed">${paidNames.join(', ') || '없음'}</td>
+            </tr>
+            <tr>
+              <th class="border border-slate-300 bg-rose-50/60 text-rose-800 py-2 px-3 text-left">미납 (${unpaidNames.length}명)</th>
+              <td class="border border-slate-300 py-2 px-3 leading-relaxed text-rose-700 font-semibold">${unpaidNames.join(', ') || '전원 완납'}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="text-xs font-extrabold text-slate-900 mb-2">▮ 3. 당월 후원·지원 및 지출 상세 내역</h3>
+        <table class="w-full border-collapse border border-slate-300 text-xs mb-5">
           <thead>
-            <tr class="bg-teal-50 text-teal-950">
-              <th class="border border-slate-300 py-1.5 w-10">No</th>
-              <th class="border border-slate-300 py-1.5 w-28">입금/집행일</th>
-              <th class="border border-slate-300 py-1.5 w-28">구분</th>
-              <th class="border border-slate-300 py-1.5">입금자 / 항목</th>
-              <th class="border border-slate-300 py-1.5 w-28 text-right px-2">금액</th>
+            <tr class="bg-teal-800 text-white">
+              <th class="border border-teal-600 py-1.5 w-10">No</th>
+              <th class="border border-teal-600 py-1.5 w-24">일자</th>
+              <th class="border border-teal-600 py-1.5 w-24">분류</th>
+              <th class="border border-teal-600 py-1.5 text-left px-2">입금자 / 항목</th>
+              <th class="border border-teal-600 py-1.5 text-right px-2 w-28">금액</th>
             </tr>
           </thead>
           <tbody>${txRows}</tbody>
@@ -4237,8 +4406,8 @@
 
         <div class="mt-6 pt-3 border-t border-slate-300 flex justify-between items-center text-xs text-slate-600">
           <div>
-            <p class="font-bold text-slate-800">${footerNote}</p>
-            <p class="mt-0.5 text-[11px]">${currentYear}년 ${currentMonth}월 말 기준 누적 잔액: <strong>${formatKRW(summary.currBalance)}</strong></p>
+            <p class="font-bold text-slate-800">회비 입금계좌: ${appData.settings.bankAccount}</p>
+            <p class="mt-0.5 text-[11px]">${footerNote}</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-slate-900 text-sm">${appData.settings.groupName}</span>
@@ -4248,173 +4417,107 @@
       `);
     }
 
-    function downloadA4Image() {
-      const target = document.getElementById('a4-print-area');
-      if (!target || !target.innerHTML.trim()) {
-        return showToast('저장할 결산서 화면을 먼저 불러와 주세요.');
-      }
+    async function downloadA4Image() {
+      const area = document.getElementById('a4-print-area');
+      const prevZoom = area.style.zoom;
+      const prevTransform = area.style.transform;
+      area.style.zoom = '1';
+      area.style.transform = 'none';
 
-      const prevZoom = target.style.zoom || '';
-      const prevTransform = target.style.transform || '';
-      const prevWidth = target.style.width || '';
-
-      target.style.zoom = '1';
-      target.style.transform = 'none';
-      target.style.width = (isA4Landscape ? 1123 : 794) + 'px';
-
-      showToast('A4 고화질 이미지를 생성 중입니다...');
-      html2canvas(target, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff'
-      }).then(canvas => {
-        target.style.zoom = prevZoom;
-        target.style.transform = prevTransform;
-        target.style.width = prevWidth;
-        fitA4ToMobileViewport();
-
+      showToast('A4 고화질 이미지 생성 중...');
+      try {
+        const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
         const link = document.createElement('a');
-        const ym = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-        let fileName = `동문자율방범대_${ym}_결산서.png`;
+        let fileTag = `${currentYear}년_${currentMonth}월_결산서`;
+        if (currentReportMode === 'annual') fileTag = `${currentYear}년_연간회비납부현황`;
+        if (currentReportMode === 'yearly_summary') fileTag = `${currentYear}년_12월말_최종결산보고서`;
+        if (currentReportMode === 'receipts') fileTag = `${currentYear}년_${currentMonth}월_영수증증빙철`;
+        if (currentReportMode === 'roster_regular') fileTag = `정기대원_명부_${new Date().toISOString().slice(0, 10)}`;
+        if (currentReportMode === 'roster_advisor') fileTag = `자문위원_명부_${new Date().toISOString().slice(0, 10)}`;
         if (currentReportMode === 'event') {
           const evData = getSelectedEventReportData();
-          const safeTitle = evData ? normalizeTextKey(evData.ev.title).replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ\s-]/g, '').replace(/\s+/g, '_') : '행사';
-          fileName = `동문자율방범대_행사결산_${safeTitle}.png`;
-        } else if (currentReportMode === 'annual') {
-          fileName = `동문자율방범대_${currentYear}년_연간회비납부현황.png`;
-        } else if (currentReportMode === 'yearly_summary') {
-          fileName = `동문자율방범대_${currentYear}년_12월말_최종결산서.png`;
-        } else if (currentReportMode === 'receipts') {
-          fileName = `동문자율방범대_${ym}_영수증증빙철.png`;
-        } else if (currentReportMode === 'roster_regular') {
-          fileName = `동문자율방범대_정기대원명부.png`;
-        } else if (currentReportMode === 'roster_advisor') {
-          fileName = `동문자율방범대_자문위원명부.png`;
+          fileTag = evData ? `행사결산_${evData.ev.title.replace(/\s+/g, '_')}` : '행사별_결산서';
         }
-        link.download = fileName;
+        link.download = `${appData.settings.groupName}_${fileTag}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        showToast('A4 이미지가 저장되었습니다!');
-      }).catch(() => {
-        target.style.zoom = prevZoom;
-        target.style.transform = prevTransform;
-        target.style.width = prevWidth;
+        showToast('A4 한 장 이미지가 저장되었습니다!');
+      } finally {
+        area.style.zoom = prevZoom;
+        area.style.transform = prevTransform;
         fitA4ToMobileViewport();
-        alert('이미지 저장 중 오류가 발생했습니다.');
-      });
+      }
+    }
+
+    function copyTextUniversal(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopyText(text, successMsg));
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) showToast(successMsg);
+        else alert('복사 권한이 제한되어 있습니다. 아래 내용을 직접 복사해 주세요:\n\n' + text);
+      } catch (e) {
+        alert('복사 권한이 제한되어 있습니다. 아래 내용을 직접 복사해 주세요:\n\n' + text);
+      }
+      document.body.removeChild(ta);
     }
 
     function copyKakaoSummary() {
       if (currentReportMode === 'roster_regular' || currentReportMode === 'roster_advisor') {
         const isAdvisor = currentReportMode === 'roster_advisor';
+        const label = isAdvisor ? '자문위원' : '정기대원';
         const list = getSortedMembers(isAdvisor ? getAdvisorMembers() : getRegularMembers());
-        const title = isAdvisor ? '자문위원 명단' : '정기대원 명단';
-        const lines = list.map((m, i) => {
+        const lines = list.map((m, idx) => {
           const tenure = getTenureInfo(m.joinDate);
-          const badge = tenure.tierLabel ? ` [${tenure.tierLabel}]` : '';
-          return `${i + 1}. ${m.name} (${m.role || (isAdvisor ? '자문위원' : '대원')})${badge}${m.phone ? ' · ' + m.phone : ''}`;
-        }).join('\n');
-        const text = `[${appData.settings.groupName} ${title} - 총 ${list.length}명]\n\n${lines}`;
-        copyTextUniversal(text, `💬 ${title} 텍스트가 복사되었습니다!`);
+          const tenurePart = tenure.hasDate ? ` [${tenure.ordinalLabel}${tenure.tierLabel ? '·' + tenure.tierLabel : ''}]` : '';
+          return `${idx + 1}. ${m.name} (${m.role || label})${tenurePart}${m.phone ? ' · ' + m.phone : ''}`;
+        });
+        const text = `[${appData.settings.groupName} ${label} 명단 (총 ${list.length}명)]\n\n` +
+          (lines.join('\n') || '등록된 인원이 없습니다.');
+        copyTextUniversal(text, `💬 ${label} 명단 텍스트가 복사되었습니다!`);
         return;
       }
 
       if (currentReportMode === 'event') {
-        const evData = getSelectedEventReportData();
-        if (!evData) return showToast('복사할 행사 데이터가 없습니다.');
-        const { ev, txs, budget, totalIncome, totalExpense, netBalance } = evData;
-        const lines = txs.map(t => {
-          const isExp = isExpenseTx(t);
-          return `• ${t.date || '-'} ${t.title}: ${isExp ? '-' : '+'}${formatKRW(t.amount)}`;
-        }).join('\n') || '• 등록된 세부 내역 없음';
+        const data = getSelectedEventReportData();
+        if (!data) return alert('선택된 행사가 없습니다.');
+        const { ev, txs, budget, totalIncome, totalExpense, netBalance } = data;
         const text = `[${appData.settings.groupName} 행사 결산 보고]\n` +
-          `🎪 행사명: ${ev.title} (${ev.date || '일정미정'})\n\n` +
+          `• 행사명: ${ev.title} (${ev.date || '일정미정'})\n` +
           `• 책정 예산: ${formatKRW(budget)}\n` +
-          `• 후원·지원: +${formatKRW(totalIncome)}\n` +
-          `• 집행 지출: -${formatKRW(totalExpense)}\n` +
-          `• 정산 잔액: ${formatKRW(netBalance)}\n\n` +
-          `[집행 내역]\n${lines}`;
-        copyTextUniversal(text, '행사 결산 카톡 멘트가 복사되었습니다!');
-        return;
-      }
-
-      if (currentReportMode === 'yearly_summary') {
-        const fee = parseAmount(appData.settings.monthlyFee) || 30000;
-        const regularMembers = getRegularMembers();
-        const janSummary = calculateFinancialSummary(currentYear, 1);
-        const startYearCarryover = janSummary.prevBalance;
-        let sumDonationYear = 0, sumExpenseYear = 0;
-        for (let m = 1; m <= 12; m++) {
-          const s = calculateFinancialSummary(currentYear, m);
-          sumDonationYear += s.monthDonation;
-          sumExpenseYear += s.monthExpense;
-        }
-        let yearlyDuesAllMembers = 0;
-        Object.entries(appData.payments || {}).forEach(([ym, memberIds]) => {
-          if (!ym.startsWith(`${currentYear}-`)) return;
-          const [yStr, mStr] = ym.split('-');
-          const yNum = Number(yStr);
-          const mNum = Number(mStr);
-          const uniqueIds = Array.from(new Set(memberIds || []));
-          const validCnt = uniqueIds.filter(id => {
-            const mem = regularMembers.find(mObj => mObj.id === id);
-            return mem && !isBeforeJoinMonth(mem, yNum, mNum) && !isDuesExemptInMonth(mem, yNum, mNum);
-          }).length;
-          yearlyDuesAllMembers += validCnt * fee;
-        });
-        const finalYearBalance = startYearCarryover + yearlyDuesAllMembers + sumDonationYear - sumExpenseYear;
-
-        const text = `[${appData.settings.groupName} ${currentYear}년도 12월 말 최종 결산 보고]\n\n` +
-          `• 전년도 이월금: ${formatKRW(startYearCarryover)}\n` +
-          `• 대원 전체 연간 정기회비: +${formatKRW(yearlyDuesAllMembers)}\n` +
-          `• 연간 후원·지원: +${formatKRW(sumDonationYear)}\n` +
-          `• 연간 총 지출: -${formatKRW(sumExpenseYear)}\n` +
-          `• 연말 최종 잔액: ${formatKRW(finalYearBalance)}\n\n` +
-          `항상 함께해 주시는 대원 여러분께 감사드립니다.`;
-        copyTextUniversal(text, `${currentYear}년도 최종 결산 카톡 멘트가 복사되었습니다!`);
+          `• 후원·지원(+): +${formatKRW(totalIncome)}\n` +
+          `• 집행 지출(-): -${formatKRW(totalExpense)}\n` +
+          `• 행사 최종 잔액: ${formatKRW(netBalance)}\n` +
+          `• 세부 내역 건수: 총 ${txs.length}건`;
+        copyTextUniversal(text, '💬 행사 결산 보고 멘트가 복사되었습니다!');
         return;
       }
 
       const summary = calculateFinancialSummary(currentYear, currentMonth);
-      const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-      const paidList = (appData.payments && appData.payments[ymPrefix]) || [];
-      const duesTargets = getSortedMembers(
-        getRegularMembers().filter(
-          m => !isBeforeJoinMonth(m, currentYear, currentMonth) && !isDuesExemptInMonth(m, currentYear, currentMonth)
-        )
-      );
-      const unpaidNames = duesTargets.filter(m => !paidList.includes(m.id)).map(m => m.name);
-
-      const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고]\n\n` +
+      const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 회비 결산 보고]\n` +
         `• 전월 이월금: ${formatKRW(summary.prevBalance)}\n` +
-        `• 당월 정기회비: +${formatKRW(summary.monthDues)}\n` +
-        `• 당월 후원·지원: +${formatKRW(summary.monthDonation)}\n` +
-        `• 당월 총 지출: -${formatKRW(summary.monthExpense)}\n` +
-        `• 당월 잔액: ${formatKRW(summary.currBalance)}\n\n` +
-        `• ${currentMonth}월 미납자(${unpaidNames.length}명): ${unpaidNames.length > 0 ? unpaidNames.join(', ') : '없음 (전원 완납)'}\n` +
-        `• 입금계좌: ${appData.settings.bankAccount}\n\n` +
-        `투명하게 운영하겠습니다. 감사합니다!`;
-
-      copyTextUniversal(text, '카카오톡 결산 멘트가 복사되었습니다!');
-    }
-
-    function copyTextUniversal(text, successMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(successMsg);
+        `• 정기회비 수입: +${formatKRW(summary.monthDues)}\n` +
+        `• 후원·지원: +${formatKRW(summary.monthDonation)}\n` +
+        `• 당월 지출: -${formatKRW(summary.monthExpense)}\n` +
+        `• 현재 잔액: ${formatKRW(summary.currBalance)}\n\n` +
+        `• 입금계좌: ${appData.settings.bankAccount}`;
+      copyTextUniversal(text, '💬 카톡 결산 멘트가 복사되었습니다!');
     }
   </script>
 </body>
