@@ -106,6 +106,7 @@
         <p id="card-total-balance" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">₩0</p>
         <div class="flex items-center justify-between gap-1 mt-1">
           <p id="card-prev-carryover" class="text-[11px] text-teal-600/80 font-medium">전월 이월금: ₩0</p>
+          <p id="card-prev-year-unpaid" class="text-[11px] text-rose-600 font-semibold mt-1">전년도 미납 회비: 0개월 / ₩0</p>
           <button type="button" onclick="openCarryoverModal()" class="admin-only hidden text-[10px] px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold cursor-pointer shrink-0">
             ✎ 이월금 수정
           </button>
@@ -874,6 +875,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCUM-oNVxWiUZ1jog6NVfL0ITaAgI-dJoY",
@@ -888,6 +890,8 @@
     const STORAGE_KEY = 'dongmun_patrol_dues_cloud_cache_v4';
     const DOC_COLLECTION = 'patrol_ledgers';
     const DOC_ID = 'dongmun_main';
+    const ROSTER_COLLECTION = 'patrol_roster';
+    const ROSTER_DOC_ID = 'current';
     const RECEIPT_COLLECTION = 'receipt_images';
     const DEFAULT_ADMIN_PIN = '2636';
 
@@ -1028,8 +1032,21 @@
     renderAll();
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    await signInAnonymously(auth);
     const db = getFirestore(app);
     const DOC_REF = doc(db, DOC_COLLECTION, DOC_ID);
+
+    async function publishPatrolRoster(memberList) {
+      const safeMembers = (Array.isArray(memberList) ? memberList : [])
+        .filter(m => (m.group || 'regular') === 'regular' && !String(m.withdrawalDate || '').trim())
+        .map(m => ({ id: String(m.id || ''), name: String(m.name || '').trim(), role: String(m.role || '대원') }))
+        .filter(m => m.name);
+      await setDoc(doc(db, ROSTER_COLLECTION, ROSTER_DOC_ID), {
+        members: safeMembers,
+        updatedAt: new Date().toISOString()
+      });
+    }
 
     onSnapshot(DOC_REF, (snap) => {
       if (snap.exists()) {
@@ -1056,6 +1073,7 @@
           }
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appData)); } catch (e) {}
+        publishPatrolRoster(normalizedMembers).catch(err => console.warn('순찰용 대원명단 게시 실패:', err));
       }
       document.getElementById('sync-status').textContent = '● 실시간 동기화';
       renderAll();
@@ -1070,6 +1088,7 @@
       } catch (e) {}
       try {
         await setDoc(DOC_REF, window.appData);
+        await publishPatrolRoster(window.appData.members || []);
       } catch (err) {
         alert('클라우드 저장 중 오류가 발생했습니다: ' + err.message);
       }
@@ -1624,6 +1643,29 @@
       return tx.date ? String(tx.date).slice(0, 7) : '';
     }
 
+    // 전년도 정기회비 미납을 현금 잔액과 분리해 개월수와 금액으로 집계합니다.
+    // 탈퇴한 대원도 탈퇴 전까지의 미납은 과거 미수금으로 남겨 집계합니다.
+    function calculatePreviousYearUnpaidSummary(year) {
+      const previousYear = Number(year) - 1;
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      let unpaidMonthsCount = 0;
+      let unpaidAmount = 0;
+      (appData.members || []).filter(m => (m.group || 'regular') === 'regular').forEach(member => {
+        for (let month = 1; month <= 12; month++) {
+          if (isBeforeJoinMonth(member, previousYear, month)) continue;
+          if (isDuesExemptInMonth(member, previousYear, month)) continue;
+          if (isDuesWrittenOff(member.id, previousYear, month)) continue;
+          const ym = `${previousYear}-${String(month).padStart(2, '0')}`;
+          const paid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+          if (!paid) {
+            unpaidMonthsCount++;
+            unpaidAmount += fee;
+          }
+        }
+      });
+      return { year: previousYear, unpaidMonthsCount, unpaidAmount };
+    }
+
     function calculateFinancialSummary(year, month) {
       const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
@@ -1734,6 +1776,11 @@
 
       document.getElementById('card-total-balance').textContent = formatKRW(summary.currBalance);
       document.getElementById('card-prev-carryover').textContent = `${currentYear}년 ${currentMonth}월 전월 이월금: ${formatKRW(summary.prevBalance)}`;
+      const previousYearUnpaid = calculatePreviousYearUnpaidSummary(currentYear);
+      const previousYearUnpaidEl = document.getElementById('card-prev-year-unpaid');
+      if (previousYearUnpaidEl) {
+        previousYearUnpaidEl.textContent = `${previousYearUnpaid.year}년 미납 회비: ${previousYearUnpaid.unpaidMonthsCount}개월 / ${formatKRW(previousYearUnpaid.unpaidAmount)}`;
+      }
       document.getElementById('card-month-dues').textContent = formatKRW(summary.monthDues);
 
       const paidList = Array.from(new Set((appData.payments && appData.payments[ymPrefix]) || []));
