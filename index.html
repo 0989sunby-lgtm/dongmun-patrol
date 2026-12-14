@@ -729,6 +729,14 @@
         </div>
         <input type="date" id="edit-member-joindate" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-medium" />
       </div>
+      <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="edit-member-withdrawaldate" class="block font-bold text-rose-800">탈퇴일 (탈퇴월부터 회비 중단)</label>
+          <button type="button" onclick="document.getElementById('edit-member-withdrawaldate').value=''" class="text-[11px] text-rose-600 underline cursor-pointer">탈퇴 취소</button>
+        </div>
+        <input type="date" id="edit-member-withdrawaldate" class="w-full rounded-lg border border-rose-300 bg-white px-3 py-2 font-medium" />
+        <p class="text-[11px] text-rose-700">예: 2028년 5월 15일 입력 시 4월까지 부과하고 5월부터 회비·미납 집계에서 제외합니다.</p>
+      </div>
       <div>
         <label class="block font-bold text-slate-600 mb-1">전화번호</label>
         <input type="tel" id="edit-member-phone" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
@@ -931,6 +939,7 @@
         role: baseRole,
         roleByYear: rawRoleByYear,
         joinDate: m.joinDate || '',
+        withdrawalDate: m.withdrawalDate || '',
         phone: m.phone || '',
         note: m.note || ''
       };
@@ -1224,8 +1233,20 @@
       return r.includes('총무') || r.includes('사무국장');
     }
 
+    // 탈퇴일이 속한 달부터 회비 부과 대상에서 제외합니다.
+    // 예: 2028-05-15 탈퇴 → 2028년 4월까지 부과, 5월부터 중단.
+    function isWithdrawnInMonth(member, year, month) {
+      if (!member || !member.withdrawalDate) return false;
+      const parts = String(member.withdrawalDate).split('-');
+      const wy = Number(parts[0]);
+      const wm = Number(parts[1]);
+      if (!wy || !wm) return false;
+      return (Number(year) * 100 + Number(month)) >= (wy * 100 + wm);
+    }
+
     function isDuesExemptInMonth(member, year, month) {
       if (!member) return false;
+      if (isWithdrawnInMonth(member, year, month)) return true;
       const note = String(member.note || '').trim();
       if (note.includes('면제')) return true;
       const yearRole = getMemberRoleInYear(member, year);
@@ -1950,7 +1971,7 @@
           if (isDuesExemptInMonth(member, currentYear, m)) {
             cellsHTML += `
               <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-                <span title="${currentYear}년 직책(${yearRole}) 회비 면제" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-300">
+                <span title="${isWithdrawnInMonth(member, currentYear, m) ? `탈퇴일 ${member.withdrawalDate} 기준 회비 중단` : `${currentYear}년 직책(${yearRole}) 회비 면제`}" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-300">
                   —
                 </span>
               </td>
@@ -2804,9 +2825,11 @@
           .map(([yStr, rVal]) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold">${yStr.slice(2)}년: ${rVal}</span>`)
           .join(' ');
 
-        const exemptTag = isDuesExemptInMonth(m, currentYear, currentMonth)
-          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">${currentYear}년 면제</span>`
-          : '';
+        const exemptTag = isWithdrawnInMonth(m, currentYear, currentMonth)
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold">탈퇴 (${m.withdrawalDate})</span>`
+          : (isDuesExemptInMonth(m, currentYear, currentMonth)
+              ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">${currentYear}년 면제</span>`
+              : '');
 
         return `
           <tr class="hover:bg-teal-50/40">
@@ -2935,6 +2958,7 @@
       const activeRole = getMemberRoleInYear(m, currentYear);
       document.getElementById('edit-member-role').value = activeRole;
       document.getElementById('edit-member-joindate').value = m.joinDate || '';
+      document.getElementById('edit-member-withdrawaldate').value = m.withdrawalDate || '';
       document.getElementById('edit-member-phone').value = m.phone || '';
       document.getElementById('edit-member-note').value = m.note || '';
       renderRoleByYearInputs(m, currentYear);
@@ -2969,6 +2993,7 @@
           role: roleVal,
           roleByYear: collectedRoleByYear,
           joinDate: document.getElementById('edit-member-joindate').value || '',
+          withdrawalDate: document.getElementById('edit-member-withdrawaldate').value || '',
           phone: document.getElementById('edit-member-phone').value.trim(),
           note: document.getElementById('edit-member-note').value.trim()
         });
@@ -2990,13 +3015,14 @@
       };
       m.role = roleVal;
       m.joinDate = document.getElementById('edit-member-joindate').value || '';
+      m.withdrawalDate = document.getElementById('edit-member-withdrawaldate').value || '';
       m.phone = document.getElementById('edit-member-phone').value.trim();
       m.note = document.getElementById('edit-member-note').value.trim();
 
       renderAll();
       await saveToCloud();
       closeEditMemberModal();
-      showToast(`✅ ${name}님 직책(${currentYear}년: ${roleVal})이 저장되었습니다.`);
+      showToast(m.withdrawalDate ? `✅ ${name}님 정보와 탈퇴일(${m.withdrawalDate})이 저장되었습니다. 탈퇴월부터 회비가 중단됩니다.` : `✅ ${name}님 직책(${currentYear}년: ${roleVal})이 저장되었습니다.`);
     }
 
     async function deleteMember(memberId) {
