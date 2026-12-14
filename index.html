@@ -1238,15 +1238,15 @@
       return r.includes('총무') || r.includes('사무국장');
     }
 
-    // 탈퇴일이 속한 달부터 회비 부과 대상에서 제외합니다.
-    // 예: 2028-05-15 탈퇴 → 2028년 4월까지 부과, 5월부터 중단.
+    // 탈퇴일이 속한 달은 불용 처리할 수 있도록 회비 대상에 남기고, 다음 달부터 부과를 중단합니다.
+    // 예: 2028-05-15 탈퇴 → 5월은 미납 시 불용 처리, 6월부터 회비 중단.
     function isWithdrawnInMonth(member, year, month) {
       if (!member || !member.withdrawalDate) return false;
       const parts = String(member.withdrawalDate).split('-');
       const wy = Number(parts[0]);
       const wm = Number(parts[1]);
       if (!wy || !wm) return false;
-      return (Number(year) * 100 + Number(month)) >= (wy * 100 + wm);
+      return (Number(year) * 100 + Number(month)) > (wy * 100 + wm);
     }
 
     function isDuesExemptInMonth(member, year, month) {
@@ -2038,7 +2038,7 @@
           if (isDuesExemptInMonth(member, currentYear, m)) {
             cellsHTML += `
               <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-                <span title="${isWithdrawnInMonth(member, currentYear, m) ? `탈퇴일 ${member.withdrawalDate} 기준 회비 중단` : `${currentYear}년 직책(${yearRole}) 회비 면제`}" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-300">
+                <span title="${isWithdrawnInMonth(member, currentYear, m) ? `탈퇴일 ${member.withdrawalDate} 다음 달부터 회비 중단` : `${currentYear}년 직책(${yearRole}) 회비 면제`}" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-300">
                   —
                 </span>
               </td>
@@ -3096,7 +3096,7 @@
       renderAll();
       await saveToCloud();
       closeEditMemberModal();
-      showToast(m.withdrawalDate ? `✅ ${name}님 정보와 탈퇴일(${m.withdrawalDate})이 저장되었습니다. 탈퇴월부터 회비가 중단됩니다.` : `✅ ${name}님 직책(${currentYear}년: ${roleVal})이 저장되었습니다.`);
+      showToast(m.withdrawalDate ? `✅ ${name}님 정보와 탈퇴일(${m.withdrawalDate})이 저장되었습니다. 탈퇴한 달은 불용 처리할 수 있고 다음 달부터 회비가 중단됩니다.` : `✅ ${name}님 직책(${currentYear}년: ${roleVal})이 저장되었습니다.`);
     }
 
     async function deleteMember(memberId) {
