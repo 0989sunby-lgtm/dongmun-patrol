@@ -192,6 +192,8 @@
               </button>
             </div>
 
+            <button type="button" onclick="showDuesWriteoffs()" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">불용 내역 보기</button>
+
             <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
               <span>📋 누적 미납자 복사</span>
             </button>
@@ -915,6 +917,7 @@
       ],
       payments: {},
       paymentDates: {},
+      duesWriteoffs: {},
       transactions: [],
       notices: {
         regular: { currentText: '', updatedAt: '', history: [] },
@@ -951,6 +954,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!parsed.paymentDates) parsed.paymentDates = {};
+          if (!parsed.duesWriteoffs) parsed.duesWriteoffs = {};
           if (!parsed.settings) parsed.settings = {};
           if (parsed.settings.openingCarryover === undefined) parsed.settings.openingCarryover = 0;
           if (!parsed.settings.monthlyCarryovers) parsed.settings.monthlyCarryovers = {};
@@ -1044,6 +1048,7 @@
           events: Array.isArray(data.events) ? data.events : defaultData.events,
           payments: data.payments || {},
           paymentDates: data.paymentDates || {},
+          duesWriteoffs: data.duesWriteoffs || {},
           transactions: Array.isArray(data.transactions) ? data.transactions : [],
           notices: {
             regular: { currentText: '', updatedAt: '', history: [], ...(data.notices?.regular || {}) },
@@ -1252,6 +1257,52 @@
       const yearRole = getMemberRoleInYear(member, year);
       return isClerkRoleName(yearRole);
     }
+
+    function isDuesWrittenOff(memberId, year, month) {
+      const ym = `${year}-${String(month).padStart(2, '0')}`;
+      const entries = (appData.duesWriteoffs && appData.duesWriteoffs[ym]) || [];
+      return entries.some(item => (typeof item === 'string' ? item : item.memberId) === memberId);
+    }
+
+    window.markDuesWriteoff = async function(memberId, month) {
+      if (!isAdmin) return showToast('관리자 인증 후 처리할 수 있습니다.');
+      if (isMatrixLocked) return showToast('수정 잠금을 먼저 해제해 주세요.');
+      const member = (appData.members || []).find(m => m.id === memberId);
+      if (!member) return;
+      const ym = `${currentYear}-${String(month).padStart(2, '0')}`;
+      if (!appData.duesWriteoffs) appData.duesWriteoffs = {};
+      if (!Array.isArray(appData.duesWriteoffs[ym])) appData.duesWriteoffs[ym] = [];
+      const existingIndex = appData.duesWriteoffs[ym].findIndex(item => (typeof item === 'string' ? item : item.memberId) === memberId);
+      if (existingIndex >= 0) {
+        if (!confirm(`${member.name} 대원의 ${month}월 불용 처리를 취소하고 다시 미납으로 돌릴까요?`)) return;
+        appData.duesWriteoffs[ym].splice(existingIndex, 1);
+        await saveToCloud();
+        renderAll();
+        showToast(`${member.name} ${month}월 불용 처리가 취소되었습니다.`);
+        return;
+      }
+      if (((appData.payments && appData.payments[ym]) || []).includes(memberId)) {
+        return alert('이미 납부한 월은 불용 처리할 수 없습니다. 먼저 납부 취소를 해주세요.');
+      }
+      const reason = prompt(`${member.name} 대원의 ${currentYear}년 ${month}월 회비 불용 사유를 입력하세요.`, '탈퇴 전 미납 회비 수납 불가');
+      if (reason === null) return;
+      appData.duesWriteoffs[ym].push({ memberId, reason: reason.trim() || '사유 미기재', date: new Date().toISOString().slice(0,10) });
+      await saveToCloud();
+      renderAll();
+      showToast(`${member.name} ${month}월 회비가 불용 처리되었습니다.`);
+    };
+
+    window.showDuesWriteoffs = function() {
+      const rows = [];
+      Object.entries(appData.duesWriteoffs || {}).sort(([a],[b]) => a.localeCompare(b)).forEach(([ym, entries]) => {
+        (entries || []).forEach(item => {
+          const id = typeof item === 'string' ? item : item.memberId;
+          const m = (appData.members || []).find(x => x.id === id);
+          rows.push(`${ym} · ${m ? m.name : '삭제된 대원'} · ${typeof item === 'string' ? '사유 미기재' : (item.reason || '사유 미기재')} · ${typeof item === 'string' ? '' : (item.date || '')}`);
+        });
+      });
+      alert(rows.length ? `회비 불용 내역 (${rows.length}건)\n\n${rows.join('\n')}` : '등록된 회비 불용 내역이 없습니다.');
+    };
 
     function toggleTenureDetail(memberId) {
       window.expandedTenureMemberIds[memberId] = !window.expandedTenureMemberIds[memberId];
@@ -1801,6 +1852,7 @@
         if (isDuesExemptInMonth(member, currentYear, m)) continue;
 
         activeMonthsCount++;
+        if (isDuesWrittenOff(member.id, currentYear, m)) continue;
         const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
         const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
         if (isPaid) {
@@ -2002,13 +2054,20 @@
             cellText = '·';
           }
 
+          const isWrittenOff = isDuesWrittenOff(member.id, currentYear, m);
+          const writeoffButton = (canEdit && isOverdueMonth && !isPaid)
+            ? `<button type="button" onclick="markDuesWriteoff('${member.id}', ${m})" title="${isWrittenOff ? '불용 취소' : '이 월 회비 불용 처리'}" class="mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isWrittenOff ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">${isWrittenOff ? '불용취소' : '불용'}</button>` : '';
+          if (isWrittenOff) {
+            btnStyle = 'bg-slate-200 text-slate-600 border border-slate-300';
+            cellText = '불용';
+          }
           cellsHTML += `
             <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-              <button type="button" onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
-                title="${member.name} (${yearRole}) ${m}월: ${isPaid ? ('완납' + (paidDateStr ? ' (' + paidDateStr + ')' : '')) : (isOverdueMonth ? '미납' : '예정')}"
+              <button type="button" ${isWrittenOff ? 'disabled' : ''} onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
+                title="${member.name} (${yearRole}) ${m}월: ${isWrittenOff ? '불용 처리' : (isPaid ? ('완납' + (paidDateStr ? ' (' + paidDateStr + ')' : '')) : (isOverdueMonth ? '미납' : '예정'))}"
                 class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-[11px] font-extrabold tracking-tight transition inline-flex items-center justify-center whitespace-nowrap ${lockVisualClass} ${btnStyle}">
                 ${cellText}
-              </button>
+              </button>${writeoffButton}
             </td>
           `;
         }
@@ -2438,7 +2497,7 @@
       paidList.forEach(memberId => {
         if (coveredMemberIds.has(memberId)) return;
         const memberObj = regularMembers.find(m => m.id === memberId);
-        if (!memberObj || isBeforeJoinMonth(memberObj, year, month) || isDuesExemptInMonth(memberObj, year, month)) return;
+        if (!memberObj || isBeforeJoinMonth(memberObj, year, month) || isDuesExemptInMonth(memberObj, year, month) || isDuesWrittenOff(memberId, year, month)) return;
         const paidDate = getMemberMonthPaidDate(ymPrefix, memberId) || `${ymPrefix}-01`;
         baseTxs.push({
           id: `virtual_dues_${ymPrefix}_${memberId}`,
@@ -3590,12 +3649,14 @@
                   roleByYear: m.roleByYear && typeof m.roleByYear === 'object' ? m.roleByYear : {},
                   joinDate: m.joinDate || '',
                   phone: m.phone || '',
-                  note: m.note || ''
+                  note: m.note || '',
+                  withdrawalDate: m.withdrawalDate || ''
                 }))
               : [],
             events: Array.isArray(parsed.events) ? parsed.events : [],
             payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {},
             paymentDates: parsed.paymentDates && typeof parsed.paymentDates === 'object' ? parsed.paymentDates : {},
+            duesWriteoffs: parsed.duesWriteoffs && typeof parsed.duesWriteoffs === 'object' ? parsed.duesWriteoffs : {},
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
             notices: {
               regular: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.regular || {}) },
