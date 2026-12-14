@@ -1242,9 +1242,14 @@
       if (!member) return '대원';
       const yKey = String(year);
       const rby = member.roleByYear && typeof member.roleByYear === 'object' ? member.roleByYear : {};
-      if (Object.prototype.hasOwnProperty.call(rby, yKey) && String(rby[yKey] || '').trim() !== '') {
-        return String(rby[yKey]).trim();
+      const roleKeys = [yKey, `${yKey}년`, `${yKey}년도`];
+      for (const key of roleKeys) {
+        if (Object.prototype.hasOwnProperty.call(rby, key) && String(rby[key] || '').trim() !== '') {
+          return String(rby[key]).trim();
+        }
       }
+      const clerkYears = member.clerkYears && typeof member.clerkYears === 'object' ? member.clerkYears : {};
+      if (clerkYears[yKey] === true || clerkYears[`${yKey}년`] === true) return '총무';
       if (String(member.role || '').trim() !== '') {
         return String(member.role).trim();
       }
@@ -2430,10 +2435,9 @@
       }
 
       const rby = member && member.roleByYear && typeof member.roleByYear === 'object' ? member.roleByYear : {};
-      const candidateYears = [2026, 2027];
-      if (!candidateYears.includes(activeYear)) {
-        candidateYears.unshift(activeYear);
-      }
+      // 전년도·선택연도·다음연도를 함께 편집할 수 있어야 전년도 총무 면제 이력을 정확히 저장할 수 있습니다.
+      const candidateYears = [Number(activeYear) - 1, Number(activeYear), Number(activeYear) + 1];
+      if (!candidateYears.includes(Number(activeYear))) candidateYears.push(Number(activeYear));
 
       grid.innerHTML = candidateYears.map(y => {
         const yStr = String(y);
