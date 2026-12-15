@@ -4508,49 +4508,51 @@
       }
     }
 
-    function printElementById(elementId, docTitle) {
-      const sourceEl = document.getElementById(elementId);
-      if (!sourceEl) {
-        alert('인쇄할 영역을 찾을 수 없습니다.');
-        return;
-      }
+   function printElementById(elementId, docTitle) {
+  const sourceEl = document.getElementById(elementId);
+  if (!sourceEl) {
+    alert('인쇄할 영역을 찾을 수 없습니다.');
+    return;
+  }
 
-      const oldProxy = document.getElementById('print-proxy-container');
-      if (oldProxy) oldProxy.remove();
+  const oldProxy = document.getElementById('print-proxy-container');
+  if (oldProxy) oldProxy.remove();
 
-      const proxy = document.createElement('div');
-      proxy.id = 'print-proxy-container';
-      const clone = sourceEl.cloneNode(true);
-      clone.style.transform = 'none';
-      clone.style.zoom = '1';
-      clone.style.width = '100%';
-      clone.style.maxWidth = '100%';
-      clone.style.minHeight = 'auto';
-      clone.style.boxShadow = 'none';
-      clone.style.background = '#ffffff';
-      clone.style.backgroundColor = '#ffffff';
+  const proxy = document.createElement('div');
+  proxy.id = 'print-proxy-container';
 
-      clone.querySelectorAll('.print-hide, .no-print, button').forEach(el => {
-        el.style.display = 'none';
-      });
+  const clone = sourceEl.cloneNode(true);
+  clone.style.transform = 'none';
+  clone.style.zoom = '1';
+  clone.style.width = '100%';
+  clone.style.maxWidth = '100%';
+  clone.style.minHeight = 'auto';
+  clone.style.boxShadow = 'none';
+  clone.style.background = '#ffffff';
+  clone.style.backgroundColor = '#ffffff';
 
-      proxy.appendChild(clone);
-      document.body.appendChild(proxy);
-      document.body.classList.add('printing-active');
+  clone.querySelectorAll('.print-hide, .no-print, button').forEach((el) => {
+    el.style.display = 'none';
+  });
 
-      const cleanup = () => {
-        document.body.classList.remove('printing-active');
-        const p = document.getElementById('print-proxy-container');
-        if (p) p.remove();
-        fitA4ToMobileViewport();
-      };
+  proxy.appendChild(clone);
+  document.body.appendChild(proxy);
+  document.body.classList.add('printing-active');
 
-      window.addEventListener('afterprint', cleanup, { once: true });
-      setTimeout(() => {
-        window.print();
-        setTimeout(cleanup, 1200);
-      }, 150);
-    }
+  const cleanup = () => {
+    document.body.classList.remove('printing-active');
+    const p = document.getElementById('print-proxy-container');
+    if (p) p.remove();
+    fitA4ToMobileViewport();
+  };
+
+  window.addEventListener('afterprint', cleanup, { once: true });
+
+  requestAnimationFrame(() => {
+    window.print();
+    setTimeout(cleanup, 1500);
+  });
+}
 
     async function downloadA4Image() {
       const area = document.getElementById('a4-print-area');
