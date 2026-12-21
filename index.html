@@ -4740,6 +4740,10 @@
       const area = document.getElementById('a4-print-area');
       if (!area) return;
       const prevZoom = area.style.zoom;
+      // 이미지 캡처 시 순서(▲▼) 열 등 .print-hide 요소 임시 숨김
+      const hideEls = Array.from(area.querySelectorAll('.print-hide'));
+      const prevDisplays = hideEls.map(el => el.style.display);
+      hideEls.forEach(el => { el.style.display = 'none'; });
       area.style.zoom = '1';
       showToast('A4 이미지를 생성하는 중입니다...');
       try {
@@ -4752,6 +4756,7 @@
       } catch (e) {
         alert('이미지 저장 중 오류가 발생했습니다.');
       } finally {
+        hideEls.forEach((el, i) => { el.style.display = prevDisplays[i]; });
         area.style.zoom = prevZoom || '1';
       }
     }
