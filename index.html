@@ -4589,10 +4589,69 @@
       const unpaidMembers = duesTargets.filter(m => !monthPaidIds.includes(m.id));
 
       const rawMonthTxs = getEffectiveMonthLedgerItems(currentYear, currentMonth);
-      const monthTxs = coalesceSameDateDuesTransactions(rawMonthTxs).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const coalescedTxs = coalesceSameDateDuesTransactions(rawMonthTxs);
+      const registeredEvents = Array.isArray(appData.events) ? appData.events : [];
 
-      const rows = monthTxs.length > 0
-        ? monthTxs.map((tx, i) => {
+      const generalTxs = [];
+      const eventSummaryMap = new Map();
+
+      coalescedTxs.forEach(tx => {
+        const matchedEv = registeredEvents.find(ev => isTransactionForEvent(tx, ev));
+        if (matchedEv) {
+          const evKey = matchedEv.id || normalizeTextKey(matchedEv.title);
+          if (!eventSummaryMap.has(evKey)) {
+            eventSummaryMap.set(evKey, {
+              eventId: matchedEv.id,
+              title: matchedEv.title || tx.category || '특별행사',
+              date: matchedEv.date || tx.date || '',
+              income: 0,
+              expense: 0,
+              count: 0
+            });
+          }
+          const grp = eventSummaryMap.get(evKey);
+          const amt = parseAmount(tx.amount);
+          if (isExpenseTx(tx)) grp.expense += amt;
+          else grp.income += amt;
+          grp.count += 1;
+          if (!grp.date && tx.date) grp.date = tx.date;
+        } else {
+          generalTxs.push(tx);
+        }
+      });
+
+      const eventSummaries = Array.from(eventSummaryMap.values()).map(evSum => ({
+        ...evSum,
+        balance: evSum.income - evSum.expense
+      }));
+
+      const displayItems = [
+        ...generalTxs.map(tx => ({ kind: 'tx', date: tx.date || '', tx })),
+        ...eventSummaries.map(evSum => ({ kind: 'event', date: evSum.date || '', evSum }))
+      ].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const rows = displayItems.length > 0
+        ? displayItems.map((item, i) => {
+            if (item.kind === 'event') {
+              const evSum = item.evSum;
+              const balStr = `${evSum.balance >= 0 ? '+' : ''}${formatKRW(evSum.balance)}`;
+              return `
+                <tr class="border-b border-slate-200 bg-sky-50/45 text-xs">
+                  <td class="py-2.5 px-2 text-center text-slate-500">${i + 1}</td>
+                  <td class="py-2.5 px-2 font-mono text-slate-600">${evSum.date}</td>
+                  <td class="py-2.5 px-2 text-center align-middle"><span class="report-cat-two-line font-extrabold text-sky-800">특별행사</span></td>
+                  <td class="py-2.5 px-2 font-bold text-slate-900">
+                    ${evSum.title}
+                    <span class="block text-[10.5px] font-semibold text-slate-600 mt-0.5">
+                      수입 +${formatKRW(evSum.income)} · 지출 -${formatKRW(evSum.expense)} · 잔액 <strong class="${evSum.balance >= 0 ? 'text-sky-800' : 'text-rose-600'}">${balStr}</strong>
+                    </span>
+                  </td>
+                  <td class="py-2.5 px-2 text-right font-semibold text-emerald-700">${evSum.income > 0 ? formatKRW(evSum.income) : ''}</td>
+                  <td class="py-2.5 px-2 text-right font-semibold text-rose-600">${evSum.expense > 0 ? formatKRW(evSum.expense) : ''}</td>
+                </tr>
+              `;
+            }
+            const tx = item.tx;
             const isExp = isExpenseTx(tx);
             const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '정기회비'));
             const catLabel = replaceLegacyTerm(rawCat);
@@ -4608,6 +4667,36 @@
             `;
           }).join('')
         : `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">해당 월에 등록된 입출금 내역이 없습니다.</td></tr>`;
+
+      const eventSummarySectionHtml = eventSummaries.length > 0
+        ? `
+            <div class="border border-sky-200 rounded-xl p-3.5 text-xs space-y-2 bg-sky-50/40">
+              <p class="font-extrabold text-sky-900">2. 특별행사 요약 (수입 · 지출 · 잔액)</p>
+              <table class="w-full border-collapse border-t border-b border-sky-300 bg-white">
+                <thead>
+                  <tr class="bg-sky-900 text-white text-[11px]">
+                    <th class="py-1.5 px-2 text-left">행사명</th>
+                    <th class="py-1.5 px-2 w-24 text-right">수입(+)</th>
+                    <th class="py-1.5 px-2 w-24 text-right">지출(-)</th>
+                    <th class="py-1.5 px-2 w-28 text-right">잔액</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${eventSummaries.map(evSum => `
+                    <tr class="border-b border-sky-100 text-xs">
+                      <td class="py-1.5 px-2 font-bold text-slate-900">${evSum.title}</td>
+                      <td class="py-1.5 px-2 text-right font-semibold text-emerald-700">+${formatKRW(evSum.income)}</td>
+                      <td class="py-1.5 px-2 text-right font-semibold text-rose-600">-${formatKRW(evSum.expense)}</td>
+                      <td class="py-1.5 px-2 text-right font-extrabold ${evSum.balance >= 0 ? 'text-sky-900' : 'text-rose-600'}">${evSum.balance >= 0 ? '+' : ''}${formatKRW(evSum.balance)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+        : '';
+
+      const duesSectionNo = eventSummaries.length > 0 ? 3 : 2;
 
       const paidNames = paidMembers.map(m => {
         const d = formatShortDate(getMemberMonthPaidDate(ymPrefix, m.id));
@@ -4653,7 +4742,7 @@
             </div>
 
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${monthTxs.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원·지원금: ${formatKRW(summary.monthDonation)})</h2>
+              <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${displayItems.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원·지원금: ${formatKRW(summary.monthDonation)}${eventSummaries.length > 0 ? ` · 특별행사 ${eventSummaries.length}건 요약` : ''})</h2>
               <table class="w-full border-collapse border-t-2 border-b-2 border-teal-800">
                 <thead>
                   <tr class="bg-teal-900 text-white text-xs">
@@ -4669,8 +4758,10 @@
               </table>
             </div>
 
+            ${eventSummarySectionHtml}
+
             <div class="border border-slate-300 rounded-xl p-3.5 text-xs space-y-1.5 bg-slate-50/70">
-              <p class="font-extrabold text-slate-900">2. ${currentMonth}월 정기회비 납부 현황 (1인 ${formatKRW(appData.settings.monthlyFee)} · 대상 ${duesTargets.length}명)</p>
+              <p class="font-extrabold text-slate-900">${duesSectionNo}. ${currentMonth}월 정기회비 납부 현황 (1인 ${formatKRW(appData.settings.monthlyFee)} · 대상 ${duesTargets.length}명)</p>
               <p class="text-emerald-700 leading-relaxed"><strong>• 완납 (${paidMembers.length}명):</strong> ${paidNames}</p>
               <p class="text-rose-600 leading-relaxed"><strong>• 미납 (${unpaidMembers.length}명):</strong> ${unpaidNames}</p>
             </div>
