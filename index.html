@@ -1,3 +1,93 @@
+Gemini
+에이전트
+신규
+새 채팅
+라이브러리
+이미지
+예약
+맞춤설정
+
+더보기
+새 노트북
+주간 순찰 일지
+행사 참석명단 추가
+일일 업무 요약 자동화
+거울과 사진이 다른 이유
+검사지 원점수 결과
+크리스마스 순찰 휴무 공지문
+이사 꿈 해몽
+크리스마스 가족 영상 제작
+다국어 한 문장 학습
+3x4 증명사진 올바른 인쇄 방법
+표 안에 사진 넣기
+증명사진 크기 조절
+캡컷 플러그인 위치 찾기
+카카오뱅크 계좌 개설 조건
+행사 2만 원 지급 관리
+짱구 방범대 크리스마스
+자율방범대원 정당 가입
+크리스마스 순찰 멘트
+현충원과 호국원의 차이
+자율방범대 총회 사회법
+총무 단톡방 가입인사
+타인 명의 이심 불가
+타종식 지원 공지
+후원금 허위 기재 문제
+사용자 이주 메모리 스냅샷
+정산 지원 요청
+분전반 차단기 상태 분석
+행사 정산서 공개 시기
+유심 본인인증 안내
+이취임식 웹자보 제작
+돼지촌 뒤풀이 멘트
+단상과 무대 차이
+딸이 죽는 꿈 해몽
+동문자율방범대 이임사 교정
+표창 및 시상 용어 구분
+석유난로 연료 부족 오류 해결
+자율방범대 이취임식 대본 검토
+백제초 주정차 시간
+힐티 TE 500-X 정보
+김영빈 웹자보 제작
+방범대 행사 대본 정리
+Gemini와의 대화
+타종행사 지원 근무 같은 행사에 대원들 참석자 명단 보내줘야돼 참석 불참석 체크되게 해서 한장으로 나오게 해줘 행사명 입력하고
+
+Your HTML file is ready
+
+HTML 아이콘
+index_updated
+ HTML 
+기존 index.html에 행사 참석/불참석 체크 A4 한 장 명단 기능을 추가했습니다.
+
+추가된 기능
+바로 열기 버튼: 상단 메뉴, 명단 탭, A4 보고서 모달 상단 탭에 📝 행사 참석명단 버튼을 추가했습니다.
+
+행사 정보 입력: 행사명(예: 타종행사 지원 근무), 일시, 장소, 대상 구분(정기대원 / 자문위원 / 전체 인원)을 입력하면 A4 명단 제목과 상단 안내란에 즉시 반영됩니다.
+
+참석 / 불참석 체크: A4 미리보기 화면에서 각 대원의 ☐ 참석 / ☐ 불참 칸을 클릭해 바로 체크할 수 있으며, 상단의 전원 참석 / 전원 불참 / 선택 초기화 버튼도 사용할 수 있습니다. (입력한 내용은 브라우저에 자동 임시 저장됩니다.)
+
+A4 한 장 자동 맞춤: 인원이 20명을 넘어가면 자동으로 좌/우 2단 표로 나뉘어 한 장에 깔끔하게 들어가며, 상단 집계 박스(참석·불참·미체크 인원수)가 실시간으로 계산됩니다.
+
+저장 및 복사:
+
+🖼️ A4 한 장 이미지 저장으로 체크된 명단 그대로 PNG 이미지로 저장
+
+🖨️ 인쇄로 바로 출력
+
+💬 참석명단 카톡 복사로 참석/불참/미체크 명단을 카톡용 텍스트로 복사
+
+받으신 index_updated.html 파일을 기존 index.html 대신 사용(또는 이름만 index.html로 변경)하시면 바로 쓰실 수 있습니다.
+
+
+
+
+
+
+
+Gemini는 AI이며 인물 등에 관한 정보 제공 시 실수를 할 수 있습니다. 개인 정보 보호 및 Gemini새 창에서 열기
+
+분석 중
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -112,6 +202,9 @@
         </button>
         <button type="button" onclick="openA4Modal('event')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-white text-sky-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
           🎪 행사별 결산서
+        </button>
+        <button type="button" onclick="openA4Modal('attendance')" class="px-3 py-1.5 rounded-lg bg-lime-100 hover:bg-white text-emerald-950 text-xs font-extrabold shadow-xs transition cursor-pointer">
+          📝 행사 참석명단
         </button>
         <button type="button" onclick="openA4Modal('annual')" class="px-3 py-1.5 rounded-lg bg-teal-100 hover:bg-white text-teal-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
           📅 연간 회비 납부현황
@@ -446,6 +539,9 @@
           </button>
           <button type="button" onclick="openA4Modal('roster_advisor')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
             🎖️ 자문위원 명단 A4 한 장 저장
+          </button>
+          <button type="button" onclick="openA4Modal('attendance')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+            📝 행사 참석명단 A4 한 장 저장
           </button>
         </div>
       </div>
@@ -864,6 +960,7 @@
             <button type="button" id="tab-report-receipts" onclick="switchReportMode('receipts')" class="px-2.5 py-1.5 rounded-lg text-teal-100 hover:text-white transition cursor-pointer">🧾 영수증철</button>
             <button type="button" id="tab-report-roster_regular" onclick="switchReportMode('roster_regular')" class="px-2.5 py-1.5 rounded-lg text-teal-100 hover:text-white transition cursor-pointer">🛡️ 대원명단</button>
             <button type="button" id="tab-report-roster_advisor" onclick="switchReportMode('roster_advisor')" class="px-2.5 py-1.5 rounded-lg text-teal-100 hover:text-white transition cursor-pointer">🎖️ 자문위원명단</button>
+            <button type="button" id="tab-report-attendance" onclick="switchReportMode('attendance')" class="px-2.5 py-1.5 rounded-lg text-teal-100 hover:text-white transition cursor-pointer">📝 행사 참석명단</button>
           </div>
           <button type="button" onclick="closeA4Modal()" class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">닫기 ✕</button>
         </div>
@@ -871,6 +968,38 @@
         <div id="event-report-selector-bar" class="hidden flex-wrap items-center gap-2 bg-sky-950/80 border border-sky-700/60 px-2.5 py-1.5 rounded-xl text-xs">
           <span class="font-bold text-sky-300">🎪 결산 행사 선택:</span>
           <select id="select-report-event" onchange="refreshReportView()" class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-sky-600 text-white px-2.5 py-1.5 font-bold focus:outline-none cursor-pointer"></select>
+        </div>
+
+        <div id="attendance-control-bar" class="hidden flex-col gap-2 bg-emerald-950/80 border border-emerald-700/70 px-3 py-2 rounded-xl text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-4 flex items-center gap-1.5">
+              <span class="font-bold text-emerald-300 shrink-0">행사명*</span>
+              <input type="text" id="att-event-name" oninput="onAttendanceMetaChange()" placeholder="예: 타종행사 지원 근무" class="w-full rounded-lg bg-slate-900 border border-emerald-600 text-white px-2.5 py-1.5 font-bold focus:outline-none placeholder:text-slate-400" />
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-1.5">
+              <span class="font-bold text-emerald-300 shrink-0">일시</span>
+              <input type="text" id="att-event-date" oninput="onAttendanceMetaChange()" placeholder="예: 12/31 22:00~01:00" class="w-full rounded-lg bg-slate-900 border border-emerald-600 text-white px-2.5 py-1.5 font-semibold focus:outline-none placeholder:text-slate-400" />
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-1.5">
+              <span class="font-bold text-emerald-300 shrink-0">장소</span>
+              <input type="text" id="att-event-place" oninput="onAttendanceMetaChange()" placeholder="예: 군청 앞 광장" class="w-full rounded-lg bg-slate-900 border border-emerald-600 text-white px-2.5 py-1.5 font-semibold focus:outline-none placeholder:text-slate-400" />
+            </div>
+            <div class="sm:col-span-2 flex items-center gap-1.5">
+              <select id="att-group-filter" onchange="onAttendanceGroupChange()" class="w-full rounded-lg bg-slate-900 border border-emerald-600 text-white px-2 py-1.5 font-bold focus:outline-none cursor-pointer">
+                <option value="regular">정기대원</option>
+                <option value="advisor">자문위원</option>
+                <option value="all">전체 인원</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-800/70">
+            <span class="text-[11px] text-emerald-200">💡 아래 A4 명단에서 각 대원의 <strong>[참석]</strong> 또는 <strong>[불참]</strong> 칸을 클릭해 체크하세요. (인원 많으면 자동 2단 한 장 맞춤)</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="bulkSetAttendance('attend')" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">전원 참석</button>
+              <button type="button" onclick="bulkSetAttendance('absent')" class="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] cursor-pointer">전원 불참</button>
+              <button type="button" onclick="bulkSetAttendance('')" class="px-2 py-1 rounded-md bg-slate-600 hover:bg-slate-500 text-white font-bold text-[11px] cursor-pointer">선택 초기화</button>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -3972,7 +4101,7 @@
       const activeTab = 'px-2.5 py-1.5 rounded-lg bg-emerald-400 text-teal-950 font-extrabold transition cursor-pointer';
       const inactiveTab = 'px-2.5 py-1.5 rounded-lg text-teal-100 hover:text-white transition cursor-pointer';
 
-      ['monthly', 'event', 'annual', 'yearly_summary', 'receipts', 'roster_regular', 'roster_advisor'].forEach(key => {
+      ['monthly', 'event', 'annual', 'yearly_summary', 'receipts', 'roster_regular', 'roster_advisor', 'attendance'].forEach(key => {
         const el = document.getElementById(`tab-report-${key}`);
         if (el) el.className = mode === key ? activeTab : inactiveTab;
       });
@@ -3986,11 +4115,23 @@
         eventBar.classList.remove('flex');
       }
 
+      const attBar = document.getElementById('attendance-control-bar');
+      if (attBar) {
+        if (mode === 'attendance') {
+          attBar.classList.remove('hidden');
+          attBar.classList.add('flex');
+          loadAttendanceDraft();
+        } else {
+          attBar.classList.add('hidden');
+          attBar.classList.remove('flex');
+        }
+      }
+
       const kakaoBtn = document.getElementById('btn-copy-kakao-report');
       if (kakaoBtn) {
         kakaoBtn.textContent = (mode === 'roster_regular' || mode === 'roster_advisor')
           ? '💬 명단 텍스트 복사'
-          : '💬 카톡 멘트 복사';
+          : (mode === 'attendance' ? '💬 참석명단 카톡 복사' : '💬 카톡 멘트 복사');
       }
 
       refreshReportView();
@@ -4068,6 +4209,8 @@
         html = buildRosterA4ReportHTML('regular', author);
       } else if (currentReportMode === 'roster_advisor') {
         html = buildRosterA4ReportHTML('advisor', author);
+      } else if (currentReportMode === 'attendance') {
+        html = buildAttendanceA4ReportHTML(author);
       }
 
       if (seq !== window._reportRenderSeq) return;
@@ -4730,6 +4873,222 @@
       `;
     }
 
+    // ==================== 행사 참석/불참석 체크 A4 명단 ====================
+    const ATTENDANCE_STORAGE_KEY = 'dongmun_attendance_draft_v1';
+    window.attendanceState = window.attendanceState || {
+      eventName: '',
+      eventDate: '',
+      eventPlace: '',
+      groupFilter: 'regular',
+      statusMap: {}
+    };
+
+    function loadAttendanceDraft() {
+      try {
+        const raw = localStorage.getItem(ATTENDANCE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            window.attendanceState = {
+              eventName: parsed.eventName || '',
+              eventDate: parsed.eventDate || '',
+              eventPlace: parsed.eventPlace || '',
+              groupFilter: parsed.groupFilter || 'regular',
+              statusMap: parsed.statusMap && typeof parsed.statusMap === 'object' ? parsed.statusMap : {}
+            };
+          }
+        }
+      } catch (e) {}
+      const nameEl = document.getElementById('att-event-name');
+      const dateEl = document.getElementById('att-event-date');
+      const placeEl = document.getElementById('att-event-place');
+      const grpEl = document.getElementById('att-group-filter');
+      if (nameEl) nameEl.value = window.attendanceState.eventName;
+      if (dateEl) dateEl.value = window.attendanceState.eventDate;
+      if (placeEl) placeEl.value = window.attendanceState.eventPlace;
+      if (grpEl) grpEl.value = window.attendanceState.groupFilter;
+    }
+
+    function saveAttendanceDraft() {
+      try {
+        localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(window.attendanceState));
+      } catch (e) {}
+    }
+
+    function onAttendanceMetaChange() {
+      window.attendanceState.eventName = document.getElementById('att-event-name')?.value || '';
+      window.attendanceState.eventDate = document.getElementById('att-event-date')?.value || '';
+      window.attendanceState.eventPlace = document.getElementById('att-event-place')?.value || '';
+      saveAttendanceDraft();
+      refreshReportView();
+    }
+
+    function onAttendanceGroupChange() {
+      window.attendanceState.groupFilter = document.getElementById('att-group-filter')?.value || 'regular';
+      saveAttendanceDraft();
+      refreshReportView();
+    }
+
+    function getAttendanceTargetMembers() {
+      const grp = window.attendanceState.groupFilter || 'regular';
+      const base = (appData.members || []).filter(m => grp === 'all' ? true : (m.group || 'regular') === grp);
+      return getSortedMembers(base);
+    }
+
+    function setMemberAttendance(memberId, status) {
+      if (!window.attendanceState.statusMap) window.attendanceState.statusMap = {};
+      if (window.attendanceState.statusMap[memberId] === status) {
+        delete window.attendanceState.statusMap[memberId];
+      } else {
+        window.attendanceState.statusMap[memberId] = status;
+      }
+      saveAttendanceDraft();
+      refreshReportView();
+    }
+
+    function bulkSetAttendance(status) {
+      const list = getAttendanceTargetMembers();
+      if (!window.attendanceState.statusMap) window.attendanceState.statusMap = {};
+      list.forEach(m => {
+        if (!status) delete window.attendanceState.statusMap[m.id];
+        else window.attendanceState.statusMap[m.id] = status;
+      });
+      saveAttendanceDraft();
+      refreshReportView();
+      showToast(status === 'attend' ? '✅ 대상 인원 전원 [참석] 처리되었습니다.' : (status === 'absent' ? '❌ 대상 인원 전원 [불참] 처리되었습니다.' : '↺ 참석 체크가 초기화되었습니다.'));
+    }
+
+    function buildAttendanceTableHTML(items, startIndex, isCompact) {
+      const statusMap = window.attendanceState.statusMap || {};
+      const padY = isCompact ? 'py-1' : 'py-1.5';
+      const fontCls = isCompact ? 'text-[10.5px]' : 'text-xs';
+
+      const rows = items.map((m, i) => {
+        const idx = startIndex + i + 1;
+        const role = getMemberRoleInYear(m, currentYear);
+        const st = statusMap[m.id] || '';
+        const isAttend = st === 'attend';
+        const isAbsent = st === 'absent';
+
+        const attendCls = isAttend
+          ? 'bg-emerald-600 text-white border-emerald-700 font-extrabold'
+          : 'bg-white text-slate-400 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700 font-semibold';
+        const absentCls = isAbsent
+          ? 'bg-rose-600 text-white border-rose-700 font-extrabold'
+          : 'bg-white text-slate-400 border-slate-300 hover:bg-rose-50 hover:text-rose-700 font-semibold';
+
+        return `
+          <tr class="border-b border-slate-200 ${fontCls}">
+            <td class="${padY} px-1.5 text-center text-slate-500 whitespace-nowrap">${idx}</td>
+            <td class="${padY} px-1.5 font-extrabold text-slate-900 whitespace-nowrap">${m.name}</td>
+            <td class="${padY} px-1.5 text-center text-slate-700 whitespace-nowrap">${role}</td>
+            <td class="${padY} px-1.5 text-center font-mono text-slate-600 whitespace-nowrap">${m.phone || '-'}</td>
+            <td class="${padY} px-1 text-center whitespace-nowrap">
+              <span onclick="setMemberAttendance('${m.id}', 'attend')" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded border text-[10px] cursor-pointer select-none ${attendCls}">
+                ${isAttend ? '☑' : '☐'} 참석
+              </span>
+            </td>
+            <td class="${padY} px-1 text-center whitespace-nowrap">
+              <span onclick="setMemberAttendance('${m.id}', 'absent')" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded border text-[10px] cursor-pointer select-none ${absentCls}">
+                ${isAbsent ? '☑' : '☐'} 불참
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <table class="w-full border-collapse border-t-2 border-b-2 border-teal-800">
+          <thead>
+            <tr class="bg-teal-900 text-white ${isCompact ? 'text-[10.5px]' : 'text-xs'}">
+              <th class="py-1.5 px-1.5 text-center w-8">No</th>
+              <th class="py-1.5 px-1.5 text-left">성명</th>
+              <th class="py-1.5 px-1.5 text-center">직책</th>
+              <th class="py-1.5 px-1.5 text-center">연락처</th>
+              <th class="py-1.5 px-1 text-center w-14">참석</th>
+              <th class="py-1.5 px-1 text-center w-14">불참</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function buildAttendanceA4ReportHTML(author) {
+      const eventName = (window.attendanceState.eventName || '').trim() || '행사 지원 근무';
+      const eventDate = (window.attendanceState.eventDate || '').trim();
+      const eventPlace = (window.attendanceState.eventPlace || '').trim();
+      const statusMap = window.attendanceState.statusMap || {};
+      const list = getAttendanceTargetMembers();
+
+      const attendCnt = list.filter(m => statusMap[m.id] === 'attend').length;
+      const absentCnt = list.filter(m => statusMap[m.id] === 'absent').length;
+      const pendingCnt = Math.max(0, list.length - attendCnt - absentCnt);
+
+      const useTwoCol = list.length > 20;
+      let tablesHtml = '';
+      if (list.length === 0) {
+        tablesHtml = `<div class="py-16 text-center text-slate-400 text-xs">등록된 인원이 없습니다.</div>`;
+      } else if (useTwoCol) {
+        const half = Math.ceil(list.length / 2);
+        const leftList = list.slice(0, half);
+        const rightList = list.slice(half);
+        tablesHtml = `
+          <div class="grid grid-cols-2 gap-3 items-start">
+            <div>${buildAttendanceTableHTML(leftList, 0, true)}</div>
+            <div>${buildAttendanceTableHTML(rightList, half, true)}</div>
+          </div>
+        `;
+      } else {
+        tablesHtml = buildAttendanceTableHTML(list, 0, false);
+      }
+
+      return `
+        <div class="flex flex-col justify-between min-h-[1000px] space-y-5">
+          <div class="space-y-4">
+            <div class="border-b-4 border-teal-800 pb-3.5 flex items-end justify-between">
+              <div class="flex items-center gap-3.5">
+                <img src="logo.png" onerror="this.style.display='none'" alt="로고" class="w-14 h-14 object-contain shrink-0" />
+                <div>
+                  <p class="text-xs font-extrabold tracking-widest text-teal-700 uppercase">${appData.settings.groupName}</p>
+                  <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">${eventName} 참석자 명단</h1>
+                </div>
+              </div>
+              <div class="text-right text-xs text-slate-600 space-y-0.5 shrink-0">
+                <p>기준일: <strong>${new Date().toISOString().slice(0, 10)}</strong></p>
+                <p>작성자: <strong>${author || '미입력'}</strong></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <div class="col-span-2 border border-slate-300 bg-slate-50 rounded-xl px-3 py-2 flex flex-col justify-center gap-0.5">
+                <p><strong class="text-slate-700">행사명:</strong> ${eventName}</p>
+                ${eventDate ? `<p><strong class="text-slate-700">일시:</strong> ${eventDate}</p>` : ''}
+                ${eventPlace ? `<p><strong class="text-slate-700">장소:</strong> ${eventPlace}</p>` : ''}
+              </div>
+              <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-2 text-center">
+                <p class="text-emerald-700 font-semibold">참석 인원</p>
+                <p class="text-lg font-black text-emerald-700 mt-0.5">${attendCnt}명</p>
+              </div>
+              <div class="border border-rose-200 bg-rose-50 rounded-xl p-2 text-center">
+                <p class="text-rose-700 font-semibold">불참 / 미체크</p>
+                <p class="text-lg font-black text-rose-600 mt-0.5">${absentCnt}명 <span class="text-[11px] text-slate-500 font-bold">(${pendingCnt})</span></p>
+              </div>
+            </div>
+
+            <div>
+              ${tablesHtml}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <span>※ 전체 대상 ${list.length}명 중 참석 ${attendCnt}명 · 불참 ${absentCnt}명 · 미체크 ${pendingCnt}명</span>
+            <span class="font-bold text-slate-700">${appData.settings.groupName}</span>
+          </div>
+        </div>
+      `;
+    }
+
     async function downloadA4Image() {
       const area = document.getElementById('a4-print-area');
       if (!area) return;
@@ -4756,6 +5115,32 @@
     }
 
     function copyKakaoSummary() {
+      if (currentReportMode === 'attendance') {
+        const eventName = (window.attendanceState.eventName || '').trim() || '행사 지원 근무';
+        const eventDate = (window.attendanceState.eventDate || '').trim();
+        const eventPlace = (window.attendanceState.eventPlace || '').trim();
+        const statusMap = window.attendanceState.statusMap || {};
+        const list = getAttendanceTargetMembers();
+
+        const attendList = list.filter(m => statusMap[m.id] === 'attend').map(m => `${m.name}(${getMemberRoleInYear(m, currentYear)})`);
+        const absentList = list.filter(m => statusMap[m.id] === 'absent').map(m => `${m.name}(${getMemberRoleInYear(m, currentYear)})`);
+        const pendingList = list.filter(m => !statusMap[m.id]).map(m => `${m.name}(${getMemberRoleInYear(m, currentYear)})`);
+
+        const lines = [
+          `[${appData.settings.groupName} · ${eventName} 참석자 현황]`,
+          ...(eventDate ? [`• 일시: ${eventDate}`] : []),
+          ...(eventPlace ? [`• 장소: ${eventPlace}`] : []),
+          '',
+          `✅ 참석 (${attendList.length}명): ${attendList.length ? attendList.join(', ') : '없음'}`,
+          `❌ 불참 (${absentList.length}명): ${absentList.length ? absentList.join(', ') : '없음'}`
+        ];
+        if (pendingList.length > 0) {
+          lines.push(`⬜ 미체크 (${pendingList.length}명): ${pendingList.join(', ')}`);
+        }
+        copyTextUniversal(lines.join('\n'), `💬 [${eventName}] 참석자 명단이 복사되었습니다!`);
+        return;
+      }
+
       if (currentReportMode === 'roster_regular' || currentReportMode === 'roster_advisor') {
         const g = currentReportMode === 'roster_advisor' ? 'advisor' : 'regular';
         const label = g === 'advisor' ? '자문위원' : '정기대원';
@@ -4829,3 +5214,5 @@
   </script>
 </body>
 </html>
+index_updated.html
+index_updated.html 항목을 표시하는 중입니다.
