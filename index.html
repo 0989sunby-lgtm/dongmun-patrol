@@ -8,7 +8,15 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; background-color: #f2faf8; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Noto Sans KR', sans-serif; background-color: #f2faf8; margin: 0; }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
     .a4-portrait { width: 794px; min-height: 1123px; }
     .a4-landscape { width: 1123px; min-height: 794px; }
     .report-cat-two-line {
@@ -74,7 +82,7 @@
 <body class="text-slate-800 pb-16">
 
   <!-- 상단 헤더 -->
-  <header class="no-print bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
+  <header class="no-print w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 sm:py-3.5 space-y-2.5 sm:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -146,7 +154,7 @@
   </header>
 
   <!-- 메인 콘텐츠 -->
-  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+  <main class="w-full max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
 
     <!-- 상단 요약 카드 4종 -->
     <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -381,8 +389,8 @@
         </div>
 
         <div class="bg-teal-50/50 p-3 rounded-xl border border-teal-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-            <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <div class="flex flex-wrap items-center gap-2 flex-1 w-full sm:w-auto min-w-0">
+            <div class="relative flex-1 min-w-[140px] w-full sm:w-auto sm:max-w-xs">
               <input type="text" id="search-keyword" oninput="renderLedgerTable()" placeholder="🔍 입금자, 항목 검색..." class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-7 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-teal-500" />
               <button type="button" onclick="resetLedgerSearch()" title="검색 초기화" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer">✕</button>
             </div>
@@ -621,9 +629,9 @@
     <section id="section-attendance" class="no-print hidden space-y-4">
       <!-- 상단 선택 바 -->
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 w-full sm:w-auto min-w-0">
           <label for="select-attendance-event" class="text-xs sm:text-sm font-extrabold text-slate-800 whitespace-nowrap">근무/행사 선택:</label>
-          <select id="select-attendance-event" onchange="onAttendanceEventChange()" class="flex-1 min-w-[220px] max-w-md rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-emerald-950 px-3.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer"></select>
+          <select id="select-attendance-event" onchange="onAttendanceEventChange()" class="flex-1 w-full sm:w-auto min-w-0 max-w-full sm:max-w-md rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-emerald-950 px-3.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer"></select>
           <span id="attendance-event-meta-badge" class="text-xs font-bold text-teal-800 bg-teal-50 border border-teal-100 px-3 py-1.5 rounded-lg"></span>
         </div>
 
@@ -1030,12 +1038,12 @@
 
         <div id="event-report-selector-bar" class="hidden flex-wrap items-center gap-2 bg-sky-950/80 border border-sky-700/60 px-2.5 py-1.5 rounded-xl text-xs">
           <span class="font-bold text-sky-300">🎪 결산 행사 선택:</span>
-          <select id="select-report-event" onchange="refreshReportView()" class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-sky-600 text-white px-2.5 py-1.5 font-bold focus:outline-none cursor-pointer"></select>
+          <select id="select-report-event" onchange="refreshReportView()" class="flex-1 min-w-0 w-full sm:w-auto rounded-lg bg-slate-900 border border-sky-600 text-white px-2.5 py-1.5 font-bold focus:outline-none cursor-pointer"></select>
         </div>
 
         <div id="attendance-report-selector-bar" class="hidden flex-wrap items-center gap-2 bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1.5 rounded-xl text-xs">
           <span class="font-bold text-emerald-300">✅ 출석 보고 근무/행사 선택:</span>
-          <select id="select-report-attendance" onchange="refreshReportView()" class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-emerald-600 text-white px-2.5 py-1.5 font-bold focus:outline-none cursor-pointer"></select>
+          <select id="select-report-attendance" onchange="refreshReportView()" class="flex-1 min-w-0 w-full sm:w-auto rounded-lg bg-slate-900 border border-emerald-600 text-white px-2.5 py-1.5 font-bold focus:outline-none cursor-pointer"></select>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -1053,9 +1061,11 @@
       </div>
     </div>
 
-    <div id="a4-preview-viewport" class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-800">
+    <div id="a4-preview-viewport" class="flex-1 w-full overflow-auto p-3 sm:p-6 bg-slate-800" style="-webkit-overflow-scrolling: touch;">
       <div class="w-full flex justify-center">
-        <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border shrink-0"></div>
+        <div id="a4-scale-wrapper" class="relative overflow-hidden mx-auto shrink-0" style="transform-origin: top left;">
+          <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border shrink-0" style="transform-origin: top left;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1119,10 +1129,10 @@
               등록된 <strong>정기대원 · 자문위원 명단</strong>과 <strong>기본 설정</strong>은 그대로 유지하고,
               회비 납부 기록 · 일반 및 행사 입출금 장부 · 행사 예산/정산 · 출석체크 · 공지사항만 모두 삭제합니다.
             </p>
-    <div id="a4-preview-viewport" class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-800" style="-webkit-overflow-scrolling: touch;">
-      <div class="w-full flex justify-center">
-        <div id="a4-scale-wrapper" class="relative overflow-hidden mx-auto shrink-0" style="transform-origin: top left;">
-          <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border shrink-0" style="transform-origin: top left;"></div>
+          </div>
+          <button type="button" onclick="resetDataExceptMembers()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">
+            🧹 명단 제외 전체 데이터 초기화
+          </button>
         </div>
       </div>
     </div>
@@ -2355,11 +2365,10 @@
           if (isBeforeJoinMonth(member, currentYear, m)) {
             cellsHTML += `
               <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-            <td class="py-2.5 px-3 min-w-[240px]">
-              ${isAdmin
-                ? `<input type="text" value="${String(memo).replace(/"/g, '&quot;')}" onchange="setMemberAttendanceMemo('${member.id}', this.value)" placeholder="비고 입력 (예: 늦참, 차량지원)" class="w-full min-w-[220px] rounded-lg border border-slate-300 focus:border-emerald-500 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none" />`
-                : `<span class="text-xs sm:text-sm text-slate-600">${memo || '<span class="text-slate-300">-</span>'}</span>`}
-            </td>
+                <span title="가입월 이전" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-200">
+                  -
+                </span>
+              </td>
             `;
             continue;
           }
@@ -4508,7 +4517,7 @@
 
       const cs = window.getComputedStyle(viewport);
       const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
-      const availW = Math.max(200, viewport.clientWidth - padX);
+      const availW = Math.max(240, viewport.clientWidth - padX);
       const scale = Math.min(1, availW / targetW);
       const naturalH = area.scrollHeight || (isA4Landscape ? 794 : 1123);
 
@@ -4516,6 +4525,8 @@
       area.style.transform = scale < 1 ? `scale(${scale})` : 'none';
       wrapper.style.width = `${Math.round(targetW * scale)}px`;
       wrapper.style.height = `${Math.round(naturalH * scale)}px`;
+      wrapper.style.marginLeft = 'auto';
+      wrapper.style.marginRight = 'auto';
     }
 
     async function refreshReportView() {
