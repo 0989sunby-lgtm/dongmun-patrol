@@ -3311,9 +3311,7 @@
               <p class="font-bold text-slate-800">위와 같이 [${ev.title}] 정기대원 출석 현황을 보고드립니다.</p>
               <p class="text-[11px] text-slate-500">응답률: ${stats.responseRate}% (${stats.responded}/${stats.total}명) · ${appData.settings.groupName}</p>
             </div>
-            <div class="w-16 h-16 rounded-full border-2 border-rose-500/80 text-rose-600 flex items-center justify-center font-black text-[11px] text-center leading-tight shrink-0 rotate-[-8deg]">
-              ${(appData.settings.stampText || '재무/확인').replace('/', '<br/>')}
-            </div>
+            ${renderReportStampHTML()}
           </div>
         </div>
       `;
@@ -4442,6 +4440,28 @@
       }
     }
 
+    function renderReportStampHTML() {
+      const raw = String(appData.settings.stampText || '재무/확인').trim();
+      const lines = raw.split(/\s*\/\s*|\n+/).filter(Boolean);
+      const totalLen = raw.replace(/\s+/g, '').length;
+      const maxLen = Math.max(0, ...lines.map(l => l.length));
+      const sizeCls = (lines.length >= 4 || maxLen >= 7 || totalLen >= 8)
+        ? 'w-24 h-24 text-[10px] leading-[1.3]'
+        : ((lines.length >= 3 || maxLen >= 5)
+            ? 'w-20 h-20 text-[10.5px] leading-[1.25]'
+            : 'w-[72px] h-[72px] text-[11px] leading-tight');
+      const innerHtml = lines
+        .map(line => {
+          const safe = line.replace(/\s+/g, ' ').trim()
+            .split(' ')
+            .map(w => `<span class="inline-block whitespace-nowrap">${w}</span>`)
+            .join(' ');
+          return `<span class="block">${safe}</span>`;
+        })
+        .join('');
+      return `<div class="${sizeCls} rounded-full border-2 border-rose-500/80 text-rose-600 flex flex-col items-center justify-center font-black text-center px-2 shrink-0 rotate-[-8deg]" style="word-break:keep-all;">${innerHtml}</div>`;
+    }
+
     function openA4Modal(mode = 'monthly') {
       currentReportMode = mode;
       if (mode === 'annual') {
@@ -4772,9 +4792,7 @@
               <p class="font-bold text-slate-800">${appData.settings.reportFooter}</p>
               <p class="text-slate-500">회비 입금계좌: <strong>${appData.settings.bankAccount}</strong></p>
             </div>
-            <div class="w-16 h-16 rounded-full border-2 border-rose-500/80 text-rose-600 flex items-center justify-center font-black text-[11px] text-center leading-tight shrink-0 rotate-[-8deg]">
-              ${(appData.settings.stampText || '재무/확인').replace('/', '<br/>')}
-            </div>
+            ${renderReportStampHTML()}
           </div>
         </div>
       `;
@@ -4873,9 +4891,7 @@
               <p class="font-bold text-slate-800">위와 같이 [${ev.title}] 행사 수입·지출 정산 내역을 투명하게 보고드립니다.</p>
               <p class="text-slate-500">예산 대비 잔액(예산-지출): <strong>${fin.budgetDiff >= 0 ? '+' : ''}${formatKRW(fin.budgetDiff)}</strong></p>
             </div>
-            <div class="w-16 h-16 rounded-full border-2 border-rose-500/80 text-rose-600 flex items-center justify-center font-black text-[11px] text-center leading-tight shrink-0 rotate-[-8deg]">
-              ${(appData.settings.stampText || '재무/확인').replace('/', '<br/>')}
-            </div>
+            ${renderReportStampHTML()}
           </div>
         </div>
       `;
@@ -4975,9 +4991,7 @@
 
           <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
             <p class="font-bold text-slate-800">위와 같이 ${currentYear}년 연간 종합 회비 · 후원·지원 · 지출 결산 내역을 보고드립니다.</p>
-            <div class="w-16 h-16 rounded-full border-2 border-rose-500/80 text-rose-600 flex items-center justify-center font-black text-[11px] text-center leading-tight shrink-0 rotate-[-8deg]">
-              ${(appData.settings.stampText || '재무/확인').replace('/', '<br/>')}
-            </div>
+            ${renderReportStampHTML()}
           </div>
         </div>
       `;
