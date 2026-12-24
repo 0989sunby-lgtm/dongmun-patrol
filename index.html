@@ -1573,6 +1573,15 @@
       return tVal < jVal;
     }
 
+    function isAfterWithdrawalMonth(member, year, month) {
+      if (!member || !member.withdrawalDate) return false;
+      const m = String(member.withdrawalDate).match(/^(\d{4})-(\d{2})/);
+      if (!m) return false;
+      const wVal = Number(m[1]) * 100 + Number(m[2]);
+      const tVal = Number(year) * 100 + Number(month);
+      return tVal > wVal;
+    }
+
     function isDuesExemptInMonth(member, year, month) {
       const role = getMemberRoleInYear(member, year);
       return role.includes('총무');
@@ -1970,6 +1979,7 @@
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const duesTargets = getRegularMembers().filter(
         m => !isBeforeJoinMonth(m, currentYear, currentMonth) &&
+          !isAfterWithdrawalMonth(m, currentYear, currentMonth) &&
           !isDuesExemptInMonth(m, currentYear, currentMonth) &&
           !isDuesWrittenOff(m.id, currentYear, currentMonth)
       );
@@ -2146,6 +2156,7 @@
       if (!isExemptCurrentYear) {
         for (let m = 1; m <= 12; m++) {
           if (isBeforeJoinMonth(member, targetYear, m)) continue;
+          if (isAfterWithdrawalMonth(member, targetYear, m)) continue;
           if (isDuesExemptInMonth(member, targetYear, m)) continue;
 
           const ym = `${targetYear}-${String(m).padStart(2, '0')}`;
@@ -2169,6 +2180,7 @@
       for (let y = startYear; y < targetYear; y++) {
         for (let m = 1; m <= 12; m++) {
           if (isBeforeJoinMonth(member, y, m)) continue;
+          if (isAfterWithdrawalMonth(member, y, m)) continue;
           if (isDuesExemptInMonth(member, y, m)) continue;
           if (isDuesWrittenOff(member.id, y, m)) continue;
 
@@ -2285,7 +2297,9 @@
       const tbody = document.getElementById('member-matrix-body');
       tbody.innerHTML = '';
 
-      const sortedMembers = getSortedMembers(getRegularMembers());
+      const sortedMembers = getSortedMembers(
+        getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth))
+      );
       let totalUnpaidMembers = 0;
       let totalUnpaidMonthsSum = 0;
       let totalUnpaidAmountSum = 0;
@@ -2882,7 +2896,13 @@
     }
 
     function getAttendanceStats(ev) {
-      const regularMembers = getSortedMembers(getRegularMembers());
+      const targetDate = (ev && ev.date) ? String(ev.date) : '';
+      const ymMatch = targetDate.match(/^(\d{4})-(\d{2})/);
+      const evYear = ymMatch ? Number(ymMatch[1]) : currentYear;
+      const evMonth = ymMatch ? Number(ymMatch[2]) : currentMonth;
+      const regularMembers = getSortedMembers(
+        getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, evYear, evMonth))
+      );
       const checks = (ev && ev.checks && typeof ev.checks === 'object') ? ev.checks : {};
       let attend = 0, absent = 0, pending = 0, unchecked = 0;
 
@@ -4907,13 +4927,15 @@
     }
 
     function buildAnnualDuesReportHTML(author) {
-      const sortedMembers = getSortedMembers(getRegularMembers());
+      const sortedMembers = getSortedMembers(
+        getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth))
+      );
       const rows = sortedMembers.map(member => {
         const yearRole = getMemberRoleInYear(member, currentYear);
         const stats = getMemberDuesSummary(member);
         const mCells = Array.from({ length: 12 }, (_, idx) => {
           const m = idx + 1;
-          if (isBeforeJoinMonth(member, currentYear, m)) {
+          if (isBeforeJoinMonth(member, currentYear, m) || isAfterWithdrawalMonth(member, currentYear, m)) {
             return `<td class="border border-slate-300 text-center py-1.5 text-[10px]"></td>`;
           }
           if (isDuesExemptInMonth(member, currentYear, m)) {
