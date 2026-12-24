@@ -719,14 +719,14 @@
         </div>
 
         <div class="overflow-x-auto border border-teal-100 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[780px]">
             <thead>
               <tr class="bg-teal-50/70 text-teal-950 border-b border-teal-100 text-xs">
                 <th class="py-2.5 px-3 text-center w-12">No</th>
-                <th class="py-2.5 px-3 w-44">성명 / 직책</th>
-                <th class="py-2.5 px-3 w-36">연락처</th>
-                <th class="py-2.5 px-3 text-center w-64">참석 여부 (정기대원 전용)</th>
-                <th class="py-2.5 px-3">비고 / 메모 (예: 늦참, 차량지원)</th>
+                <th class="py-2.5 px-3 w-40">성명 / 직책</th>
+                <th class="py-2.5 px-3 w-32">연락처</th>
+                <th class="py-2.5 px-3 text-center w-60">참석 여부 (정기대원 전용)</th>
+                <th class="py-2.5 px-3 min-w-[240px]">비고 / 메모 (예: 늦참, 차량지원)</th>
               </tr>
             </thead>
             <tbody id="attendance-tbody" class="divide-y divide-slate-100"></tbody>
@@ -2341,10 +2341,11 @@
           if (isBeforeJoinMonth(member, currentYear, m)) {
             cellsHTML += `
               <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-                <span class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs inline-flex items-center justify-center text-transparent select-none">
-                  ·
-                </span>
-              </td>
+            <td class="py-2.5 px-3 min-w-[240px]">
+              ${isAdmin
+                ? `<input type="text" value="${String(memo).replace(/"/g, '&quot;')}" onchange="setMemberAttendanceMemo('${member.id}', this.value)" placeholder="비고 입력 (예: 늦참, 차량지원)" class="w-full min-w-[220px] rounded-lg border border-slate-300 focus:border-emerald-500 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none" />`
+                : `<span class="text-xs sm:text-sm text-slate-600">${memo || '<span class="text-slate-300">-</span>'}</span>`}
+            </td>
             `;
             continue;
           }
