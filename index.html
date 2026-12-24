@@ -313,7 +313,7 @@
           🎪 행사 예산 · 특별 정산
         </button>
         <button type="button" id="main-tab-attendance" onclick="switchMainTab('attendance')" class="px-4 py-2 rounded-xl bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 text-xs sm:text-sm font-bold transition cursor-pointer">
-          ✅ 행사·근무 출석 (타종 등)
+          ✅ 행사·근무 출석
         </button>
       </div>
       <span class="text-[11px] text-teal-600/80 font-medium">원하시는 항목 버튼을 눌러 펼쳐보세요</span>
@@ -1119,10 +1119,10 @@
               등록된 <strong>정기대원 · 자문위원 명단</strong>과 <strong>기본 설정</strong>은 그대로 유지하고,
               회비 납부 기록 · 일반 및 행사 입출금 장부 · 행사 예산/정산 · 출석체크 · 공지사항만 모두 삭제합니다.
             </p>
-          </div>
-          <button type="button" onclick="resetDataExceptMembers()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">
-            🗑️ 명단 제외 전체 데이터 초기화 실행
-          </button>
+    <div id="a4-preview-viewport" class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-800" style="-webkit-overflow-scrolling: touch;">
+      <div class="w-full flex justify-center">
+        <div id="a4-scale-wrapper" class="relative overflow-hidden mx-auto shrink-0" style="transform-origin: top left;">
+          <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border shrink-0" style="transform-origin: top left;"></div>
         </div>
       </div>
     </div>
@@ -2928,17 +2928,7 @@
       }
 
       if (!ev) {
-        if (metaBadge) metaBadge.textContent = '등록된 일정 없음';
-        document.getElementById('att-stat-total').textContent = '0명';
-        document.getElementById('att-stat-progress').textContent = '응답률 0% (0/0명)';
-        document.getElementById('att-stat-attend').textContent = '0명';
-        document.getElementById('att-stat-attend-rate').textContent = '전체의 0%';
-        document.getElementById('att-stat-absent').textContent = '0명';
-        document.getElementById('att-stat-absent-rate').textContent = '전체의 0%';
-        document.getElementById('att-stat-pending').textContent = '0명';
-        document.getElementById('att-stat-pending-detail').textContent = '미정 0명 / 미체크 0명';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">등록된 근무/행사 일정이 없습니다. 관리자 인증 후 상단에서 일정을 등록해 주세요.</td></tr>`;
-        return;
+        return `<div class="py-20 text-center text-slate-500">등록된 근무/행사 일정이 없습니다. [✅ 행사·근무 출석] 탭에서 일정을 먼저 등록해 주세요.</div>`;
       }
 
       const metaParts = [];
@@ -4482,6 +4472,31 @@
       }
     }
 
+    function applyA4ScaleToViewport() {
+      const viewport = document.getElementById('a4-preview-viewport');
+      const wrapper = document.getElementById('a4-scale-wrapper');
+      const area = document.getElementById('a4-print-area');
+      const modal = document.getElementById('a4-modal');
+      if (!viewport || !wrapper || !area || !modal || modal.style.display === 'none') return;
+
+      const targetW = isA4Landscape ? 1123 : 794;
+      area.style.transform = 'none';
+      area.style.width = `${targetW}px`;
+      wrapper.style.width = `${targetW}px`;
+      wrapper.style.height = 'auto';
+
+      const cs = window.getComputedStyle(viewport);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = Math.max(200, viewport.clientWidth - padX);
+      const scale = Math.min(1, availW / targetW);
+      const naturalH = area.scrollHeight || (isA4Landscape ? 794 : 1123);
+
+      area.style.transformOrigin = 'top left';
+      area.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+      wrapper.style.width = `${Math.round(targetW * scale)}px`;
+      wrapper.style.height = `${Math.round(naturalH * scale)}px`;
+    }
+
     async function refreshReportView() {
       const renderSeq = ++window._reportRenderSeq;
       const author = document.getElementById('report-author-input').value.trim();
@@ -4510,6 +4525,7 @@
         area.innerHTML = buildYearlySummaryReportHTML(author);
       } else if (currentReportMode === 'receipts') {
         area.innerHTML = `<div class="py-16 text-center text-slate-500 text-sm">영수증 이미지를 불러오는 중입니다...</div>`;
+        requestAnimationFrame(() => applyA4ScaleToViewport());
         const html = await buildReceiptsReportHTML(author);
         if (renderSeq === window._reportRenderSeq && currentReportMode === 'receipts') {
           area.innerHTML = html;
@@ -4519,6 +4535,11 @@
       } else if (currentReportMode === 'roster_advisor') {
         area.innerHTML = buildRosterA4ReportHTML('advisor', author);
       }
+
+      requestAnimationFrame(() => {
+        applyA4ScaleToViewport();
+        setTimeout(() => applyA4ScaleToViewport(), 120);
+      });
     }
 
     function buildMonthlyReportHTML(author) {
@@ -5041,10 +5062,21 @@
 
     async function downloadA4Image() {
       const area = document.getElementById('a4-print-area');
+      const wrapper = document.getElementById('a4-scale-wrapper');
+      const prevTransform = area.style.transform;
+      const prevWrapW = wrapper ? wrapper.style.width : '';
+      const prevWrapH = wrapper ? wrapper.style.height : '';
+
       showToast('A4 한 장 고화질 이미지 생성 중...');
       try {
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
+        }
+        // 캡처 시 원본 100% 크기로 복원
+        area.style.transform = 'none';
+        if (wrapper) {
+          wrapper.style.width = `${isA4Landscape ? 1123 : 794}px`;
+          wrapper.style.height = 'auto';
         }
         const canvas = await html2canvas(area, {
           scale: 2,
@@ -5056,6 +5088,7 @@
           onclone: (clonedDoc) => {
             const clonedArea = clonedDoc.getElementById('a4-print-area');
             if (clonedArea) {
+              clonedArea.style.transform = 'none';
               clonedArea.style.boxShadow = 'none';
               clonedArea.style.margin = '0';
               clonedArea.style.fontFamily = "'Noto Sans KR', sans-serif";
@@ -5069,6 +5102,13 @@
         showToast('✅ A4 한 장 이미지가 저장되었습니다!');
       } catch (e) {
         alert('이미지 저장 중 오류가 발생했습니다.');
+      } finally {
+        area.style.transform = prevTransform;
+        if (wrapper) {
+          wrapper.style.width = prevWrapW;
+          wrapper.style.height = prevWrapH;
+        }
+        applyA4ScaleToViewport();
       }
     }
 
@@ -5250,6 +5290,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       initDateSelectors();
       renderAll();
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('a4-modal')?.style.display === 'flex') {
+        applyA4ScaleToViewport();
+      }
     });
   </script>
 </body>
