@@ -2362,10 +2362,11 @@
         for (let m = 1; m <= 12; m++) {
           const isCurrMonthCol = m === currentMonth;
 
-          if (isBeforeJoinMonth(member, currentYear, m)) {
+          if (isBeforeJoinMonth(member, currentYear, m) || isAfterWithdrawalMonth(member, currentYear, m)) {
+            const emptyTitle = isBeforeJoinMonth(member, currentYear, m) ? '가입월 이전' : '탈퇴월 이후';
             cellsHTML += `
               <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
-                <span title="가입월 이전" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-200">
+                <span title="${emptyTitle}" class="min-w-[40px] sm:min-w-[42px] h-7 px-1 rounded-lg text-xs font-bold inline-flex items-center justify-center text-slate-200">
                   -
                 </span>
               </td>
@@ -2710,7 +2711,7 @@
 
     function copyCumulativeUnpaidList() {
       const baseYear = getSystemBaseYear();
-      const duesTargets = getSortedMembers(getRegularMembers());
+      const duesTargets = getSortedMembers(getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth)));
       const unpaidItems = duesTargets
         .map(m => ({ member: m, stats: getMemberDuesSummary(m) }))
         .filter(item => item.stats.unpaidMonthsCount > 0);
@@ -3655,7 +3656,7 @@
     function renderMembersAndNotices() {
       const isAdvisor = selectedMemberGroup === 'advisor';
       const groupLabel = isAdvisor ? '자문위원' : '정기대원';
-      const rawList = (appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup);
+      const rawList = (appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup && !isAfterWithdrawalMonth(m, currentYear, currentMonth));
       const list = getSortedMembers(rawList);
 
       document.getElementById('group-summary-badge').textContent = `${groupLabel} 총 ${list.length}명 등록됨 (가입일순)`;
@@ -3827,7 +3828,7 @@
       if (!text) return alert('복사할 공지사항 내용이 없습니다.');
       const isAdvisor = selectedMemberGroup === 'advisor';
       const label = isAdvisor ? '자문위원' : '정기대원';
-      const list = getSortedMembers((appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup));
+      const list = getSortedMembers((appData.members || []).filter(m => (m.group || 'regular') === selectedMemberGroup && !isAfterWithdrawalMonth(m, currentYear, currentMonth)));
       const names = list.map(m => {
         const r = getMemberRoleInYear(m, currentYear);
         return `${m.name}${r ? '(' + r + ')' : ''}`;
@@ -4579,6 +4580,7 @@
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const duesTargets = getRegularMembers().filter(
         m => !isBeforeJoinMonth(m, currentYear, currentMonth) &&
+          !isAfterWithdrawalMonth(m, currentYear, currentMonth) &&
           !isDuesExemptInMonth(m, currentYear, currentMonth) &&
           !isDuesWrittenOff(m.id, currentYear, currentMonth)
       );
@@ -5006,7 +5008,7 @@
     function buildRosterA4ReportHTML(groupType, author) {
       const isAdvisor = groupType === 'advisor';
       const title = isAdvisor ? '자문위원 명단' : '정기대원 명단';
-      const list = getSortedMembers(isAdvisor ? getAdvisorMembers() : getRegularMembers());
+      const list = getSortedMembers((isAdvisor ? getAdvisorMembers() : getRegularMembers()).filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth)));
       const rows = list.map((m, idx) => {
         const tenure = getTenureInfo(m.joinDate);
         const tenureText = tenure.hasDate
@@ -5170,6 +5172,7 @@
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const duesTargets = getRegularMembers().filter(
         m => !isBeforeJoinMonth(m, currentYear, currentMonth) &&
+          !isAfterWithdrawalMonth(m, currentYear, currentMonth) &&
           !isDuesExemptInMonth(m, currentYear, currentMonth) &&
           !isDuesWrittenOff(m.id, currentYear, currentMonth)
       );
