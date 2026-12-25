@@ -6649,7 +6649,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       date: new Date().toISOString().slice(0, 10),
       weather: '비',
       policeArea: '',
-      policeWorkers: '김진국, 김성진, 최주혁',
+      policeWorkers: '',
       policeTime: '20:30 ~ 21:30',
       selfArea: '부여읍 관내 순찰',
       selfWorkers: '',
@@ -6657,7 +6657,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       carNote: '',
       odoStart: '3482',
       odoEnd: '',
-      driver: '김성진',
+      driver: '',
       checks: { c1: 'O', c2: 'O', c3: 'O', c4: 'O', c5: 'O' },
       result: '',
       report: '',
@@ -6690,7 +6690,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const raw = localStorage.getItem(MEMBERS_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return ['김진국', '김성진', '최주혁', '김대장', '이부대장', '박총무', '최재무'];
+      return [];
     }
 
     function openMemberManager() {
