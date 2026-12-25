@@ -846,114 +846,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
     </section>
 
-    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 -->
-    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 border border-teal-100/90 shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="matrix-section-toggle" onclick="toggleMatrixDropdown()" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
-          <span id="matrix-dropdown-arrow" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 font-extrabold text-xs group-hover:bg-teal-100 transition">▾</span>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-800 transition">
-              👥 정기대원 연간 회비 납부 및 미납 현황 (<span id="matrix-year-label">2026년</span> 1~<span id="matrix-cutoff-month">12</span>월 기준)
-            </h2>
-            <p id="matrix-dropdown-sub" class="text-xs text-slate-500 mt-0.5">
-              클릭하여 납부·미납 현황 표를 펼치거나 접을 수 있습니다. · <span id="matrix-collapsed-summary" class="font-semibold text-rose-600">전체 누적 미납 0명 · ₩0</span>
-            </p>
-          </div>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleMatrixDropdown()" id="btn-matrix-dropdown-label" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition cursor-pointer">
-            펼치기 ▾
-          </button>
-        </div>
-      </div>
-
-      <div id="matrix-collapsible-body" class="hidden pt-4 mt-4 border-t border-teal-100 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p id="matrix-guide-text" class="text-xs text-slate-500">현재 <strong>열람 전용 모드</strong>입니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">₩30,000</strong>)</p>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-              <button type="button" id="btn-sort-join" onclick="setMemberSortMode('join')" class="px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
-                📅 가입일순
-              </button>
-              <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer">
-                🎖️ 직책순
-              </button>
-              <button type="button" id="btn-sort-name" onclick="setMemberSortMode('name')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer">
-                가나다순
-              </button>
-              <span class="text-teal-200 mx-0.5">|</span>
-              <button type="button" id="btn-role-display" onclick="toggleRoleDisplayStyle()" class="px-2 py-1 rounded-md text-teal-700 hover:bg-teal-100/60 transition cursor-pointer">
-                🏷️ 배지형
-              </button>
-            </div>
-
-            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-              <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
-                전체 (<span id="count-all-members">0</span>)
-              </button>
-              <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                미납자 (<span id="count-unpaid-members">0</span>)
-              </button>
-            </div>
-
-            <button type="button" onclick="showDuesWriteoffs()" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">불용 내역 보기</button>
-
-            <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-              <span>📋 누적 미납자 복사</span>
-            </button>
-
-            <button type="button" onclick="copyUnpaidNotice()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
-              <span>💬 <span id="btn-unpaid-month">12월</span> 안내</span>
-            </button>
-
-            <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-              <span>🔒 수정 잠금 중</span>
-            </button>
-            <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-2xs">
-              <span>+ 대원 추가</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="unpaid-summary-bar" class="px-4 py-2.5 rounded-xl bg-rose-50/75 border border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 text-rose-900 font-semibold">
-            <span>📌 <strong id="unpaid-bar-period">전체 연도 ~ 2026년 12월</strong> 누적 미납 집계:</span>
-            <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
-          </div>
-          <span class="text-[11px] text-teal-700 font-medium">💡 총무 직책은 회비 면제이며, 미납 칸을 눌러 [미납 / 불용]을 직접 선택할 수 있습니다.</span>
-        </div>
-
-        <div class="overflow-x-auto border border-teal-100 rounded-xl">
-          <table class="w-full text-sm text-left border-collapse min-w-[960px] sm:min-w-[1140px]">
-            <thead>
-              <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
-                <th class="py-3 px-2 sm:px-3 font-bold sticky left-0 bg-teal-50 z-10 w-36 sm:w-64">대원명 / 해당연도 직책</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">1월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">2월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">3월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">4월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">5월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">6월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">7월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">8월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">9월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">10월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">11월</th>
-                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">12월</th>
-                <th class="py-3 px-2.5 text-right font-bold w-24 text-emerald-700">납부합계</th>
-                <th class="py-3 px-2 text-center font-bold w-20 text-rose-700 bg-rose-50/60">미납개월</th>
-                <th class="py-3 px-2.5 text-right font-bold w-24 text-rose-700 bg-rose-50/60">미납액</th>
-                <th id="th-member-manage" class="admin-only hidden py-3 px-2 text-center font-semibold w-14">관리</th>
-              </tr>
-            </thead>
-            <tbody id="member-matrix-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <!-- 상단 탭 메뉴 -->
     <div id="main-tabs-bar" class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
       <div class="flex flex-wrap gap-2">
@@ -971,6 +863,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </button>
         <button type="button" id="main-tab-patrol" onclick="switchMainTab('patrol')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           🚔 순찰 근무일지
+        </button>
+        <button type="button" id="main-tab-dues" onclick="switchMainTab('dues')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
+          💰 회비납부 현황
         </button>
       </div>
       <span class="text-[11px] text-teal-600/80 font-medium">원하시는 항목 버튼을 눌러 펼쳐보세요</span>
@@ -1600,6 +1495,118 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="photo-grid" class="grid grid-cols-2 gap-4"></div>
     </section>
   
+    </section>
+  
+    <!-- 탭: 회비납부 현황 -->
+    <section id="section-dues" class="no-print hidden space-y-4">
+    <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 -->
+    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 border border-teal-100/90 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="matrix-section-toggle" onclick="toggleMatrixDropdown()" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+          <span id="matrix-dropdown-arrow" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 font-extrabold text-xs group-hover:bg-teal-100 transition">▾</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-800 transition">
+              👥 정기대원 연간 회비 납부 및 미납 현황 (<span id="matrix-year-label">2026년</span> 1~<span id="matrix-cutoff-month">12</span>월 기준)
+            </h2>
+            <p id="matrix-dropdown-sub" class="text-xs text-slate-500 mt-0.5">
+              클릭하여 납부·미납 현황 표를 펼치거나 접을 수 있습니다. · <span id="matrix-collapsed-summary" class="font-semibold text-rose-600">전체 누적 미납 0명 · ₩0</span>
+            </p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleMatrixDropdown()" id="btn-matrix-dropdown-label" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition cursor-pointer">
+            펼치기 ▾
+          </button>
+        </div>
+      </div>
+
+      <div id="matrix-collapsible-body" class="hidden pt-4 mt-4 border-t border-teal-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="matrix-guide-text" class="text-xs text-slate-500">현재 <strong>열람 전용 모드</strong>입니다. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">₩30,000</strong>)</p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
+              <button type="button" id="btn-sort-join" onclick="setMemberSortMode('join')" class="px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
+                📅 가입일순
+              </button>
+              <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer">
+                🎖️ 직책순
+              </button>
+              <button type="button" id="btn-sort-name" onclick="setMemberSortMode('name')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer">
+                가나다순
+              </button>
+              <span class="text-teal-200 mx-0.5">|</span>
+              <button type="button" id="btn-role-display" onclick="toggleRoleDisplayStyle()" class="px-2 py-1 rounded-md text-teal-700 hover:bg-teal-100/60 transition cursor-pointer">
+                🏷️ 배지형
+              </button>
+            </div>
+
+            <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
+              <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
+                전체 (<span id="count-all-members">0</span>)
+              </button>
+              <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                미납자 (<span id="count-unpaid-members">0</span>)
+              </button>
+            </div>
+
+            <button type="button" onclick="showDuesWriteoffs()" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">불용 내역 보기</button>
+
+            <button type="button" onclick="copyCumulativeUnpaidList()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>📋 누적 미납자 복사</span>
+            </button>
+
+            <button type="button" onclick="copyUnpaidNotice()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>💬 <span id="btn-unpaid-month">12월</span> 안내</span>
+            </button>
+
+            <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <span>🔒 수정 잠금 중</span>
+            </button>
+            <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-2xs">
+              <span>+ 대원 추가</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="unpaid-summary-bar" class="px-4 py-2.5 rounded-xl bg-rose-50/75 border border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-rose-900 font-semibold">
+            <span>📌 <strong id="unpaid-bar-period">전체 연도 ~ 2026년 12월</strong> 누적 미납 집계:</span>
+            <span id="unpaid-bar-stats" class="font-extrabold text-rose-600">미납 인원 0명 · 총 0개월분 · 미납 합계 ₩0</span>
+          </div>
+          <span class="text-[11px] text-teal-700 font-medium">💡 총무 직책은 회비 면제이며, 미납 칸을 눌러 [미납 / 불용]을 직접 선택할 수 있습니다.</span>
+        </div>
+
+        <div class="overflow-x-auto border border-teal-100 rounded-xl">
+          <table class="w-full text-sm text-left border-collapse min-w-[960px] sm:min-w-[1140px]">
+            <thead>
+              <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
+                <th class="py-3 px-2 sm:px-3 font-bold sticky left-0 bg-teal-50 z-10 w-36 sm:w-64">대원명 / 해당연도 직책</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">1월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">2월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">3월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">4월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">5월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">6월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">7월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">8월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">9월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">10월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">11월</th>
+                <th class="py-3 px-1 text-center font-semibold min-w-[44px] sm:min-w-[48px]">12월</th>
+                <th class="py-3 px-2.5 text-right font-bold w-24 text-emerald-700">납부합계</th>
+                <th class="py-3 px-2 text-center font-bold w-20 text-rose-700 bg-rose-50/60">미납개월</th>
+                <th class="py-3 px-2.5 text-right font-bold w-24 text-rose-700 bg-rose-50/60">미납액</th>
+                <th id="th-member-manage" class="admin-only hidden py-3 px-2 text-center font-semibold w-14">관리</th>
+              </tr>
+            </thead>
+            <tbody id="member-matrix-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     </section>
   </main>
 
@@ -2699,7 +2706,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function switchMainTab(tab) {
-      const tabs = ['ledger', 'members', 'events', 'attendance', 'patrol'];
+      const tabs = ['ledger', 'members', 'events', 'attendance', 'patrol', 'dues'];
       const isClosing = window.activeMainTab === tab;
       window.activeMainTab = isClosing ? null : tab;
 
@@ -2727,6 +2734,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
 
       if (window.activeMainTab === 'ledger') renderLedgerTable();
+      if (window.activeMainTab === 'dues') toggleMatrixDropdown(true);
       if (window.activeMainTab === 'members') renderMembersAndNotices();
       if (window.activeMainTab === 'events') renderEventsList();
       if (window.activeMainTab === 'attendance') renderAttendanceSection();
@@ -6271,43 +6279,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function triggerCanvasDownload(canvas, fileName) {
-      return new Promise((resolve, reject) => {
-        const doLinkDownload = (url, shouldRevoke) => {
-          const link = document.createElement('a');
-          link.download = fileName;
-          link.href = url;
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          setTimeout(() => {
-            if (link.parentNode) link.parentNode.removeChild(link);
-            if (shouldRevoke) {
-              try { URL.revokeObjectURL(url); } catch (e) {}
-            }
-          }, 500);
-          resolve();
-        };
-
-        try {
-          if (typeof canvas.toBlob === 'function') {
-            canvas.toBlob((blob) => {
-              if (blob) {
-                doLinkDownload(URL.createObjectURL(blob), true);
-              } else {
-                try {
-                  doLinkDownload(canvas.toDataURL('image/png'), false);
-                } catch (err) {
-                  reject(err);
-                }
-              }
-            }, 'image/png');
-          } else {
-            doLinkDownload(canvas.toDataURL('image/png'), false);
-          }
-        } catch (err) {
-          reject(err);
-        }
-      });
+      if (typeof window.saveCanvasImage === 'function') return window.saveCanvasImage(canvas, fileName);
+      return Promise.reject(new Error('이미지 저장 기능을 불러오지 못했습니다.'));
     }
 
     async function downloadA4Image() {
@@ -7109,6 +7082,74 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } catch (e) {}
     })();
 
+
+    function renderAnnualDues() {
+      const yearSel = document.getElementById('dues-year');
+      const wrap = document.getElementById('dues-table-wrap');
+      const summaryEl = document.getElementById('dues-summary');
+      if (!yearSel || !wrap) return;
+      if (yearSel.options.length === 0) {
+        const y = new Date().getFullYear();
+        for (let i = y; i >= y - 5; i--) {
+          const opt = document.createElement('option');
+          opt.value = String(i); opt.textContent = i + '년';
+          yearSel.appendChild(opt);
+        }
+      }
+      const year = Number(yearSel.value);
+      const data = window.appData || {};
+      const members = (data.members || []).filter(m => (m.group || 'regular') === 'regular');
+      const payments = data.payments || {};
+      let totalPaidCells = 0;
+      const fullyPaid = [];
+      const unpaidList = [];
+      const rows = members.map(m => {
+        let paid = 0;
+        const cells = [];
+        for (let month = 1; month <= 12; month++) {
+          const ym = year + '-' + String(month).padStart(2, '0');
+          const isPaid = (payments[ym] || []).includes(m.id);
+          if (isPaid) { paid++; totalPaidCells++; }
+          cells.push(isPaid
+            ? '<td class="px-1 py-1.5 text-center"><span class="inline-block w-6 h-6 leading-6 rounded-full bg-emerald-600 text-white text-xs font-black">✓</span></td>'
+            : '<td class="px-1 py-1.5 text-center"><span class="inline-block w-6 h-6 leading-6 rounded-full bg-rose-100 text-rose-500 text-xs font-black">·</span></td>');
+        }
+        if (paid === 12) fullyPaid.push(m.name); else unpaidList.push(m.name + ' (' + (12 - paid) + '개월 미납)');
+        const badge = paid === 12
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">완납</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-black">미납 ' + (12 - paid) + '개월</span>';
+        return '<tr class="border-b border-slate-100">' +
+          '<td class="px-2 py-1.5 font-bold text-slate-900 whitespace-nowrap">' + m.name + '</td>' +
+          cells.join('') +
+          '<td class="px-2 py-1.5 text-center font-extrabold text-slate-800 whitespace-nowrap">' + paid + '/12</td>' +
+          '<td class="px-2 py-1.5 text-center whitespace-nowrap">' + badge + '</td></tr>';
+      }).join('');
+      const possible = members.length * 12;
+      summaryEl.textContent = year + '년 · 정기 대원 ' + members.length + '명 · 납부율 ' + (possible ? Math.round(totalPaidCells / possible * 100) : 0) + '%';
+      wrap.innerHTML = '<table class="w-full text-xs border-collapse">' +
+        '<thead><tr class="bg-slate-800 text-white">' +
+        '<th class="px-2 py-2 text-left">이름</th>' +
+        Array.from({ length: 12 }, (_, i) => '<th class="px-1 py-2">' + (i + 1) + '월</th>').join('') +
+        '<th class="px-2 py-2">납부</th><th class="px-2 py-2">상태</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>';
+      const bottomEl = document.getElementById('dues-bottom-summary');
+      if (bottomEl) {
+        const unpaidCells = possible - totalPaidCells;
+        bottomEl.innerHTML =
+          '<div class="rounded-xl border border-slate-300 bg-slate-50 p-4">' +
+          '<h4 class="text-sm font-extrabold text-slate-900">정기대원 연간 회비 납부 및 미납 현황</h4>' +
+          '<div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">' +
+          '<div class="bg-white rounded-lg border border-slate-200 py-2"><div class="text-base font-black text-slate-900">' + members.length + '명</div><div class="text-[11px] text-slate-500 font-bold">정기 대원</div></div>' +
+          '<div class="bg-white rounded-lg border border-slate-200 py-2"><div class="text-base font-black text-emerald-700">' + fullyPaid.length + '명</div><div class="text-[11px] text-slate-500 font-bold">완납</div></div>' +
+          '<div class="bg-white rounded-lg border border-slate-200 py-2"><div class="text-base font-black text-rose-600">' + unpaidList.length + '명</div><div class="text-[11px] text-slate-500 font-bold">미납 있음</div></div>' +
+          '<div class="bg-white rounded-lg border border-slate-200 py-2"><div class="text-base font-black text-slate-900">' + (possible ? Math.round(totalPaidCells / possible * 100) : 0) + '%</div><div class="text-[11px] text-slate-500 font-bold">납부율 (납부 ' + totalPaidCells + '개월 · 미납 ' + unpaidCells + '개월)</div></div>' +
+          '</div>' +
+          '<p class="mt-3 text-xs text-slate-700"><span class="font-extrabold text-emerald-700">완납:</span> ' + (fullyPaid.length ? fullyPaid.join(', ') : '없음') + '</p>' +
+          '<p class="mt-1 text-xs text-slate-700"><span class="font-extrabold text-rose-600">미납:</span> ' + (unpaidList.length ? unpaidList.join(', ') : '없음') + '</p>' +
+          '</div>';
+      }
+    }
+
     async function computePatrolStats() {
       const cloud = window.__patrolCloud;
       const yearSel = document.getElementById('patrol-stats-year');
@@ -7245,6 +7286,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
 
+
+    // 휴대폰 이미지 저장: 공유 시트(갤러리 저장) 우선, 실패 시 다운로드, 마지막으로 새 창 열기
+    window.saveCanvasImage = async function saveCanvasImage(canvas, fileName) {
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (blob && navigator.canShare) {
+        try {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: fileName });
+            return 'shared';
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return 'cancelled';
+        }
+      }
+      try {
+        const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.download = fileName;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+        return 'downloaded';
+      } catch (e) {
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.write('<title>' + fileName + '</title><p style="font-family:sans-serif">이미지를 길게 눌러 저장하세요.</p><img style="max-width:100%" src="' + canvas.toDataURL('image/png') + '">');
+          return 'opened';
+        }
+        throw e;
+      }
+    };
+
     async function downloadPatrolImages() {
       if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
       const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
@@ -7260,12 +7336,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             scale: 2, backgroundColor: '#ffffff', useCORS: true,
             ignoreElements: (node) => node.classList && node.classList.contains('no-print')
           });
-          const a = document.createElement('a');
-          a.download = '동문자율방범대_' + label + '_' + dateStr + '.png';
-          a.href = canvas.toDataURL('image/png');
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          await window.saveCanvasImage(canvas, '동문자율방범대_' + label + '_' + dateStr + '.png');
           await new Promise(r => setTimeout(r, 600));
         } catch (e) {
           alert(label + ' 이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 120));
