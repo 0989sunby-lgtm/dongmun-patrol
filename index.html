@@ -1395,6 +1395,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
+        <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 이미지 저장</button>
         <button type="button" onclick="printPatrol()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 인쇄 / PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[220px]">
           <option value="">📁 저장된 일지 선택</option>
@@ -7175,6 +7176,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
     if (window.__patrolCloud) { initPatrolCloud(); refreshPatrolLogList(); computePatrolStats(); }
     else window.addEventListener('patrol-cloud-ready', () => { initPatrolCloud(); refreshPatrolLogList(); computePatrolStats(); });
 
+
+
+    async function downloadPatrolImages() {
+      if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
+      const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
+      for (const [id, label] of [['patrol-page-1', '근무일지'], ['patrol-page-2', '인증사진']]) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const prevWidth = el.style.width;
+        const prevMaxWidth = el.style.maxWidth;
+        el.style.width = '794px';
+        el.style.maxWidth = 'none';
+        try {
+          const canvas = await html2canvas(el, {
+            scale: 2, backgroundColor: '#ffffff', useCORS: true,
+            ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+          });
+          const a = document.createElement('a');
+          a.download = '동문자율방범대_' + label + '_' + dateStr + '.png';
+          a.href = canvas.toDataURL('image/png');
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          await new Promise(r => setTimeout(r, 600));
+        } catch (e) {
+          alert(label + ' 이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 120));
+        } finally {
+          el.style.width = prevWidth;
+          el.style.maxWidth = prevMaxWidth;
+        }
+      }
+    }
 
     function printPatrol() {
       let proxy = document.getElementById('print-proxy-container');
