@@ -1413,6 +1413,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <h3 class="text-sm font-extrabold text-slate-900">🏆 연간 순찰 근무 통계</h3>
           <select id="patrol-stats-year" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold"></select>
           <button type="button" onclick="computePatrolStats()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">집계하기</button>
+          <button type="button" id="patrol-stats-toggle" onclick="togglePatrolStats()" class="ml-auto px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer">접기 ▲</button>
           <span id="patrol-stats-summary" class="text-xs text-slate-500 font-semibold"></span>
         </div>
         <div id="patrol-stats-result" class="mt-3 space-y-1.5 text-xs"></div>
@@ -7088,6 +7089,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
 
+
+    function togglePatrolStats() {
+      const resultEl = document.getElementById('patrol-stats-result');
+      const btn = document.getElementById('patrol-stats-toggle');
+      const collapsed = resultEl.style.display !== 'none';
+      resultEl.style.display = collapsed ? 'none' : '';
+      btn.textContent = collapsed ? '펼치기 ▼' : '접기 ▲';
+      try { localStorage.setItem('patrol_stats_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+    (function restorePatrolStatsCollapsed() {
+      try {
+        if (localStorage.getItem('patrol_stats_collapsed') === '1') {
+          const resultEl = document.getElementById('patrol-stats-result');
+          const btn = document.getElementById('patrol-stats-toggle');
+          if (resultEl) resultEl.style.display = 'none';
+          if (btn) btn.textContent = '펼치기 ▼';
+        }
+      } catch (e) {}
+    })();
+
     async function computePatrolStats() {
       const cloud = window.__patrolCloud;
       const yearSel = document.getElementById('patrol-stats-year');
@@ -7139,11 +7160,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
           return;
         }
         const max = ranked[0].total;
+        let rank = 0, prevTotal = null;
         resultEl.innerHTML = ranked.map((r, i) => {
-          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '위';
+          if (r.total !== prevTotal) { rank = i + 1; prevTotal = r.total; }
+          const tied = ranked.filter(x => x.total === r.total).length > 1;
+          const medal = (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '') + (tied ? '공동 ' : '') + rank + '위';
           const pct = Math.round(r.total / max * 100);
           return '<div class="flex items-center gap-2">' +
-            '<span class="w-10 shrink-0 font-extrabold text-slate-700">' + medal + '</span>' +
+            '<span class="w-20 shrink-0 font-extrabold text-slate-700">' + medal + '</span>' +
             '<span class="w-20 shrink-0 font-bold text-slate-900">' + r.name + '</span>' +
             '<span class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden"><span class="block h-full rounded-full" style="width:' + pct + '%;background:linear-gradient(90deg,#0a1f38,#d4af37)"></span></span>' +
             '<span class="w-32 shrink-0 text-right font-extrabold text-slate-800">총 ' + r.total + '회 <span class="font-semibold text-slate-500">(순찰 ' + r.patrol + '·행사 ' + r.event + ')</span></span></div>';
