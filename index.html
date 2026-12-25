@@ -1403,7 +1403,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button type="button" onclick="loadSelectedPatrolLog()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">불러오기</button>
         <button type="button" onclick="refreshPatrolLogList()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer">목록 새로고침</button>
         <span id="patrol-sync-status" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold">☁️ 동기화 대기</span>
-        <button type="button" onclick="resetPatrolForm()" class="px-3 py-2 rounded-lg bg-rose-500 text-white text-xs font-bold cursor-pointer">↺ 일지 초기화</button>
+        <button type="button" onclick="resetPatrolForm()" class="px-4 py-2.5 rounded-xl bg-red-600 border-2 border-red-900 text-white text-sm font-black shadow-lg cursor-pointer">↺ 선택한 날 일지 초기화</button>
       </div>
 
     <!-- 1페이지: 동문자율방범대 근무일지 -->
@@ -2003,7 +2003,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
@@ -2094,7 +2094,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       db = getFirestore(fbApp);
       auth = getAuth(fbApp);
       signInAnonymously(auth).then(() => {
-        window.__patrolCloud = { db, doc, setDoc, getDoc, onSnapshot, collection, getDocs };
+        window.__patrolCloud = { db, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc };
         window.dispatchEvent(new Event('patrol-cloud-ready'));
         listenCloudData();
       }).catch(() => {
@@ -6929,10 +6929,37 @@ Check your Browserslist config to be sure that your targets are set up correctly
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function resetPatrolForm() {
-      if (!confirm('작성 중인 근무일지를 초기화할까요?')) return;
-      localStorage.removeItem(STATE_KEY);
-      location.reload();
+    async function resetPatrolForm() {
+      const dateStr = document.getElementById('p-date').value;
+      if (!confirm(dateStr + ' 일지만 초기화할까요? 다른 날짜 일지는 그대로 남아 있습니다.')) return;
+      patrolState = {
+        date: dateStr, weather: '맑음', policeArea: '', policeWorkers: '', policeTime: '',
+        selfArea: '부여읍 관내 순찰', selfWorkers: '', selfTime: '', carNote: '',
+        odoStart: '', odoEnd: '', driver: '',
+        checks: { c1: 'O', c2: 'O', c3: 'O', c4: 'O', c5: 'O' },
+        result: '', report: '', note: '', stamps: {},
+        attendance: Array.from({ length: 10 }, () => ({ name: '', sig: '', reason: '' })),
+        photos: []
+      };
+      patrolApplyingRemote = true;
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(patrolState)); } catch (e) {}
+      loadPatrolState();
+      patrolApplyingRemote = false;
+      const cloud = window.__patrolCloud;
+      if (cloud) {
+        try {
+          const payload = JSON.parse(JSON.stringify(patrolState));
+          payload._updatedAt = Date.now();
+          payload._clientId = patrolClientId;
+          patrolLastRemoteAt = payload._updatedAt;
+          await cloud.setDoc(cloud.doc(cloud.db, 'patrol_logs', 'current'), payload);
+          if (dateStr) await cloud.deleteDoc(cloud.doc(cloud.db, 'patrol_logs', dateStr));
+          setPatrolSyncStatus('☁️ ' + dateStr + ' 일지 초기화됨');
+          refreshPatrolLogList();
+        } catch (e) {
+          setPatrolSyncStatus('☁️ 초기화 동기화 실패');
+        }
+      }
     }
 
     function loadPatrolState() {
