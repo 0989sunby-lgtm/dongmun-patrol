@@ -5432,12 +5432,101 @@
       }, 100);
     }
 
+    function triggerCanvasDownload(canvas, fileName) {
+      return new Promise((resolve, reject) => {
+        const doLinkDownload = (url, shouldRevoke) => {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = url;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(() => {
+            if (link.parentNode) link.parentNode.removeChild(link);
+            if (shouldRevoke) {
+              try { URL.revokeObjectURL(url); } catch (e) {}
+            }
+          }, 500);
+          resolve();
+        };
+
+        try {
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob((blob) => {
+              if (blob) {
+                doLinkDownload(URL.createObjectURL(blob), true);
+              } else {
+                try {
+                  doLinkDownload(canvas.toDataURL('image/png'), false);
+                } catch (err) {
+                  reject(err);
+                }
+              }
+            }, 'image/png');
+          } else {
+            doLinkDownload(canvas.toDataURL('image/png'), false);
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     async function downloadA4Image() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('⚠️ 이미지 저장 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+        return;
+      }
+
       const area = document.getElementById('a4-print-area');
       const wrapper = document.getElementById('a4-scale-wrapper');
+      if (!area) return;
+
       const prevTransform = area.style.transform;
       const prevWrapW = wrapper ? wrapper.style.width : '';
       const prevWrapH = wrapper ? wrapper.style.height : '';
+      const fileName = `${appData.settings.groupName}_${currentReportMode}_${currentYear}_${currentMonth}.png`;
+
+      const runCapture = async (skipExternalImages) => {
+        return await html2canvas(area, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          allowTaint: false,
+          windowWidth: isA4Landscape ? 1200 : 880,
+          scrollX: 0,
+          scrollY: 0,
+          ignoreElements: (el) => {
+            if (!el) return false;
+            if (el.classList && el.classList.contains('report-reorder-ctrl')) return true;
+            if (el.tagName === 'IMG') {
+              const src = String(el.getAttribute('src') || '');
+              const isBroken = el.complete && el.naturalWidth === 0;
+              if (isBroken || el.style.display === 'none') return true;
+              if (skipExternalImages && !src.startsWith('data:')) return true;
+            }
+            return false;
+          },
+          onclone: (clonedDoc) => {
+            const clonedArea = clonedDoc.getElementById('a4-print-area');
+            if (clonedArea) {
+              clonedArea.style.transform = 'none';
+              clonedArea.style.boxShadow = 'none';
+              clonedArea.style.margin = '0';
+              clonedArea.style.fontFamily = "'Noto Sans KR', sans-serif";
+              clonedArea.querySelectorAll('.report-reorder-ctrl').forEach(el => {
+                el.remove();
+              });
+              clonedArea.querySelectorAll('img').forEach(img => {
+                const src = String(img.getAttribute('src') || '');
+                if (img.style.display === 'none' || (img.complete && img.naturalWidth === 0) || (skipExternalImages && !src.startsWith('data:'))) {
+                  img.remove();
+                }
+              });
+            }
+          }
+        });
+      };
 
       showToast('A4 한 장 고화질 이미지 생성 중...');
       try {
@@ -5450,36 +5539,27 @@
           wrapper.style.width = `${isA4Landscape ? 1123 : 794}px`;
           wrapper.style.height = 'auto';
         }
-        const canvas = await html2canvas(area, {
-          scale: 2,
-          backgroundColor: '#ffffff',
-          useCORS: true,
-          windowWidth: isA4Landscape ? 1200 : 880,
-          scrollX: 0,
-          scrollY: 0,
-          ignoreElements: (el) => {
-            return Boolean(el && el.classList && el.classList.contains('report-reorder-ctrl'));
-          },
-          onclone: (clonedDoc) => {
-            const clonedArea = clonedDoc.getElementById('a4-print-area');
-            if (clonedArea) {
-              clonedArea.style.transform = 'none';
-              clonedArea.style.boxShadow = 'none';
-              clonedArea.style.margin = '0';
-              clonedArea.style.fontFamily = "'Noto Sans KR', sans-serif";
-              clonedArea.querySelectorAll('.report-reorder-ctrl').forEach(el => {
-                el.style.display = 'none';
-              });
-            }
-          }
-        });
-        const link = document.createElement('a');
-        link.download = `${appData.settings.groupName}_${currentReportMode}_${currentYear}_${currentMonth}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('✅ A4 한 장 이미지가 저장되었습니다!');
+
+        let canvas;
+        let usedFallback = false;
+        try {
+          canvas = await runCapture(false);
+          await triggerCanvasDownload(canvas, fileName);
+        } catch (firstErr) {
+          console.warn('1차 이미지 저장 실패, 외부/로컬 이미지 제외 후 재시도:', firstErr);
+          usedFallback = true;
+          canvas = await runCapture(true);
+          await triggerCanvasDownload(canvas, fileName);
+        }
+
+        if (usedFallback) {
+          showToast('✅ A4 이미지가 저장되었습니다! (보안 제한된 로고 이미지는 제외됨)');
+        } else {
+          showToast('✅ A4 한 장 이미지가 저장되었습니다!');
+        }
       } catch (e) {
-        alert('이미지 저장 중 오류가 발생했습니다.');
+        console.error('이미지 저장 오류:', e);
+        showToast('⚠️ 이미지 저장 중 오류가 발생했습니다. [🖨️ 인쇄 → PDF로 저장]을 이용해 주세요.');
       } finally {
         area.style.transform = prevTransform;
         if (wrapper) {
