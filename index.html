@@ -712,6 +712,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #print-proxy-container .patrol-table th { background-color: #eff6ff !important; color: #0a1f38 !important; }
   }
 </style>
+<style id="patrol-title-fix">
+  #patrol-page-1 > div:first-child { display: flex !important; align-items: flex-start !important; gap: 1rem !important; }
+  #patrol-page-1 > div:first-child > div:first-child { flex: 1 1 auto !important; min-width: 240px !important; text-align: center !important; }
+  #patrol-page-1 > div:first-child > div:first-child > div { white-space: nowrap !important; }
+  #patrol-page-1 > div:first-child > table { flex: 0 0 260px !important; width: 260px !important; }
+  @media (max-width: 640px) {
+    #patrol-page-1 { padding: 18px 12px !important; }
+    #patrol-page-1 > div:first-child { flex-direction: column !important; align-items: stretch !important; }
+    #patrol-page-1 > div:first-child > div:first-child { min-width: 0 !important; }
+    #patrol-page-1 > div:first-child > table { flex: none !important; width: 100% !important; }
+  }
+</style>
 </head>
 <body class="text-slate-800 pb-16">
 
