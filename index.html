@@ -2168,6 +2168,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           loadLocalCache();
         }
         if (typeof window.renderAll === 'function') window.renderAll();
+        if (typeof window.computePatrolStats === 'function') window.computePatrolStats();
       }, () => {
         loadLocalCache();
         setSyncBadge('● 로컬 모드', 'bg-amber-400/30 border-amber-200/50');
