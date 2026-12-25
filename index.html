@@ -27,6 +27,29 @@
       overflow: visible;
       max-height: none;
     }
+    .report-reorder-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f766e;
+      font-size: 9px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .report-reorder-btn:hover:not(:disabled) {
+      background: #ccfbf1;
+      border-color: #14b8a6;
+    }
+    .report-reorder-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
     #a4-print-area, #a4-print-area * {
       letter-spacing: 0 !important;
       line-height: 1.45;
@@ -71,7 +94,7 @@
         background-color: #134e4a !important;
         color: #ffffff !important;
       }
-      .no-print, .print-hide, .admin-only, button {
+      .no-print, .print-hide, .admin-only, .report-reorder-ctrl, button {
         display: none !important;
       }
       table { width: 100% !important; border-collapse: collapse !important; }
@@ -1292,7 +1315,8 @@
         notices: {
           regular: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.regular || {}) },
           advisor: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.advisor || {}) }
-        }
+        },
+        reportItemOrders: parsed.reportItemOrders && typeof parsed.reportItemOrders === 'object' ? parsed.reportItemOrders : {}
       };
     }
 
@@ -4595,6 +4619,169 @@
       });
     }
 
+    function escapeAttr(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getReportOrderKeyForMonthly(year, month) {
+      return `monthly_${year}-${String(month).padStart(2, '0')}`;
+    }
+
+    function getReportOrderKeyForEvent(evId) {
+      return `event_${evId || ''}`;
+    }
+
+    function getMonthlyItemKey(item) {
+      if (item.kind === 'event') {
+        return `ev_${item.evSum.eventId || item.evSum.title || ''}`;
+      }
+      const tx = item.tx || {};
+      return `tx_${tx.id || `${tx.date || ''}_${tx.title || ''}_${parseAmount(tx.amount)}`}`;
+    }
+
+    function getEventTxKey(tx) {
+      if (!tx) return '';
+      return `tx_${tx.id || `${tx.date || ''}_${tx.title || ''}_${parseAmount(tx.amount)}`}`;
+    }
+
+    function applyReportSameDateOrder(items, reportKey, getKeyFn, getDateFn) {
+      const orderMap = (appData.reportItemOrders && appData.reportItemOrders[reportKey]) || {};
+      // Group consecutive or matching-date items while preserving date order
+      const dateGroups = new Map();
+      const dateOrder = [];
+
+      items.forEach(item => {
+        const d = String(getDateFn(item) || '');
+        if (!dateGroups.has(d)) {
+          dateGroups.set(d, []);
+          dateOrder.push(d);
+        }
+        dateGroups.get(d).push(item);
+      });
+
+      const result = [];
+      dateOrder.forEach(d => {
+        const grp = dateGroups.get(d);
+        const savedKeys = Array.isArray(orderMap[d]) ? orderMap[d] : null;
+        if (savedKeys && savedKeys.length > 0 && grp.length > 1) {
+          const rank = new Map();
+          savedKeys.forEach((k, idx) => rank.set(String(k), idx));
+          grp.sort((a, b) => {
+            const ka = String(getKeyFn(a));
+            const kb = String(getKeyFn(b));
+            const ra = rank.has(ka) ? rank.get(ka) : Number.MAX_SAFE_INTEGER;
+            const rb = rank.has(kb) ? rank.get(kb) : Number.MAX_SAFE_INTEGER;
+            if (ra !== rb) return ra - rb;
+            return 0;
+          });
+        }
+        grp.forEach(item => result.push(item));
+      });
+
+      return result;
+    }
+
+    function getSameDateMeta(items, getKeyFn, getDateFn) {
+      const counts = new Map();
+      const pos = new Map();
+      items.forEach(item => {
+        const d = String(getDateFn(item) || '');
+        const idx = counts.get(d) || 0;
+        pos.set(String(getKeyFn(item)), { date: d, indexInDate: idx });
+        counts.set(d, idx + 1);
+      });
+      return { counts, pos };
+    }
+
+    function persistReportOrderLocallyAndCloud() {
+      try {
+        localStorage.setItem('dongmun_patrol_dues_cloud_cache_v4', JSON.stringify(window.appData));
+      } catch (e) {}
+      if (isAdmin && typeof window.saveToCloud === 'function') {
+        window.saveToCloud();
+      }
+    }
+
+    function moveReportItemBtn(btn) {
+      if (!btn) return;
+      const reportKey = btn.getAttribute('data-report-key') || '';
+      const dateStr = btn.getAttribute('data-date') || '';
+      const itemKey = btn.getAttribute('data-item-key') || '';
+      const dir = Number(btn.getAttribute('data-dir') || 0);
+      if (!reportKey || !itemKey || !dir) return;
+
+      const listKeysAttr = btn.getAttribute('data-group-keys') || '';
+      let groupKeys = [];
+      try {
+        groupKeys = JSON.parse(listKeysAttr);
+      } catch (e) {
+        groupKeys = [];
+      }
+      if (!Array.isArray(groupKeys) || groupKeys.length < 2) return;
+
+      const idx = groupKeys.indexOf(itemKey);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= groupKeys.length) return;
+
+      const nextKeys = [...groupKeys];
+      const temp = nextKeys[idx];
+      nextKeys[idx] = nextKeys[targetIdx];
+      nextKeys[targetIdx] = temp;
+
+      if (!appData.reportItemOrders || typeof appData.reportItemOrders !== 'object') {
+        appData.reportItemOrders = {};
+      }
+      if (!appData.reportItemOrders[reportKey] || typeof appData.reportItemOrders[reportKey] !== 'object') {
+        appData.reportItemOrders[reportKey] = {};
+      }
+      appData.reportItemOrders[reportKey][dateStr] = nextKeys;
+
+      persistReportOrderLocallyAndCloud();
+      refreshReportView();
+    }
+
+    function resetReportSameDateOrder(reportKey) {
+      if (!reportKey || !appData.reportItemOrders || !appData.reportItemOrders[reportKey]) return;
+      delete appData.reportItemOrders[reportKey];
+      persistReportOrderLocallyAndCloud();
+      refreshReportView();
+      showToast('↺ 같은 날짜 항목 순서를 기본으로 되돌렸습니다.');
+    }
+
+    function renderSameDateReorderControls(reportKey, dateStr, itemKey, indexInDate, groupKeys) {
+      if (!Array.isArray(groupKeys) || groupKeys.length < 2) return '';
+      const canUp = indexInDate > 0;
+      const canDown = indexInDate < groupKeys.length - 1;
+      const keysJson = escapeAttr(JSON.stringify(groupKeys));
+      return `<div class="report-reorder-ctrl no-print flex flex-col items-center justify-center gap-0.5 ml-1">
+        <button type="button" class="report-reorder-btn" title="같은 날짜 내에서 위로 올리기" ${canUp ? '' : 'disabled'}
+          data-report-key="${escapeAttr(reportKey)}" data-date="${escapeAttr(dateStr)}" data-item-key="${escapeAttr(itemKey)}" data-dir="-1" data-group-keys="${keysJson}"
+          onclick="moveReportItemBtn(this)">▲</button>
+        <button type="button" class="report-reorder-btn" title="같은 날짜 내에서 아래로 내리기" ${canDown ? '' : 'disabled'}
+          data-report-key="${escapeAttr(reportKey)}" data-date="${escapeAttr(dateStr)}" data-item-key="${escapeAttr(itemKey)}" data-dir="1" data-group-keys="${keysJson}"
+          onclick="moveReportItemBtn(this)">▼</button>
+      </div>`;
+    }
+
+    function renderReportReorderHintBar(reportKey, hasSameDateDuplicates) {
+      const hasCustomOrder = Boolean(
+        appData.reportItemOrders &&
+        appData.reportItemOrders[reportKey] &&
+        Object.keys(appData.reportItemOrders[reportKey]).length > 0
+      );
+      if (!hasSameDateDuplicates && !hasCustomOrder) return '';
+      return `<div class="report-reorder-ctrl no-print mb-1.5 flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-teal-50/80 border border-teal-200 text-[10.5px] text-teal-800">
+        <span>💡 같은 날짜 항목은 <strong>▲/▼</strong> 버튼으로 출력 순서를 조절할 수 있습니다. (저장·인쇄 시 버튼은 자동 숨김)</span>
+        ${hasCustomOrder
+          ? `<button type="button" onclick="resetReportSameDateOrder('${escapeAttr(reportKey)}')" class="px-2 py-0.5 rounded bg-white hover:bg-teal-100 border border-teal-300 text-teal-900 font-bold whitespace-nowrap cursor-pointer">↺ 순서 초기화</button>`
+          : ''}
+      </div>`;
+    }
+
     function buildMonthlyReportHTML(author) {
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
@@ -4645,19 +4832,41 @@
         balance: evSum.income - evSum.expense
       }));
 
-      const displayItems = [
+      const monthlyReportKey = getReportOrderKeyForMonthly(currentYear, currentMonth);
+      const rawDisplayItems = [
         ...generalTxs.map(tx => ({ kind: 'tx', date: tx.date || '', tx })),
         ...eventSummaries.map(evSum => ({ kind: 'event', date: evSum.date || '', evSum }))
       ].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
+      const displayItems = applyReportSameDateOrder(
+        rawDisplayItems,
+        monthlyReportKey,
+        getMonthlyItemKey,
+        item => item.date || ''
+      );
+
+      const monthlyGroupKeysByDate = new Map();
+      displayItems.forEach(item => {
+        const d = String(item.date || '');
+        if (!monthlyGroupKeysByDate.has(d)) monthlyGroupKeysByDate.set(d, []);
+        monthlyGroupKeysByDate.get(d).push(getMonthlyItemKey(item));
+      });
+      const monthlyHasSameDateDup = Array.from(monthlyGroupKeysByDate.values()).some(arr => arr.length >= 2);
+      const monthlyMeta = getSameDateMeta(displayItems, getMonthlyItemKey, item => item.date || '');
+
       const rows = displayItems.length > 0
         ? displayItems.map((item, i) => {
+            const itemKey = getMonthlyItemKey(item);
+            const itemDate = String(item.date || '');
+            const grpKeys = monthlyGroupKeysByDate.get(itemDate) || [];
+            const posInfo = monthlyMeta.pos.get(itemKey) || { indexInDate: 0 };
+            const reorderCtrl = renderSameDateReorderControls(monthlyReportKey, itemDate, itemKey, posInfo.indexInDate, grpKeys);
             if (item.kind === 'event') {
               const evSum = item.evSum;
               const balStr = `${evSum.balance >= 0 ? '+' : ''}${formatKRW(evSum.balance)}`;
               return `
                 <tr class="border-b border-slate-200 bg-sky-50/45 text-xs">
-                  <td class="py-2.5 px-2 text-center text-slate-500">${i + 1}</td>
+                  <td class="py-2.5 px-2 text-center text-slate-500"><div class="inline-flex items-center justify-center">${i + 1}${reorderCtrl}</div></td>
                   <td class="py-2.5 px-2 font-mono text-slate-600">${evSum.date}</td>
                   <td class="py-2.5 px-2 text-center align-middle"><span class="report-cat-two-line font-extrabold text-sky-800">특별행사</span></td>
                   <td class="py-2.5 px-2 font-bold text-slate-900">
@@ -4677,7 +4886,7 @@
             const catLabel = replaceLegacyTerm(rawCat);
             return `
               <tr class="border-b border-slate-200 text-xs">
-                <td class="py-2.5 px-2 text-center text-slate-500">${i + 1}</td>
+                <td class="py-2.5 px-2 text-center text-slate-500"><div class="inline-flex items-center justify-center">${i + 1}${reorderCtrl}</div></td>
                 <td class="py-2.5 px-2 font-mono text-slate-600">${tx.date}</td>
                 <td class="py-2.5 px-2 text-center align-middle"><span class="report-cat-two-line font-semibold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${catLabel}</span></td>
                 <td class="py-2.5 px-2 font-bold text-slate-900">${tx.title}</td>
@@ -4763,6 +4972,7 @@
 
             <div>
               <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${displayItems.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원·지원금: ${formatKRW(summary.monthDonation)}${eventSummaries.length > 0 ? ` · 특별행사 ${eventSummaries.length}건 요약` : ''})</h2>
+              ${renderReportReorderHintBar(monthlyReportKey, monthlyHasSameDateDup)}
               <table class="w-full border-collapse border-t-2 border-b-2 border-teal-800">
                 <thead>
                   <tr class="bg-teal-900 text-white text-xs">
@@ -4808,9 +5018,29 @@
       }
 
       const fin = getEventFinancials(ev);
+      const eventReportKey = getReportOrderKeyForEvent(ev.id || ev.title);
+      const orderedEventTxs = applyReportSameDateOrder(
+        fin.evTxs,
+        eventReportKey,
+        getEventTxKey,
+        tx => tx.date || ''
+      );
+      const eventGroupKeysByDate = new Map();
+      orderedEventTxs.forEach(tx => {
+        const d = String(tx.date || '');
+        if (!eventGroupKeysByDate.has(d)) eventGroupKeysByDate.set(d, []);
+        eventGroupKeysByDate.get(d).push(getEventTxKey(tx));
+      });
+      const eventHasSameDateDup = Array.from(eventGroupKeysByDate.values()).some(arr => arr.length >= 2);
+      const eventMeta = getSameDateMeta(orderedEventTxs, getEventTxKey, tx => tx.date || '');
 
-      const rows = fin.evTxs.length > 0
-        ? fin.evTxs.map((tx, i) => {
+      const rows = orderedEventTxs.length > 0
+        ? orderedEventTxs.map((tx, i) => {
+            const itemKey = getEventTxKey(tx);
+            const itemDate = String(tx.date || '');
+            const grpKeys = eventGroupKeysByDate.get(itemDate) || [];
+            const posInfo = eventMeta.pos.get(itemKey) || { indexInDate: 0 };
+            const reorderCtrl = renderSameDateReorderControls(eventReportKey, itemDate, itemKey, posInfo.indexInDate, grpKeys);
             const isExp = isExpenseTx(tx);
             const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입'));
             const catLabel = isSameEventName(rawCat, ev.title)
@@ -4818,7 +5048,7 @@
               : replaceLegacyTerm(rawCat);
             return `
               <tr class="border-b border-slate-200 text-xs">
-                <td class="py-2 px-2 text-center text-slate-500">${i + 1}</td>
+                <td class="py-2 px-2 text-center text-slate-500"><div class="inline-flex items-center justify-center">${i + 1}${reorderCtrl}</div></td>
                 <td class="py-2 px-2 font-mono text-slate-600">${tx.date}</td>
                 <td class="py-2 px-2 text-center align-middle"><span class="report-cat-two-line font-semibold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${catLabel}</span></td>
                 <td class="py-2 px-2 font-bold text-slate-900">${tx.title}</td>
@@ -4870,6 +5100,7 @@
 
             <div>
               <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 행사 상세 입출금 내역 (총 ${fin.evTxs.length}건 · 수입 ${fin.incomeTxs.length}건 / 지출 ${fin.expenseTxs.length}건)</h2>
+              ${renderReportReorderHintBar(eventReportKey, eventHasSameDateDup)}
               <table class="w-full border-collapse border-t-2 border-b-2 border-sky-900">
                 <thead>
                   <tr class="bg-sky-900 text-white text-xs">
@@ -5226,6 +5457,9 @@
           windowWidth: isA4Landscape ? 1200 : 880,
           scrollX: 0,
           scrollY: 0,
+          ignoreElements: (el) => {
+            return Boolean(el && el.classList && el.classList.contains('report-reorder-ctrl'));
+          },
           onclone: (clonedDoc) => {
             const clonedArea = clonedDoc.getElementById('a4-print-area');
             if (clonedArea) {
@@ -5233,6 +5467,9 @@
               clonedArea.style.boxShadow = 'none';
               clonedArea.style.margin = '0';
               clonedArea.style.fontFamily = "'Noto Sans KR', sans-serif";
+              clonedArea.querySelectorAll('.report-reorder-ctrl').forEach(el => {
+                el.style.display = 'none';
+              });
             }
           }
         });
@@ -5367,6 +5604,7 @@
       appData.attendanceEvents = [];
       appData.settings.openingCarryover = 0;
       appData.settings.monthlyCarryovers = {};
+      appData.reportItemOrders = {};
       appData.notices = {
         regular: { currentText: '', updatedAt: '', history: [] },
         advisor: { currentText: '', updatedAt: '', history: [] }
