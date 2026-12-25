@@ -1397,7 +1397,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 이미지 저장</button>
         <button type="button" onclick="printPatrol()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 인쇄 / PDF 저장</button>
-        <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[220px]">
+        <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
           <option value="">📁 저장된 일지 선택</option>
         </select>
         <button type="button" onclick="loadSelectedPatrolLog()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">불러오기</button>
@@ -7151,8 +7151,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
         });
         items.sort((a, b) => b.date.localeCompare(a.date));
         const cur = sel.value;
-        sel.innerHTML = '<option value="">📁 저장된 일지 선택 (' + items.length + '건)</option>' +
-          items.map(it => '<option value="' + it.id + '">' + it.date + (it.workers ? ' · ' + it.workers : '') + '</option>').join('');
+        const weekLabel = (dateStr) => {
+          const d = new Date(dateStr + 'T00:00:00');
+          if (isNaN(d)) return dateStr;
+          const firstDay = new Date(d.getFullYear(), d.getMonth(), 1).getDay();
+          const week = Math.ceil((d.getDate() + firstDay) / 7);
+          return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + week + '주차';
+        };
+        const groups = {};
+        items.forEach(it => {
+          const ym = String(it.date).slice(0, 7);
+          (groups[ym] = groups[ym] || []).push(it);
+        });
+        sel.innerHTML = '<option value="">📁 일지 선택 (' + items.length + '건)</option>' +
+          Object.keys(groups).sort().reverse().map(ym =>
+            '<optgroup label="' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월">' +
+            groups[ym].map(it => '<option value="' + it.id + '">' + weekLabel(it.date) + '</option>').join('') +
+            '</optgroup>').join('');
         if (cur) sel.value = cur;
       } catch (e) {}
     }
