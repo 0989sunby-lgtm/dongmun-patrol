@@ -1290,6 +1290,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
+        <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
         <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 이미지 저장</button>
         <button type="button" onclick="printPatrol()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 인쇄 / PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
@@ -7321,10 +7322,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     };
 
+
+    async function savePatrolNow() {
+      savePatrolState();
+      setPatrolSyncStatus('☁️ 저장 중…');
+      await savePatrolToCloud();
+      refreshPatrolLogList();
+      computePatrolStats();
+      alert('일지가 저장됐습니다.');
+    }
+
     async function downloadPatrolImages() {
       if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
       const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
-      for (const [id, label] of [['patrol-page-1', '근무일지'], ['patrol-page-2', '인증사진']]) {
+      const canvases = [];
+      for (const id of ['patrol-page-1', 'patrol-page-2']) {
         const el = document.getElementById(id);
         if (!el) continue;
         const prevWidth = el.style.width;
@@ -7332,19 +7344,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         el.style.width = '794px';
         el.style.maxWidth = 'none';
         try {
-          const canvas = await html2canvas(el, {
-            scale: 2, backgroundColor: '#ffffff', useCORS: true,
+          canvases.push(await html2canvas(el, {
+            scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
             ignoreElements: (node) => node.classList && node.classList.contains('no-print')
-          });
-          await window.saveCanvasImage(canvas, '동문자율방범대_' + label + '_' + dateStr + '.png');
-          await new Promise(r => setTimeout(r, 600));
-        } catch (e) {
-          alert(label + ' 이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 120));
+          }));
         } finally {
           el.style.width = prevWidth;
           el.style.maxWidth = prevMaxWidth;
         }
       }
+      if (canvases.length === 0) { alert('저장할 일지가 없습니다.'); return; }
+      const width = Math.max(...canvases.map(c => c.width));
+      const height = canvases.reduce((sum, c) => sum + c.height, 0);
+      const merged = document.createElement('canvas');
+      merged.width = width;
+      merged.height = height;
+      const ctx = merged.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      let y = 0;
+      canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
+      await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
     }
 
     function printPatrol() {
