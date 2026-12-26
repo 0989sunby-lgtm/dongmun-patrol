@@ -732,6 +732,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .patrol-sheet { width: 210mm !important; height: 297mm !important; min-height: 297mm !important; padding: 12mm !important; margin: 0 !important; box-shadow: none !important; overflow: hidden !important; page-break-after: always; }
   }
 </style>
+<style id="patrol-input-fix">
+  .patrol-sheet input, .patrol-sheet textarea { line-height: 1.5 !important; min-height: 1.6em !important; }
+  .patrol-sheet td, .patrol-sheet th { overflow: visible !important; }
+</style>
 </head>
 <body class="text-slate-800 pb-16">
 
@@ -7752,7 +7756,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         holder.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;';
         const clone = el.cloneNode(true);
         clone.style.width = '794px';
-        clone.style.height = '1123px';
         clone.style.maxWidth = 'none';
         clone.style.margin = '0';
         holder.appendChild(clone);
@@ -7782,7 +7785,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
         canvases.forEach((canvas, i) => {
           if (i > 0) pdf.addPage();
-          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+          const ratio = Math.min(210 / canvas.width, 297 / canvas.height);
+          const w = canvas.width * ratio;
+          const h = canvas.height * ratio;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, (297 - h) / 2, w, h);
         });
         const blob = pdf.output('blob');
         const fileName = '동문자율방범대_순찰일지_' + dateStr + '.pdf';
