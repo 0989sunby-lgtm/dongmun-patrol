@@ -941,6 +941,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .a4-portrait { zoom: 0.88 !important; }
   }
 </style>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0a1f38" />
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </head>
 <body class="text-slate-800 pb-16">
 
