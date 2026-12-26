@@ -8240,17 +8240,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           files.push(canvas);
         }
         if (files.length === 0) { alert('저장할 일지가 없습니다.'); return; }
-        const width = Math.max(...files.map(c => c.width));
-        const height = files.reduce((sum, c) => sum + c.height, 0);
-        const merged = document.createElement('canvas');
-        merged.width = width;
-        merged.height = height;
-        const mctx = merged.getContext('2d');
-        mctx.fillStyle = '#ffffff';
-        mctx.fillRect(0, 0, width, height);
-        let my = 0;
-        files.forEach(c => { mctx.drawImage(c, 0, my); my += c.height; });
-        await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.png');
+        const labels = ['근무일지', '순찰인증사진'];
+        for (let i = 0; i < files.length; i++) {
+          await window.saveCanvasImage(files[i], '동문자율방범대_' + labels[i] + '_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.png');
+          await new Promise(r => setTimeout(r, 700));
+        }
         return;
         const isMobile = false;
         let shared = false;
