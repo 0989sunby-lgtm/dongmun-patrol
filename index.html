@@ -8451,7 +8451,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (m.joinDate) {
         const anniv = new Date(m.joinDate); anniv.setFullYear(anniv.getFullYear() + 20);
         const days = Math.ceil((anniv - now) / (24 * 3600 * 1000));
-        remain = days > 0 ? '20주년까지 ' + Math.floor(days / 365) + '년 ' + (days % 365) + '일 남음' : '20주년 지남';
+        remain = days > 0 ? '20년까지 ' + days.toLocaleString() + '일 남음' : '20주년 지남';
       }
       return { name: m.name, role: m.role || '대원', years, grade, remain };
     }).sort((a, b) => (b.years || -1) - (a.years || -1));
@@ -8611,7 +8611,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       '<div style="font-weight:900;margin-bottom:8px">1. 참석 대원 (' + attendees.length + '명)</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><td style="border:1px solid #cbd5e1;padding:12px;line-height:1.9">' + (attendees.join(', ') || '-') + '</td></tr></table>' +
       '<div style="font-weight:900;margin-bottom:8px">2. 회의 내용</div>' +
-      '<table style="width:100%;border-collapse:collapse"><tr><td style="border:1px solid #cbd5e1;padding:12px;white-space:pre-wrap;line-height:1.9;min-height:300px">' + body + '</td></tr></table>';
+      '<table style="width:100%;border-collapse:collapse"><tr><td style="border:1px solid #cbd5e1;padding:12px;white-space:pre-wrap;line-height:1.9;min-height:300px">' + body + '</td></tr></table>' +
+      '<div style="margin-top:36px;text-align:right;font-weight:900;color:#0a1f38">동문자율방범대</div>';
   };
   document.addEventListener('input', e => {
     if (['meeting-date','meeting-title','meeting-body'].includes(e.target.id) || e.target.classList.contains('meeting-attendee')) window.renderMeetingA4();
