@@ -8603,15 +8603,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const title = document.getElementById('meeting-title').value.trim() || '월례회의';
     const body = document.getElementById('meeting-body').value.trim();
     const attendees = Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value);
-    el.innerHTML = '<div style="padding-top:6px;text-align:center">' +
-      (window.LOGO_DATA_URI ? '<img src="' + window.LOGO_DATA_URI + '" style="width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px" />' : '') +
-      '<div style="font-size:13px;font-weight:900;letter-spacing:.3em;color:#b45309">KOREA CITIZENS ON PATROL</div>' +
-      '<div style="font-size:28px;font-weight:900;color:#0a1f38;margin:6px 0">동문자율방범대 ' + title + '</div>' +
-      '<div style="color:#475569;margin-bottom:24px">' + date + '</div></div>' +
-      '<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><th style="background:#bae6fd;color:#0a1f38;padding:10px;text-align:left">참석 대원 (' + attendees.length + '명)</th></tr>' +
-      '<tr><td style="border:1px solid #cbd5e1;padding:12px;line-height:1.9">' + (attendees.join(', ') || '-') + '</td></tr></table>' +
-      '<table style="width:100%;border-collapse:collapse"><tr><th style="background:#bae6fd;color:#0a1f38;padding:10px;text-align:left">회의 내용</th></tr>' +
-      '<tr><td style="border:1px solid #cbd5e1;padding:12px;white-space:pre-wrap;line-height:1.9;min-height:300px">' + body + '</td></tr></table>';
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0a1f38;padding-bottom:14px;margin-bottom:20px">' +
+      (window.LOGO_DATA_URI ? '<img src="' + window.LOGO_DATA_URI + '" style="width:52px;height:52px;object-fit:contain" />' : '') +
+      '<div><div style="font-size:12px;font-weight:900;letter-spacing:.25em;color:#0f766e">KOREA CITIZENS ON PATROL</div>' +
+      '<div style="font-size:26px;font-weight:900;color:#0a1f38">동문자율방범대 ' + title + '</div>' +
+      '<div style="color:#64748b;font-size:13px">' + date + '</div></div></div>' +
+      '<div style="font-weight:900;margin-bottom:8px">1. 참석 대원 (' + attendees.length + '명)</div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><td style="border:1px solid #cbd5e1;padding:12px;line-height:1.9">' + (attendees.join(', ') || '-') + '</td></tr></table>' +
+      '<div style="font-weight:900;margin-bottom:8px">2. 회의 내용</div>' +
+      '<table style="width:100%;border-collapse:collapse"><tr><td style="border:1px solid #cbd5e1;padding:12px;white-space:pre-wrap;line-height:1.9;min-height:300px">' + body + '</td></tr></table>';
   };
   document.addEventListener('input', e => {
     if (['meeting-date','meeting-title','meeting-body'].includes(e.target.id) || e.target.classList.contains('meeting-attendee')) window.renderMeetingA4();
@@ -8619,7 +8619,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   window.saveMeetingA4 = async function saveMeetingA4() {
     window.renderMeetingA4();
     const el = document.getElementById('meeting-a4');
-    const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    const clone = el.cloneNode(true);
+    clone.style.width = '794px';
+    clone.style.maxWidth = '794px';
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;';
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    const canvas = await html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true, width: 794, windowWidth: 900 });
+    holder.remove();
     await window.saveCanvasImage(canvas, '동문자율방범대_회의록_' + new Date().toISOString().slice(0,10) + '.png');
   };
 </script>
