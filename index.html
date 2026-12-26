@@ -8327,5 +8327,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     #btn-mobile-header-toggle { font-size: 10px !important; padding: 5px 7px !important; }
   }
 </style>
+<style id="lightbar-glow">
+  header { position: sticky; }
+  header::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg, #dc2626 0 50%, #2563eb 50% 100%);
+    animation: lightbarPulse 1.2s ease-in-out infinite alternate;
+    pointer-events: none; z-index: 5;
+  }
+  @keyframes lightbarPulse {
+    from { filter: brightness(.75); box-shadow: 0 0 4px rgba(220,38,38,.5), 0 0 4px rgba(37,99,235,.5); }
+    to { filter: brightness(1.5); box-shadow: 0 0 18px rgba(220,38,38,.95), 0 0 18px rgba(37,99,235,.95); }
+  }
+</style>
 </body>
 </html>
