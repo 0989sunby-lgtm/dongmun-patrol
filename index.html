@@ -8380,5 +8380,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     #attendance-event-meta-badge { flex-basis: 100% !important; white-space: normal !important; word-break: keep-all !important; }
   }
 </style>
+<style id="print-bw-all">
+  @media print {
+    * { color: #000000 !important; background: #ffffff !important; background-color: #ffffff !important; background-image: none !important; border-color: #666666 !important; box-shadow: none !important; text-shadow: none !important; }
+    img { filter: grayscale(100%) !important; }
+  }
+</style>
+<style id="print-full-page">
+  @media print {
+    @page { size: A4; margin: 0; }
+    .a4-portrait { width: 210mm !important; min-height: 297mm !important; zoom: 1 !important; margin: 0 !important; }
+  }
+</style>
 </body>
 </html>
