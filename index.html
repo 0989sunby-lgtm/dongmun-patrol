@@ -748,6 +748,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
   .patrol-capture input { font-size: 11.5px !important; }
   .patrol-capture .sig-cell { height: 52px !important; }
 </style>
+<style id="patrol-overlap-fix">
+  .patrol-sheet input, .patrol-sheet textarea { min-height: 0 !important; height: auto !important; padding: 1px 2px !important; }
+  .patrol-capture input { height: 18px !important; }
+  .patrol-capture textarea { height: 40px !important; }
+</style>
 </head>
 <body class="text-slate-800 pb-16">
 
@@ -7776,8 +7781,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const naturalHeight = clone.scrollHeight;
         if (naturalHeight > 1123) {
           const s = 1123 / naturalHeight;
-          clone.style.transform = 'scale(' + s + ')';
-          clone.style.transformOrigin = 'top left';
+          clone.style.zoom = s;
+          
           holder.style.height = '1123px';
           holder.style.overflow = 'hidden';
         }
@@ -7865,8 +7870,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const naturalHeight = clone.scrollHeight;
         if (naturalHeight > 1123) {
           const s = 1123 / naturalHeight;
-          clone.style.transform = 'scale(' + s + ')';
-          clone.style.transformOrigin = 'top left';
+          clone.style.zoom = s;
+          
           holder.style.height = '1123px';
           holder.style.overflow = 'hidden';
         }
