@@ -793,16 +793,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
   .patrol-capture table.patrol-table { table-layout: fixed !important; width: 100% !important; min-width: 0 !important; }
   .patrol-capture table { table-layout: fixed !important; min-width: 0 !important; }
   .patrol-capture td, .patrol-capture th {
-    padding: 5px 6px !important;
-    font-size: 11.5px !important;
-    line-height: 1.45 !important;
+    padding: 7px 7px !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
     height: auto !important;
     vertical-align: middle !important;
     overflow: visible !important;
     word-break: keep-all !important;
     overflow-wrap: break-word !important;
   }
-  .patrol-capture #att-row-sigs td { height: 52px !important; padding: 3px !important; }
+  .patrol-capture #att-row-sigs td { height: 76px !important; padding: 4px !important; }
   .patrol-capture #att-row-names td,
   .patrol-capture #att-row-reasons td { padding: 4px 2px !important; text-align: center !important; }
   .patrol-capture #att-row-names th,
@@ -830,6 +830,100 @@ Check your Browserslist config to be sure that your targets are set up correctly
     vertical-align: baseline;
   }
   .patrol-capture .patrol-table + .patrol-table { margin-top: -2px !important; }
+
+  /* Fix html2canvas rowspan occlusion caused by global tbody tr background rules */
+  .patrol-sheet tbody tr,
+  .patrol-sheet tbody tr:nth-child(even),
+  .patrol-sheet tbody tr:nth-child(odd),
+  .patrol-sheet tbody tr:hover,
+  .patrol-capture tbody tr,
+  .patrol-capture tbody tr:nth-child(even),
+  .patrol-capture tbody tr:nth-child(odd),
+  .patrol-capture tbody tr:hover {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  .patrol-sheet table th,
+  .patrol-capture table th {
+    background-color: #eff6ff !important;
+    color: #0a1f38 !important;
+  }
+  .patrol-sheet table td,
+  .patrol-capture table td {
+    background-color: #ffffff !important;
+  }
+  /* Prevent global [class*="bg-teal-50"] from tinting hover:bg-teal-50 signature cells green */
+  .patrol-sheet td[class*="hover:bg-teal-50"],
+  .patrol-capture td[class*="hover:bg-teal-50"] {
+    background-color: #ffffff !important;
+  }
+  .patrol-sheet td[class*="hover:bg-teal-50"]:hover {
+    background-color: #f0fdfa !important;
+  }
+  .patrol-capture td[class*="hover:bg-teal-50"]:hover {
+    background-color: #ffffff !important;
+  }
+  /* Ensure rowspan approval header cell ("결재") has clear width and background */
+  .patrol-capture[data-capture-id="patrol-page-1"] > div:first-child > table th[rowspan="2"],
+  #patrol-page-1 > div:first-child > table th[rowspan="2"] {
+    width: 32px !important;
+    min-width: 32px !important;
+    padding: 4px 2px !important;
+    background-color: #eff6ff !important;
+    color: #0a1f38 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+  /* Center 근무일지 text over its bottom border despite trailing letter-spacing */
+  #patrol-page-1 > div:first-child > div:first-child > div:last-child,
+  .patrol-capture[data-capture-id="patrol-page-1"] > div:first-child > div:first-child > div:last-child {
+    padding-left: 0.5em !important;
+  }
+  /* Keep rowspan text cells crisp with explicit vertical centering & clean background */
+  .patrol-capture td[rowspan],
+  .patrol-capture th[rowspan] {
+    vertical-align: middle !important;
+    overflow: visible !important;
+  }
+  .patrol-capture td[rowspan] .patrol-print-value {
+    vertical-align: top;
+  }
+  .patrol-capture th.bg-slate-50 {
+    background-color: #f8fafc !important;
+  }
+
+  /* Pull page 2 ("순찰 활동 인증사진") heading closer to the top when captured */
+  .patrol-capture[data-capture-id="patrol-page-1"] {
+    padding-bottom: 10px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] table.patrol-table td,
+  .patrol-capture[data-capture-id="patrol-page-1"] table.patrol-table th {
+    padding: 10px 7px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] #att-row-names td,
+  .patrol-capture[data-capture-id="patrol-page-1"] #att-row-reasons td {
+    padding: 7px 3px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] #att-row-sigs td {
+    height: 76px !important;
+    padding: 4px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] .patrol-table + .patrol-table tr:last-child td {
+    padding: 11px 8px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-2"] {
+    padding-top: 6px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-2"] > div:first-child {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    padding-top: 0 !important;
+    padding-bottom: 6px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-2"] h2 {
+    margin-top: 0 !important;
+    line-height: 1.2 !important;
+  }
 </style>
 </head>
 <body class="text-slate-800 pb-16">
@@ -1473,7 +1567,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <tr>
           <th rowspan="2" class="bg-slate-100 w-24">경찰관서<br>요청지<br>순찰 여부</th>
           <td rowspan="2" colspan="2">
-            <textarea id="p-police-area" rows="2" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="요청지 구역 입력"></textarea>
+            <textarea id="p-police-area" rows="3" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="요청지 구역 입력"></textarea>
           </td>
           <th class="bg-slate-100 w-20">근무자</th>
           <td colspan="4">
@@ -1492,7 +1586,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <tr>
           <th rowspan="2" class="bg-slate-100">방범대 자체<br>순찰지<br>순찰 여부</th>
           <td rowspan="2" colspan="2">
-            <textarea id="p-self-area" rows="2" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="부여읍 관내 순찰"></textarea>
+            <textarea id="p-self-area" rows="3" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="부여읍 관내 순찰"></textarea>
           </td>
           <th class="bg-slate-100">근무자</th>
           <td colspan="4">
@@ -1512,7 +1606,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <th rowspan="2" class="bg-slate-100">차량<br>운행</th>
           <td colspan="2" rowspan="2">
             <div class="text-[11px] font-bold mb-1">①연료 ②오일 ③기타 장소,금액</div>
-            <textarea id="p-car-note" rows="2" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="주유 등 내역"></textarea>
+            <textarea id="p-car-note" rows="3" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="주유 등 내역"></textarea>
           </td>
           <td colspan="3" class="text-[11px] font-bold">
             출발(km): <input type="number" id="p-odo-start" oninput="calcDistance()" class="w-16 border-b border-slate-400 text-right outline-none" />
@@ -1541,7 +1635,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <td class="text-center cursor-pointer font-black" onclick="toggleCheck('c1', 'O')" id="c1-O">O</td>
           <td class="text-center cursor-pointer font-black" onclick="toggleCheck('c1', 'X')" id="c1-X"></td>
           <td rowspan="5" colspan="4" class="align-top p-2">
-            <textarea id="p-result" rows="6" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="특이사항 및 조치 결과 입력"></textarea>
+            <textarea id="p-result" rows="12" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="특이사항 및 조치 결과 입력"></textarea>
           </td>
         </tr>
         <tr>
@@ -1567,7 +1661,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </tr>
         <tr>
           <th class="bg-slate-100">보고<br>사항</th>
-          <td colspan="7"><textarea id="p-report" rows="2" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="기타 보고사항 입력"></textarea></td>
+          <td colspan="7"><textarea id="p-report" rows="4" oninput="savePatrolState()" class="patrol-input resize-none" placeholder="기타 보고사항 입력"></textarea></td>
         </tr>
         <tr>
           <th colspan="8" class="bg-slate-100 py-1.5">근무 대원 현황 (상단 근무자 입력 시 자동 채워짐 · 사인 칸 클릭 시 전자펜 서명)</th>
@@ -7906,10 +8000,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           }
           if (isTextarea) {
             const rows = parseInt(origEl.getAttribute('rows') || '2', 10);
-            const minH = Math.max(rows * 17, 34);
+            let minH = Math.max(rows * 22, 54);
+            if (origEl.id === 'p-result') minH = 260;
+            else if (origEl.id === 'p-report') minH = 84;
             replacement.style.minHeight = minH + 'px';
             replacement.style.textAlign = 'left';
-            replacement.style.padding = '2px 3px';
+            replacement.style.padding = '4px 3px';
           }
         }
 
@@ -7933,29 +8029,38 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       return out;
     }
 
+    function buildPatrolCaptureClone(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const clone = el.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.setAttribute('data-capture-id', id);
+      clone.classList.remove('page-break');
+      clone.classList.add('patrol-capture');
+      clone.style.width = '794px';
+      clone.style.maxWidth = 'none';
+      clone.style.minHeight = '0';
+      clone.style.height = 'auto';
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+      clone.style.border = 'none';
+      clone.style.zoom = '';
+      clone.style.transform = 'none';
+      replaceControlsWithStaticText(el, clone);
+      clone.querySelectorAll('.no-print').forEach(node => node.remove());
+      return clone;
+    }
+
     async function capturePatrolCanvases() {
       const canvases = [];
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (e) {}
       }
       for (const id of ['patrol-page-1', 'patrol-page-2']) {
-        const el = document.getElementById(id);
-        if (!el) continue;
+        const clone = buildPatrolCaptureClone(id);
+        if (!clone) continue;
         const holder = document.createElement('div');
         holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;overflow:visible;';
-        const clone = el.cloneNode(true);
-        clone.removeAttribute('id');
-        clone.setAttribute('data-capture-id', id);
-        clone.classList.add('patrol-capture');
-        clone.style.width = '794px';
-        clone.style.maxWidth = 'none';
-        clone.style.margin = '0';
-        clone.style.zoom = '';
-        clone.style.transform = 'none';
-
-        replaceControlsWithStaticText(el, clone);
-        clone.querySelectorAll('.no-print').forEach(node => node.remove());
-
         holder.appendChild(clone);
         document.body.appendChild(holder);
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -7995,7 +8100,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           const ratio = Math.min(210 / canvas.width, 297 / canvas.height);
           const w = canvas.width * ratio;
           const h = canvas.height * ratio;
-          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, (297 - h) / 2, w, h);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
         });
         const blob = pdf.output('blob');
         const fileName = '동문자율방범대_순찰일지_' + dateStr + '.pdf';
@@ -8032,25 +8137,63 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const btn = document.querySelector('button[onclick="downloadPatrolImages()"]');
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
+      let holder = null;
       try {
         if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
         const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
-        const canvases = await capturePatrolCanvases();
-        if (canvases.length === 0) { alert('저장할 일지가 없습니다.'); return; }
-        const width = Math.max(...canvases.map(c => c.width));
-        const height = canvases.reduce((sum, c) => sum + c.height, 0);
-        const merged = document.createElement('canvas');
-        merged.width = width;
-        merged.height = height;
-        const ctx = merged.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-        let y = 0;
-        canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
+        const p1 = buildPatrolCaptureClone('patrol-page-1');
+        const p2 = buildPatrolCaptureClone('patrol-page-2');
+        if (!p1 && !p2) { alert('저장할 일지가 없습니다.'); return; }
+
+        holder = document.createElement('div');
+        holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;overflow:visible;';
+
+        const combined = document.createElement('div');
+        combined.style.cssText = 'width:794px;background:#ffffff;padding:16px 24px;margin:0;box-sizing:border-box;display:block;';
+
+        if (p1) {
+          p1.style.setProperty('width', '100%', 'important');
+          p1.style.setProperty('padding', '0', 'important');
+          p1.style.setProperty('margin', '0', 'important');
+          p1.style.setProperty('min-height', '0', 'important');
+          p1.style.setProperty('height', 'auto', 'important');
+          combined.appendChild(p1);
+        }
+        if (p2) {
+          p2.style.setProperty('width', '100%', 'important');
+          p2.style.setProperty('padding', '0', 'important');
+          p2.style.setProperty('margin', p1 ? '10px 0 0 0' : '0', 'important');
+          p2.style.setProperty('min-height', '0', 'important');
+          p2.style.setProperty('height', 'auto', 'important');
+          combined.appendChild(p2);
+        }
+
+        holder.appendChild(combined);
+        document.body.appendChild(holder);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const totalH = Math.ceil(combined.getBoundingClientRect().height);
+        const merged = await html2canvas(combined, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+          width: 794,
+          height: totalH,
+          windowWidth: 900,
+          scrollX: 0,
+          scrollY: 0,
+          ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+        });
+
         await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
       } catch (e) {
         alert('이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 200));
       } finally {
+        if (holder) holder.remove();
         if (btn) { btn.textContent = prevText; btn.disabled = false; }
       }
     }
