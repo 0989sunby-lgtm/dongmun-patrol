@@ -8133,67 +8133,73 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
     }
 
+
     async function downloadPatrolImages() {
       const btn = document.querySelector('button[onclick="downloadPatrolImages()"]');
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
-      let holder = null;
       try {
         if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
         if (document.fonts && document.fonts.ready) {
           try { await document.fonts.ready; } catch (e) {}
         }
         const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
-        const p1 = buildPatrolCaptureClone('patrol-page-1');
-        const p2 = buildPatrolCaptureClone('patrol-page-2');
-        if (!p1 && !p2) { alert('저장할 일지가 없습니다.'); return; }
-
-        holder = document.createElement('div');
-        holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;overflow:visible;';
-
-        const combined = document.createElement('div');
-        combined.style.cssText = 'width:794px;background:#ffffff;padding:16px 24px;margin:0;box-sizing:border-box;display:block;';
-
-        if (p1) {
-          p1.style.setProperty('width', '100%', 'important');
-          p1.style.setProperty('padding', '0', 'important');
-          p1.style.setProperty('margin', '0', 'important');
-          p1.style.setProperty('min-height', '0', 'important');
-          p1.style.setProperty('height', 'auto', 'important');
-          combined.appendChild(p1);
+        const pages = [
+          ['patrol-page-1', '근무일지'],
+          ['patrol-page-2', '순찰인증사진']
+        ];
+        const files = [];
+        for (const [pageId, label] of pages) {
+          const clone = buildPatrolCaptureClone(pageId);
+          if (!clone) continue;
+          const holder = document.createElement('div');
+          holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;overflow:visible;';
+          clone.style.setProperty('width', '794px', 'important');
+          clone.style.setProperty('padding', '16px 24px', 'important');
+          clone.style.setProperty('margin', '0', 'important');
+          clone.style.setProperty('min-height', '0', 'important');
+          clone.style.setProperty('height', 'auto', 'important');
+          clone.style.setProperty('box-sizing', 'border-box', 'important');
+          holder.appendChild(clone);
+          document.body.appendChild(holder);
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const h = Math.ceil(clone.getBoundingClientRect().height);
+          const canvas = await html2canvas(clone, {
+            scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+            width: 794, height: h, windowWidth: 900, scrollX: 0, scrollY: 0,
+            ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+          });
+          holder.remove();
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          files.push(new File([blob], '동문자율방범대_' + label + '_' + dateStr + '.png', { type: 'image/png' }));
         }
-        if (p2) {
-          p2.style.setProperty('width', '100%', 'important');
-          p2.style.setProperty('padding', '0', 'important');
-          p2.style.setProperty('margin', p1 ? '10px 0 0 0' : '0', 'important');
-          p2.style.setProperty('min-height', '0', 'important');
-          p2.style.setProperty('height', 'auto', 'important');
-          combined.appendChild(p2);
+        if (files.length === 0) { alert('저장할 일지가 없습니다.'); return; }
+        const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+        let shared = false;
+        if (isMobile && navigator.canShare && navigator.canShare({ files })) {
+          try {
+            await navigator.share({ files, title: '동문자율방범대 순찰일지 ' + dateStr });
+            shared = true;
+          } catch (e) {
+            if (e && e.name === 'AbortError') shared = true;
+          }
         }
-
-        holder.appendChild(combined);
-        document.body.appendChild(holder);
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-        const totalH = Math.ceil(combined.getBoundingClientRect().height);
-        const merged = await html2canvas(combined, {
-          scale: 2,
-          backgroundColor: '#ffffff',
-          useCORS: true,
-          logging: false,
-          width: 794,
-          height: totalH,
-          windowWidth: 900,
-          scrollX: 0,
-          scrollY: 0,
-          ignoreElements: (node) => node.classList && node.classList.contains('no-print')
-        });
-
-        await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
+        if (!shared) {
+          for (const file of files) {
+            const url = URL.createObjectURL(file);
+            const a = document.createElement('a');
+            a.download = file.name;
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            await new Promise(r => setTimeout(r, 600));
+            try { URL.revokeObjectURL(url); } catch (e) {}
+          }
+        }
       } catch (e) {
         alert('이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 200));
       } finally {
-        if (holder) holder.remove();
         if (btn) { btn.textContent = prevText; btn.disabled = false; }
       }
     }
