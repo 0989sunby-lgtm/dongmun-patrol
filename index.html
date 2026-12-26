@@ -1514,7 +1514,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
         <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
-        <button type="button" onclick="stampPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-slate-800 border-2 border-slate-950 text-white text-sm font-black cursor-pointer">📸 사진 날짜·장소 도장</button>
         <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 PDF 저장</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
@@ -1844,30 +1843,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <h3 class="text-sm font-extrabold text-slate-900 mb-2">🏅 대원 등급 · 근속연수 자동 계산</h3>
         <div id="extra-tenure" class="space-y-1 text-xs"></div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-300 p-4">
-        <h3 class="text-sm font-extrabold text-slate-900 mb-2">📸 사진에 날짜 · 장소 도장 찍기</h3>
-        <div class="flex flex-wrap gap-2 items-center text-xs">
-          <input type="file" id="stamp-photo-input" accept="image/*" class="text-xs" />
-          <input type="text" id="stamp-place" placeholder="장소 (예: 부여군청 앞)" class="border border-slate-300 rounded-lg px-2 py-1.5" />
-          <button type="button" onclick="stampPhoto()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">도장 찍어 저장</button>
-        </div>
-        <canvas id="stamp-canvas" class="mt-2 max-w-full hidden"></canvas>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+<div class="bg-white rounded-2xl p-4">
         <h3 class="text-sm font-extrabold text-slate-900 mb-2">📝 회의록 · 월례회의 저장</h3>
         <div class="flex flex-wrap gap-2 text-xs mb-2">
           <input type="date" id="meeting-date" class="border border-slate-300 rounded-lg px-2 py-1.5" />
           <input type="text" id="meeting-title" placeholder="제목 (예: 12월 월례회의)" class="border border-slate-300 rounded-lg px-2 py-1.5 flex-1 min-w-[160px]" />
-          <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">저장</button>
-          <button type="button" onclick="sendMeetingReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">📤 보고용으로 보내기</button>
+          <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">서버저장</button>
+          <button type="button" onclick="saveMeetingA4()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">🖼 이미지 저장</button>
         </div>
         <div id="meeting-attendees" class="flex flex-wrap gap-1.5 mb-2 text-xs"></div>
         <textarea id="meeting-body" rows="4" placeholder="회의 내용" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></textarea>
+        <div id="meeting-a4" class="bg-white mx-auto mb-2" style="width:794px;max-width:100%;min-height:1123px;padding:48px;box-sizing:border-box"></div>
         <div id="extra-meetings" class="mt-2 space-y-1 text-xs"></div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-300 p-4">
-        <h3 class="text-sm font-extrabold text-slate-900 mb-2">🚗 차량 주유 · 주행거리 누적 통계</h3>
-        <div id="extra-vehicle" class="text-xs text-slate-700">집계 중…</div>
       </div>
     </section>
   </main>
@@ -8437,10 +8425,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const app = window.appData || {};
     // 영수증
     const recEl = document.getElementById('extra-receipts');
-    const receipts = (app.transactions || []).filter(t => t && (t.receiptBase64 || t.receiptUrl));
-    recEl.innerHTML = receipts.length ? receipts.map(t =>
-      '<div class="border border-slate-200 rounded-lg p-1.5"><img src="' + (t.receiptBase64 || t.receiptUrl) + '" class="w-full h-24 object-cover rounded" /><div class="mt-1 font-bold">' + (t.date || '') + '</div><div>' + (t.title || t.description || '') + '</div></div>'
-    ).join('') : '<p class="text-slate-500">등록된 영수증 사진이 없습니다. 지출 입력 때 영수증 사진을 올리면 여기 자동으로 모입니다.</p>';
+    const receipts = (app.transactions || []).filter(t => t && (t.receiptBase64 || t.receiptId || t.receiptUrl));
+    if (!receipts.length) {
+      recEl.innerHTML = '<p class="text-slate-500">등록된 영수증 사진이 없습니다.</p>';
+    } else {
+      recEl.innerHTML = '<p class="text-slate-500">영수증 불러오는 중…</p>';
+      const cards = [];
+      for (const t of receipts) {
+        let src = t.receiptBase64 || t.receiptUrl || '';
+        if (!src && t.receiptId && window.loadReceiptImageSeparate) {
+          try { src = await window.loadReceiptImageSeparate(t.receiptId); } catch (e) {}
+        }
+        if (src) cards.push('<div class="border border-slate-200 rounded-lg p-1.5"><img src="' + src + '" class="w-full h-24 object-cover rounded" /><div class="mt-1 font-bold">' + (t.date || '') + '</div><div>' + (t.title || t.description || '') + '</div></div>');
+      }
+      recEl.innerHTML = cards.length ? cards.join('') : '<p class="text-slate-500">영수증을 불러오지 못했습니다.</p>';
+    }
     // 근속
     const tenEl = document.getElementById('extra-tenure');
     const now = new Date();
@@ -8448,7 +8447,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       let years = null;
       if (m.joinDate) years = Math.floor((now - new Date(m.joinDate)) / (365.25 * 24 * 3600 * 1000));
       const grade = years === null ? '가입일 없음' : years >= 20 ? '20년 이상' : years >= 10 ? '10년 이상' : years >= 5 ? '5년 이상' : '5년 미만';
-      return { name: m.name, role: m.role || '대원', years, grade };
+      let remain = '';
+      if (m.joinDate) {
+        const anniv = new Date(m.joinDate); anniv.setFullYear(anniv.getFullYear() + 20);
+        const days = Math.ceil((anniv - now) / (24 * 3600 * 1000));
+        remain = days > 0 ? '20주년까지 ' + Math.floor(days / 365) + '년 ' + (days % 365) + '일 남음' : '20주년 지남';
+      }
+      return { name: m.name, role: m.role || '대원', years, grade, remain };
     }).sort((a, b) => (b.years || -1) - (a.years || -1));
     tenEl.innerHTML = rows.map(r => '<div class="flex justify-between border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span>' + (r.years === null ? '-' : r.years + '년') + ' · ' + r.grade + '</span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
     const attEl = document.getElementById('meeting-attendees');
@@ -8460,7 +8465,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // 회의록 목록 + 차량 통계
     const cloud = window.__patrolCloud;
     const meetEl = document.getElementById('extra-meetings');
-    const vehEl = document.getElementById('extra-vehicle');
+    const vehEl = document.getElementById('extra-vehicle') || { textContent: '', innerHTML: '' };
     if (!cloud) { meetEl.textContent = '서버 연결 대기 중'; vehEl.textContent = '서버 연결 대기 중'; return; }
     try {
       const msnap = await cloud.getDocs(cloud.collection(cloud.db, 'meeting_minutes'));
@@ -8589,5 +8594,37 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     alert('사진을 모두 삭제했습니다.');
   };
 </script>
+
+<script>
+  window.renderMeetingA4 = function renderMeetingA4() {
+    const el = document.getElementById('meeting-a4');
+    if (!el) return;
+    const date = document.getElementById('meeting-date').value || new Date().toISOString().slice(0, 10);
+    const title = document.getElementById('meeting-title').value.trim() || '월례회의';
+    const body = document.getElementById('meeting-body').value.trim();
+    const attendees = Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value);
+    el.innerHTML = '<div style="padding-top:6px;text-align:center">' +
+      (window.LOGO_DATA_URI ? '<img src="' + window.LOGO_DATA_URI + '" style="width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px" />' : '') +
+      '<div style="font-size:13px;font-weight:900;letter-spacing:.3em;color:#b45309">KOREA CITIZENS ON PATROL</div>' +
+      '<div style="font-size:28px;font-weight:900;color:#0a1f38;margin:6px 0">동문자율방범대 ' + title + '</div>' +
+      '<div style="color:#475569;margin-bottom:24px">' + date + '</div></div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><th style="background:#bae6fd;color:#0a1f38;padding:10px;text-align:left">참석 대원 (' + attendees.length + '명)</th></tr>' +
+      '<tr><td style="border:1px solid #cbd5e1;padding:12px;line-height:1.9">' + (attendees.join(', ') || '-') + '</td></tr></table>' +
+      '<table style="width:100%;border-collapse:collapse"><tr><th style="background:#bae6fd;color:#0a1f38;padding:10px;text-align:left">회의 내용</th></tr>' +
+      '<tr><td style="border:1px solid #cbd5e1;padding:12px;white-space:pre-wrap;line-height:1.9;min-height:300px">' + body + '</td></tr></table>';
+  };
+  document.addEventListener('input', e => {
+    if (['meeting-date','meeting-title','meeting-body'].includes(e.target.id) || e.target.classList.contains('meeting-attendee')) window.renderMeetingA4();
+  });
+  window.saveMeetingA4 = async function saveMeetingA4() {
+    window.renderMeetingA4();
+    const el = document.getElementById('meeting-a4');
+    const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    await window.saveCanvasImage(canvas, '동문자율방범대_회의록_' + new Date().toISOString().slice(0,10) + '.png');
+  };
+</script>
+<style>#meeting-a4, header, header * { box-shadow: none !important; text-shadow: none !important; }</style>
+<style>* { box-shadow: none !important; text-shadow: none !important; filter: none !important; } *::before, *::after { box-shadow: none !important; text-shadow: none !important; }</style>
+<style>#section-extra .bg-white, #meeting-a4 { border-top: none !important; border: none !important; box-shadow: none !important; }</style>
 </body>
 </html>
