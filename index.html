@@ -1514,6 +1514,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
         <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
+        <button type="button" onclick="stampPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-slate-800 border-2 border-slate-950 text-white text-sm font-black cursor-pointer">📸 사진 날짜·장소 도장</button>
+        <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 PDF 저장</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
@@ -1857,7 +1859,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <input type="date" id="meeting-date" class="border border-slate-300 rounded-lg px-2 py-1.5" />
           <input type="text" id="meeting-title" placeholder="제목 (예: 12월 월례회의)" class="border border-slate-300 rounded-lg px-2 py-1.5 flex-1 min-w-[160px]" />
           <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">저장</button>
+          <button type="button" onclick="sendMeetingReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">📤 보고용으로 보내기</button>
         </div>
+        <div id="meeting-attendees" class="flex flex-wrap gap-1.5 mb-2 text-xs"></div>
         <textarea id="meeting-body" rows="4" placeholder="회의 내용" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></textarea>
         <div id="extra-meetings" class="mt-2 space-y-1 text-xs"></div>
       </div>
@@ -8453,6 +8457,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       return { name: m.name, role: m.role || '대원', years, grade };
     }).sort((a, b) => (b.years || -1) - (a.years || -1));
     tenEl.innerHTML = rows.map(r => '<div class="flex justify-between border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span>' + (r.years === null ? '-' : r.years + '년') + ' · ' + r.grade + '</span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
+    const attEl = document.getElementById('meeting-attendees');
+    if (attEl && !attEl.children.length) {
+      attEl.innerHTML = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m =>
+        '<label class="inline-flex items-center gap-1 border border-slate-300 rounded-full px-2 py-1 cursor-pointer"><input type="checkbox" class="meeting-attendee" value="' + m.name + '" />' + m.name + '</label>'
+      ).join('');
+    }
     // 회의록 목록 + 차량 통계
     const cloud = window.__patrolCloud;
     const meetEl = document.getElementById('extra-meetings');
@@ -8485,7 +8495,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const title = document.getElementById('meeting-title').value.trim();
     const body = document.getElementById('meeting-body').value.trim();
     if (!title && !body) { alert('제목이나 내용을 입력해 주세요.'); return; }
-    await cloud.setDoc(cloud.doc(cloud.db, 'meeting_minutes', date + '_' + Date.now()), { date, title, body, _updatedAt: Date.now() });
+    await cloud.setDoc(cloud.doc(cloud.db, 'meeting_minutes', date + '_' + Date.now()), { date, title, body, attendees: Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value), _updatedAt: Date.now() });
     document.getElementById('meeting-title').value = '';
     document.getElementById('meeting-body').value = '';
     alert('회의록이 저장됐습니다.');
@@ -8518,6 +8528,71 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }, 'image/png');
     };
     img.src = URL.createObjectURL(input.files[0]);
+  };
+</script>
+
+<script>
+  window.sendMeetingReport = async function sendMeetingReport() {
+    const date = document.getElementById('meeting-date').value || new Date().toISOString().slice(0, 10);
+    const title = document.getElementById('meeting-title').value.trim() || '월례회의';
+    const body = document.getElementById('meeting-body').value.trim();
+    const attendees = Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value);
+    const text = '[동문자율방범대 회의록]\n' + date + ' ' + title + '\n참석자(' + attendees.length + '명): ' + attendees.join(', ') + '\n\n' + body;
+    if (navigator.share) {
+      try { await navigator.share({ title: title, text }); return; } catch (e) {}
+    }
+    try { await navigator.clipboard.writeText(text); alert('회의록이 복사됐습니다. 카톡에 붙여넣어 보내세요.'); }
+    catch (e) { alert(text); }
+  };
+</script>
+
+<script>
+  window.stampPatrolPhotos = async function stampPatrolPhotos() {
+    if (!patrolState.photos || patrolState.photos.length === 0) { alert('먼저 순찰 인증사진을 추가해 주세요.'); return; }
+    const dateStr = patrolState.date || new Date().toISOString().slice(0, 10);
+    const place = (patrolState.selfArea || patrolState.policeArea || '').trim();
+    const text = dateStr + (place ? ' · ' + place : '') + ' · 동문자율방범대';
+    for (const photo of patrolState.photos) {
+      if (!photo.src || photo.stamped) continue;
+      await new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const fs = Math.max(20, Math.round(canvas.width / 30));
+          ctx.font = 'bold ' + fs + 'px sans-serif';
+          const tw = ctx.measureText(text).width;
+          ctx.fillStyle = 'rgba(10,31,56,0.85)';
+          ctx.fillRect(canvas.width - tw - fs, canvas.height - fs * 2, tw + fs * 0.7, fs * 1.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(text, canvas.width - tw - fs * 0.65, canvas.height - fs * 0.95);
+          photo.src = canvas.toDataURL('image/jpeg', 0.88);
+          photo.stamped = true;
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = photo.src;
+      });
+    }
+    renderPhotos();
+    savePatrolState();
+    alert('사진에 날짜·장소 도장을 찍었습니다.');
+  };
+  window.deleteAllPatrolPhotos = async function deleteAllPatrolPhotos() {
+    if (!patrolState.photos || patrolState.photos.length === 0) { alert('삭제할 사진이 없습니다.'); return; }
+    if (!confirm('현재 일지 사진을 모두 삭제할까요?')) return;
+    const cloud = window.__patrolCloud;
+    if (cloud) {
+      for (const photo of patrolState.photos) {
+        if (photo.id) { try { await cloud.deleteDoc(cloud.doc(cloud.db, 'patrol_photos', photo.id)); } catch (e) {} }
+      }
+    }
+    patrolState.photos = [];
+    renderPhotos();
+    savePatrolState();
+    alert('사진을 모두 삭제했습니다.');
   };
 </script>
 </body>
