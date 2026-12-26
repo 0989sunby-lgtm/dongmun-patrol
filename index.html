@@ -733,31 +733,103 @@ Check your Browserslist config to be sure that your targets are set up correctly
   }
 </style>
 <style id="patrol-input-fix">
-  .patrol-sheet input, .patrol-sheet textarea { line-height: 1.5 !important; min-height: 1.6em !important; }
-  .patrol-sheet td, .patrol-sheet th { overflow: visible !important; }
+  .patrol-sheet .patrol-input { width: 100%; box-sizing: border-box; line-height: 1.45; }
+  .patrol-sheet textarea.patrol-input { min-height: 1.6em; }
+  .patrol-sheet #p-date,
+  .patrol-sheet #p-weather,
+  .patrol-sheet #p-odo-start,
+  .patrol-sheet #p-odo-end,
+  .patrol-sheet #p-driver,
+  .patrol-sheet #p-note { width: auto; max-width: 100%; display: inline-block; box-sizing: border-box; }
+  .patrol-sheet #p-odo-start,
+  .patrol-sheet #p-odo-end { width: 64px; }
+  .patrol-sheet #p-driver { width: 120px; }
+  .patrol-sheet #p-note { width: 80%; }
+  .patrol-sheet td, .patrol-sheet th { overflow: visible; word-break: keep-all; vertical-align: middle; }
 </style>
 <style id="patrol-cell-fix">
-  .patrol-sheet table { table-layout: fixed !important; width: 100% !important; }
-  .patrol-sheet td, .patrol-sheet th { height: auto !important; vertical-align: middle !important; word-break: keep-all !important; }
-  .patrol-sheet input { width: 100% !important; box-sizing: border-box !important; }
+  .patrol-sheet table { table-layout: fixed; width: 100%; }
+  .patrol-sheet td, .patrol-sheet th { height: auto; }
+  #patrol-page-1 table.patrol-table tr > th:first-child { word-break: keep-all; }
 </style>
-<style id="patrol-capture-compact">
-  .patrol-capture { padding: 28px 32px !important; min-height: 0 !important; height: auto !important; }
-  .patrol-capture td, .patrol-capture th { padding: 3px 5px !important; font-size: 11.5px !important; }
-  .patrol-capture textarea { height: 44px !important; }
-  .patrol-capture input { font-size: 11.5px !important; }
-  .patrol-capture .sig-cell { height: 52px !important; }
-</style>
-<style id="patrol-overlap-fix">
-  .patrol-sheet input, .patrol-sheet textarea { min-height: 0 !important; height: auto !important; padding: 1px 2px !important; }
-  .patrol-capture input { height: 18px !important; }
-  .patrol-capture textarea { height: 40px !important; }
-</style>
-<style id="patrol-capture-compact2">
-  .patrol-capture { padding: 20px 28px !important; }
-  .patrol-capture td, .patrol-capture th { padding: 2px 5px !important; overflow: hidden !important; }
-  .patrol-capture .sig-cell { height: 40px !important; }
-  .patrol-capture textarea { height: 34px !important; }
+<style id="patrol-capture-clean">
+  .patrol-capture {
+    display: block !important;
+    width: 794px !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 24px 28px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+    color: #000000 !important;
+    font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  }
+  .patrol-capture * { box-sizing: border-box !important; }
+  .patrol-capture.patrol-sheet > table:last-of-type { flex: none !important; }
+  .patrol-capture > div:first-child {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    margin-bottom: 12px !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] > div:first-child > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 240px !important;
+    text-align: center !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] > div:first-child > div:first-child > div {
+    white-space: nowrap !important;
+  }
+  .patrol-capture[data-capture-id="patrol-page-1"] > div:first-child > table {
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    min-width: 0 !important;
+  }
+  .patrol-capture table.patrol-table { table-layout: fixed !important; width: 100% !important; min-width: 0 !important; }
+  .patrol-capture table { table-layout: fixed !important; min-width: 0 !important; }
+  .patrol-capture td, .patrol-capture th {
+    padding: 5px 6px !important;
+    font-size: 11.5px !important;
+    line-height: 1.45 !important;
+    height: auto !important;
+    vertical-align: middle !important;
+    overflow: visible !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+  }
+  .patrol-capture #att-row-sigs td { height: 52px !important; padding: 3px !important; }
+  .patrol-capture #att-row-names td,
+  .patrol-capture #att-row-reasons td { padding: 4px 2px !important; text-align: center !important; }
+  .patrol-capture #att-row-names th,
+  .patrol-capture #att-row-sigs th,
+  .patrol-capture #att-row-reasons th { width: 52px !important; padding: 4px 2px !important; }
+  .patrol-capture .patrol-print-value {
+    display: block;
+    width: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
+    font-size: 11.5px;
+    color: #0f172a;
+    background: transparent;
+    padding: 1px 2px;
+  }
+  .patrol-capture .patrol-print-inline {
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1.35;
+    font-size: 11.5px;
+    color: #0f172a;
+    border-bottom: 1px solid #94a3b8;
+    padding: 0 4px 1px 4px;
+    vertical-align: baseline;
+  }
+  .patrol-capture .patrol-table + .patrol-table { margin-top: -2px !important; }
 </style>
 </head>
 <body class="text-slate-800 pb-16">
@@ -7215,11 +7287,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             const canvas = document.createElement('canvas');
             const maxW = 1024;
             const scale = Math.min(1, maxW / img.width);
-            sigCanvas.width = img.width * scale;
-            sigCanvas.height = img.height * scale;
-            const sigCtx = sigCanvas.getContext('2d');
-            sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
-            resolve(sigCanvas.toDataURL('image/jpeg', 0.72));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
           img.src = e.target.result;
         };
@@ -7338,7 +7410,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       patrolState.result = document.getElementById('p-result').value;
       patrolState.report = document.getElementById('p-report').value;
       patrolState.note = document.getElementById('p-note').value;
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(patrolState)); } catch (e) {}
     }
 
     async function resetPatrolForm() {
@@ -7770,34 +7842,137 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
 
 
+    function replaceControlsWithStaticText(originalRoot, clonedRoot) {
+      const origControls = originalRoot.querySelectorAll('input, textarea, select');
+      const cloneControls = clonedRoot.querySelectorAll('input, textarea, select');
+      const inlineIds = new Set(['p-date', 'p-weather', 'p-odo-start', 'p-odo-end', 'p-driver']);
+
+      origControls.forEach((origEl, i) => {
+        const cloneEl = cloneControls[i];
+        if (!cloneEl || !cloneEl.parentNode) return;
+        const tag = origEl.tagName.toLowerCase();
+        const type = (origEl.getAttribute('type') || '').toLowerCase();
+        if (type === 'file' || type === 'hidden') {
+          cloneEl.remove();
+          return;
+        }
+
+        let text = '';
+        if (tag === 'select') {
+          const opt = origEl.options && origEl.selectedIndex >= 0 ? origEl.options[origEl.selectedIndex] : null;
+          text = opt ? opt.text : (origEl.value || '');
+        } else {
+          text = origEl.value || '';
+        }
+
+        const isInline = inlineIds.has(origEl.id);
+        const isNote = origEl.id === 'p-note';
+        const isTextarea = tag === 'textarea';
+        const cs = window.getComputedStyle(origEl);
+
+        const replacement = document.createElement(isInline || isNote ? 'span' : 'div');
+        replacement.textContent = text ? text : ' ';
+
+        if (isInline) {
+          replacement.className = 'patrol-print-inline';
+          replacement.style.fontWeight = cs.fontWeight || '700';
+          replacement.style.textAlign = cs.textAlign || 'left';
+          if (origEl.id === 'p-odo-start' || origEl.id === 'p-odo-end') {
+            replacement.style.minWidth = '48px';
+            replacement.style.textAlign = 'right';
+          } else if (origEl.id === 'p-driver') {
+            replacement.style.minWidth = '88px';
+          } else if (origEl.id === 'p-date') {
+            replacement.style.minWidth = '96px';
+          } else if (origEl.id === 'p-weather') {
+            replacement.style.minWidth = '44px';
+          }
+        } else if (isNote) {
+          replacement.className = 'patrol-print-inline';
+          replacement.style.minWidth = '75%';
+          replacement.style.whiteSpace = 'pre-wrap';
+          replacement.style.wordBreak = 'break-word';
+          replacement.style.fontWeight = cs.fontWeight || '400';
+        } else {
+          replacement.className = 'patrol-print-value';
+          replacement.style.fontWeight = cs.fontWeight || '400';
+          replacement.style.textAlign = cs.textAlign || 'left';
+          replacement.style.fontSize = origEl.closest('#att-row-reasons') ? '10px' : '11.5px';
+          if (origEl.closest('#att-row-names') || origEl.closest('#att-row-reasons')) {
+            replacement.style.textAlign = 'center';
+            replacement.style.wordBreak = 'keep-all';
+            replacement.style.overflowWrap = 'break-word';
+            replacement.style.padding = '1px 0';
+          }
+          if (isTextarea) {
+            const rows = parseInt(origEl.getAttribute('rows') || '2', 10);
+            const minH = Math.max(rows * 17, 34);
+            replacement.style.minHeight = minH + 'px';
+            replacement.style.textAlign = 'left';
+            replacement.style.padding = '2px 3px';
+          }
+        }
+
+        cloneEl.parentNode.replaceChild(replacement, cloneEl);
+      });
+    }
+
+    function fitCanvasToA4IfNeeded(srcCanvas) {
+      const maxH = Math.round(srcCanvas.width * (297 / 210));
+      if (srcCanvas.height <= maxH) return srcCanvas;
+      const ratio = maxH / srcCanvas.height;
+      const out = document.createElement('canvas');
+      out.width = srcCanvas.width;
+      out.height = maxH;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      const drawW = Math.round(srcCanvas.width * ratio);
+      const drawX = Math.round((out.width - drawW) / 2);
+      ctx.drawImage(srcCanvas, drawX, 0, drawW, out.height);
+      return out;
+    }
+
     async function capturePatrolCanvases() {
       const canvases = [];
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
       for (const id of ['patrol-page-1', 'patrol-page-2']) {
         const el = document.getElementById(id);
         if (!el) continue;
         const holder = document.createElement('div');
-        holder.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;';
+        holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;overflow:visible;';
         const clone = el.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.setAttribute('data-capture-id', id);
+        clone.classList.add('patrol-capture');
         clone.style.width = '794px';
         clone.style.maxWidth = 'none';
         clone.style.margin = '0';
-        clone.classList.add('patrol-capture');
+        clone.style.zoom = '';
+        clone.style.transform = 'none';
+
+        replaceControlsWithStaticText(el, clone);
+        clone.querySelectorAll('.no-print').forEach(node => node.remove());
+
         holder.appendChild(clone);
         document.body.appendChild(holder);
-        const naturalHeight = clone.scrollHeight;
-        if (naturalHeight > 1123) {
-          const s = 1123 / naturalHeight;
-          clone.style.zoom = s;
-          
-          holder.style.height = '1123px';
-          holder.style.overflow = 'hidden';
-        }
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
         try {
-          canvases.push(await html2canvas(holder, {
-            scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
-            windowWidth: 900, scrollX: 0, scrollY: 0,
+          const rawCanvas = await html2canvas(clone, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: 794,
+            windowWidth: 900,
+            scrollX: 0,
+            scrollY: 0,
             ignoreElements: (node) => node.classList && node.classList.contains('no-print')
-          }));
+          });
+          canvases.push(fitCanvasToA4IfNeeded(rawCanvas));
         } finally {
           holder.remove();
         }
@@ -7858,51 +8033,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
       try {
-      if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
-      const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
-      const canvases = [];
-      for (const id of ['patrol-page-1', 'patrol-page-2']) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const holder = document.createElement('div');
-        holder.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#ffffff;z-index:-1;pointer-events:none;';
-        const clone = el.cloneNode(true);
-        clone.style.width = '794px';
-        clone.style.maxWidth = 'none';
-        clone.style.margin = '0';
-        clone.classList.add('patrol-capture');
-        holder.appendChild(clone);
-        document.body.appendChild(holder);
-        const naturalHeight = clone.scrollHeight;
-        if (naturalHeight > 1123) {
-          const s = 1123 / naturalHeight;
-          clone.style.zoom = s;
-          
-          holder.style.height = '1123px';
-          holder.style.overflow = 'hidden';
-        }
-        try {
-          canvases.push(await html2canvas(holder, {
-            scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
-            windowWidth: 900, scrollX: 0, scrollY: 0,
-            ignoreElements: (node) => node.classList && node.classList.contains('no-print')
-          }));
-        } finally {
-          holder.remove();
-        }
-      }
-      if (canvases.length === 0) { alert('저장할 일지가 없습니다.'); return; }
-      const width = Math.max(...canvases.map(c => c.width));
-      const height = canvases.reduce((sum, c) => sum + c.height, 0);
-      const merged = document.createElement('canvas');
-      merged.width = width;
-      merged.height = height;
-      const ctx = merged.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      let y = 0;
-      canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
-      await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
+        if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
+        const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
+        const canvases = await capturePatrolCanvases();
+        if (canvases.length === 0) { alert('저장할 일지가 없습니다.'); return; }
+        const width = Math.max(...canvases.map(c => c.width));
+        const height = canvases.reduce((sum, c) => sum + c.height, 0);
+        const merged = document.createElement('canvas');
+        merged.width = width;
+        merged.height = height;
+        const ctx = merged.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        let y = 0;
+        canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
+        await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
       } catch (e) {
         alert('이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 200));
       } finally {
