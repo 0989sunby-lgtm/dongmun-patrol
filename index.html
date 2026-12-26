@@ -1088,6 +1088,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button type="button" id="main-tab-dues" onclick="switchMainTab('dues')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           💰 회비납부 현황
         </button>
+        <button type="button" id="main-tab-extra" onclick="switchMainTab('extra')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">⭐ 추가 기능</button>
       </div>
       <span class="text-[11px] text-teal-600/80 font-medium">원하시는 항목 버튼을 눌러 펼쳐보세요</span>
     </div>
@@ -1830,6 +1831,40 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
     </section>
 
+    </section>
+
+    <section id="section-extra" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">🧾 지출 영수증 사진 자동 정리</h3>
+        <div id="extra-receipts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">🏅 대원 등급 · 근속연수 자동 계산</h3>
+        <div id="extra-tenure" class="space-y-1 text-xs"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">📸 사진에 날짜 · 장소 도장 찍기</h3>
+        <div class="flex flex-wrap gap-2 items-center text-xs">
+          <input type="file" id="stamp-photo-input" accept="image/*" class="text-xs" />
+          <input type="text" id="stamp-place" placeholder="장소 (예: 부여군청 앞)" class="border border-slate-300 rounded-lg px-2 py-1.5" />
+          <button type="button" onclick="stampPhoto()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">도장 찍어 저장</button>
+        </div>
+        <canvas id="stamp-canvas" class="mt-2 max-w-full hidden"></canvas>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">📝 회의록 · 월례회의 저장</h3>
+        <div class="flex flex-wrap gap-2 text-xs mb-2">
+          <input type="date" id="meeting-date" class="border border-slate-300 rounded-lg px-2 py-1.5" />
+          <input type="text" id="meeting-title" placeholder="제목 (예: 12월 월례회의)" class="border border-slate-300 rounded-lg px-2 py-1.5 flex-1 min-w-[160px]" />
+          <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">저장</button>
+        </div>
+        <textarea id="meeting-body" rows="4" placeholder="회의 내용" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></textarea>
+        <div id="extra-meetings" class="mt-2 space-y-1 text-xs"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">🚗 차량 주유 · 주행거리 누적 통계</h3>
+        <div id="extra-vehicle" class="text-xs text-slate-700">집계 중…</div>
+      </div>
     </section>
   </main>
 
@@ -2929,7 +2964,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function switchMainTab(tab) {
-      const tabs = ['ledger', 'members', 'events', 'attendance', 'patrol', 'dues'];
+      const tabs = ['ledger', 'members', 'events', 'attendance', 'patrol', 'dues', 'extra'];
       const isClosing = window.activeMainTab === tab;
       window.activeMainTab = isClosing ? null : tab;
 
@@ -2961,6 +2996,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (window.activeMainTab === 'members') renderMembersAndNotices();
       if (window.activeMainTab === 'events') renderEventsList();
       if (window.activeMainTab === 'attendance') renderAttendanceSection();
+      if (window.activeMainTab === 'extra' && window.renderExtraFeatures) window.renderExtraFeatures();
     }
 
     function getRegularMembers() {
@@ -3197,6 +3233,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       renderMemberMatrix();
       if (window.activeMainTab === 'members') renderMembersAndNotices();
       if (window.activeMainTab === 'attendance') renderAttendanceSection();
+      if (window.activeMainTab === 'extra' && window.renderExtraFeatures) window.renderExtraFeatures();
     }
 
     function toggleRoleDisplayStyle() {
@@ -8396,5 +8433,92 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .a4-portrait { width: 210mm !important; min-height: 297mm !important; zoom: 1 !important; margin: 0 !important; }
   }
 </style>
+
+<script>
+  window.renderExtraFeatures = async function renderExtraFeatures() {
+    const app = window.appData || {};
+    // 영수증
+    const recEl = document.getElementById('extra-receipts');
+    const receipts = (app.transactions || []).filter(t => t && (t.receiptBase64 || t.receiptUrl));
+    recEl.innerHTML = receipts.length ? receipts.map(t =>
+      '<div class="border border-slate-200 rounded-lg p-1.5"><img src="' + (t.receiptBase64 || t.receiptUrl) + '" class="w-full h-24 object-cover rounded" /><div class="mt-1 font-bold">' + (t.date || '') + '</div><div>' + (t.title || t.description || '') + '</div></div>'
+    ).join('') : '<p class="text-slate-500">등록된 영수증 사진이 없습니다. 지출 입력 때 영수증 사진을 올리면 여기 자동으로 모입니다.</p>';
+    // 근속
+    const tenEl = document.getElementById('extra-tenure');
+    const now = new Date();
+    const rows = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m => {
+      let years = null;
+      if (m.joinDate) years = Math.floor((now - new Date(m.joinDate)) / (365.25 * 24 * 3600 * 1000));
+      const grade = years === null ? '가입일 없음' : years >= 20 ? '20년 이상' : years >= 10 ? '10년 이상' : years >= 5 ? '5년 이상' : '5년 미만';
+      return { name: m.name, role: m.role || '대원', years, grade };
+    }).sort((a, b) => (b.years || -1) - (a.years || -1));
+    tenEl.innerHTML = rows.map(r => '<div class="flex justify-between border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span>' + (r.years === null ? '-' : r.years + '년') + ' · ' + r.grade + '</span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
+    // 회의록 목록 + 차량 통계
+    const cloud = window.__patrolCloud;
+    const meetEl = document.getElementById('extra-meetings');
+    const vehEl = document.getElementById('extra-vehicle');
+    if (!cloud) { meetEl.textContent = '서버 연결 대기 중'; vehEl.textContent = '서버 연결 대기 중'; return; }
+    try {
+      const msnap = await cloud.getDocs(cloud.collection(cloud.db, 'meeting_minutes'));
+      const meetings = [];
+      msnap.forEach(d => meetings.push(d.data()));
+      meetings.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      meetEl.innerHTML = meetings.length ? meetings.map(m => '<div class="border border-slate-200 rounded-lg p-2"><div class="font-extrabold">' + (m.date || '') + ' ' + (m.title || '') + '</div><div class="whitespace-pre-wrap text-slate-600">' + (m.body || '') + '</div></div>').join('') : '<p class="text-slate-500">저장된 회의록이 없습니다.</p>';
+    } catch (e) { meetEl.textContent = '회의록을 불러오지 못했습니다.'; }
+    try {
+      const snap = await cloud.getDocs(cloud.collection(cloud.db, 'patrol_logs'));
+      let days = 0, distance = 0;
+      snap.forEach(d => {
+        if (d.id === 'current') return;
+        const data = d.data() || {};
+        const start = parseFloat(String(data.odoStart || '').replace(/[^0-9.]/g, ''));
+        const end = parseFloat(String(data.odoEnd || '').replace(/[^0-9.]/g, ''));
+        if (!isNaN(start) && !isNaN(end) && end >= start) { days++; distance += end - start; }
+      });
+      vehEl.innerHTML = '주행 기록 <b>' + days + '일</b> · 누적 주행거리 <b>' + distance.toLocaleString() + ' km</b>';
+    } catch (e) { vehEl.textContent = '차량 통계를 불러오지 못했습니다.'; }
+  };
+  window.saveMeeting = async function saveMeeting() {
+    const cloud = window.__patrolCloud;
+    if (!cloud) { alert('서버 연결이 아직 안 됐습니다.'); return; }
+    const date = document.getElementById('meeting-date').value || new Date().toISOString().slice(0, 10);
+    const title = document.getElementById('meeting-title').value.trim();
+    const body = document.getElementById('meeting-body').value.trim();
+    if (!title && !body) { alert('제목이나 내용을 입력해 주세요.'); return; }
+    await cloud.setDoc(cloud.doc(cloud.db, 'meeting_minutes', date + '_' + Date.now()), { date, title, body, _updatedAt: Date.now() });
+    document.getElementById('meeting-title').value = '';
+    document.getElementById('meeting-body').value = '';
+    alert('회의록이 저장됐습니다.');
+    window.renderExtraFeatures();
+  };
+  window.stampPhoto = function stampPhoto() {
+    const input = document.getElementById('stamp-photo-input');
+    const place = document.getElementById('stamp-place').value.trim();
+    if (!input.files || !input.files[0]) { alert('사진을 먼저 골라주세요.'); return; }
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.getElementById('stamp-canvas');
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const text = new Date().toLocaleDateString('ko-KR') + (place ? ' · ' + place : '') + ' · 동문자율방범대';
+      const fs = Math.max(24, Math.round(canvas.width / 28));
+      ctx.font = 'bold ' + fs + 'px sans-serif';
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = 'rgba(10,31,56,0.82)';
+      ctx.fillRect(canvas.width - tw - fs, canvas.height - fs * 2, tw + fs * 0.7, fs * 1.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, canvas.width - tw - fs * 0.65, canvas.height - fs * 0.95);
+      canvas.classList.remove('hidden');
+      canvas.toBlob(blob => {
+        const a = document.createElement('a');
+        a.download = '순찰사진_' + Date.now() + '.png';
+        a.href = URL.createObjectURL(blob);
+        a.click();
+      }, 'image/png');
+    };
+    img.src = URL.createObjectURL(input.files[0]);
+  };
+</script>
 </body>
 </html>
