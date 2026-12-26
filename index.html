@@ -6498,7 +6498,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const prevTransform = area.style.transform;
       const prevWrapW = wrapper ? wrapper.style.width : '';
       const prevWrapH = wrapper ? wrapper.style.height : '';
-      const fileName = `${appData.settings.groupName}_${currentReportMode}_${currentYear}_${currentMonth}.png`;
+      const fileName = `${appData.settings.groupName}_${currentReportMode}_${currentYear}_${currentMonth}_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.png`;
 
       const runCapture = async (skipExternalImages) => {
         return await html2canvas(area, {
@@ -8103,7 +8103,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
         });
         const blob = pdf.output('blob');
-        const fileName = '동문자율방범대_순찰일지_' + dateStr + '.pdf';
+        const fileName = '동문자율방범대_순찰일지_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.pdf';
         let shared = false;
         if (false && navigator.canShare) {
           try {
@@ -8171,7 +8171,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           });
           holder.remove();
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-          files.push(new File([blob], '동문자율방범대_' + label + '_' + dateStr + '.png', { type: 'image/png' }));
+          files.push(new File([blob], '동문자율방범대_' + label + '_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.png', { type: 'image/png' }));
         }
         if (files.length === 0) { alert('저장할 일지가 없습니다.'); return; }
         const isMobile = false;
