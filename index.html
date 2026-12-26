@@ -957,14 +957,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
               <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대</h1>
-              <span id="sync-status" class="inline-flex items-center gap-1 text-[11px] bg-white/20 text-white border border-white/30 px-2.5 py-0.5 rounded-full font-semibold backdrop-blur-xs">
-                ● 실시간 동기화
-              </span>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
         </div>
 
+        <span id="sync-status" class="inline-flex items-center gap-1 text-[11px] bg-white/20 text-white border border-white/30 px-2.5 py-0.5 rounded-full font-semibold backdrop-blur-xs">
+                ● 실시간 동기화
+              </span>
         <button type="button" id="btn-mobile-header-toggle" onclick="toggleMobileHeaderPanel()" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 border border-white/35 text-white text-xs font-extrabold transition cursor-pointer">
           <span id="mobile-header-toggle-label">📂 메뉴 펼치기</span>
         </button>
@@ -7555,6 +7555,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           if (dateStr) await cloud.deleteDoc(cloud.doc(cloud.db, 'patrol_logs', dateStr));
           setPatrolSyncStatus('☁️ ' + dateStr + ' 일지 초기화됨');
           refreshPatrolLogList();
+          computePatrolStats();
         } catch (e) {
           setPatrolSyncStatus('☁️ 초기화 동기화 실패');
         }
@@ -8308,5 +8309,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
   };
 </script>
+<style id="header-one-row">
+  @media (max-width: 640px) {
+    header .flex.flex-wrap.items-center.justify-between { flex-wrap: nowrap !important; }
+    #header-group-name { font-size: 17px !important; white-space: nowrap !important; }
+    #sync-status { font-size: 10px !important; padding: 3px 7px !important; white-space: nowrap !important; }
+    #btn-mobile-header-toggle { font-size: 11px !important; padding: 6px 8px !important; white-space: nowrap !important; }
+  }
+</style>
 </body>
 </html>
