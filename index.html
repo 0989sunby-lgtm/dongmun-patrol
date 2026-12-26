@@ -8113,7 +8113,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const blob = pdf.output('blob');
         const fileName = '동문자율방범대_순찰일지_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.pdf';
         let shared = false;
-        if (false && navigator.canShare) {
+        if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
           try {
             const file = new File([blob], fileName, { type: 'application/pdf' });
             if (navigator.canShare({ files: [file] })) {
