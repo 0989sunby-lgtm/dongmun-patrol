@@ -736,6 +736,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
   .patrol-sheet input, .patrol-sheet textarea { line-height: 1.5 !important; min-height: 1.6em !important; }
   .patrol-sheet td, .patrol-sheet th { overflow: visible !important; }
 </style>
+<style id="patrol-cell-fix">
+  .patrol-sheet table { table-layout: fixed !important; width: 100% !important; }
+  .patrol-sheet td, .patrol-sheet th { height: auto !important; vertical-align: middle !important; word-break: keep-all !important; }
+  .patrol-sheet input { width: 100% !important; box-sizing: border-box !important; }
+</style>
 </head>
 <body class="text-slate-800 pb-16">
 
@@ -7760,8 +7765,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         clone.style.margin = '0';
         holder.appendChild(clone);
         document.body.appendChild(holder);
+        const naturalHeight = clone.scrollHeight;
+        if (naturalHeight > 1123) {
+          const s = 1123 / naturalHeight;
+          clone.style.transform = 'scale(' + s + ')';
+          clone.style.transformOrigin = 'top left';
+          holder.style.height = '1123px';
+          holder.style.overflow = 'hidden';
+        }
         try {
-          canvases.push(await html2canvas(clone, {
+          canvases.push(await html2canvas(holder, {
             scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
             windowWidth: 900, scrollX: 0, scrollY: 0,
             ignoreElements: (node) => node.classList && node.classList.contains('no-print')
@@ -7840,8 +7853,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         clone.style.margin = '0';
         holder.appendChild(clone);
         document.body.appendChild(holder);
+        const naturalHeight = clone.scrollHeight;
+        if (naturalHeight > 1123) {
+          const s = 1123 / naturalHeight;
+          clone.style.transform = 'scale(' + s + ')';
+          clone.style.transformOrigin = 'top left';
+          holder.style.height = '1123px';
+          holder.style.overflow = 'hidden';
+        }
         try {
-          canvases.push(await html2canvas(clone, {
+          canvases.push(await html2canvas(holder, {
             scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
             windowWidth: 900, scrollX: 0, scrollY: 0,
             ignoreElements: (node) => node.classList && node.classList.contains('no-print')
