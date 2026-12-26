@@ -7333,6 +7333,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     async function downloadPatrolImages() {
+      const btn = document.querySelector('button[onclick="downloadPatrolImages()"]');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
+      try {
       if (typeof html2canvas === 'undefined') { alert('이미지 저장 기능을 불러오지 못했습니다.'); return; }
       const dateStr = (document.getElementById('p-date') || {}).value || 'patrol';
       const canvases = [];
@@ -7365,9 +7369,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
       let y = 0;
       canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
       await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '.png');
+      } catch (e) {
+        alert('이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 200));
+      } finally {
+        if (btn) { btn.textContent = prevText; btn.disabled = false; }
+      }
     }
 
     function printPatrol() {
+      try {
       let proxy = document.getElementById('print-proxy-container');
       if (proxy) proxy.remove();
       proxy = document.createElement('div');
@@ -7384,6 +7394,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (proxy && proxy.parentNode) proxy.remove();
         }, 300);
       }, 100);
+      } catch (e) {
+        alert('인쇄를 열 수 없습니다. 일지 이미지 저장을 이용해 주세요.');
+      }
     }
 
 </script>
