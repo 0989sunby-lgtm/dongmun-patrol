@@ -7915,6 +7915,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // 휴대폰 이미지 저장: 공유 시트(갤러리 저장) 우선, 실패 시 다운로드, 마지막으로 새 창 열기
 
     window.saveCanvasImage = async function saveCanvasImage(canvas, fileName) {
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fileName });
+          return 'shared-image';
+        }
+      }
       const pdfName = fileName.replace(/\.png$/i, '.pdf');
       if (window.jspdf) {
         const { jsPDF } = window.jspdf;
@@ -8098,6 +8106,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
 
     async function downloadPatrolPdf() {
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) return downloadPatrolImages();
       const btn = document.querySelector('button[onclick="downloadPatrolPdf()"]');
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = 'PDF 만드는 중…'; btn.disabled = true; }
@@ -8363,6 +8372,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     #mobile-collapsible-top { order: 10 !important; flex-basis: 100% !important; width: 100% !important; }
     #btn-mobile-header-toggle { flex-shrink: 0 !important; }
     #sync-status { flex-shrink: 0 !important; }
+  }
+</style>
+<style id="attendance-select-fit">
+  @media (max-width: 640px) {
+    #select-attendance-event { flex-basis: 100% !important; width: 100% !important; }
+    #attendance-event-meta-badge { flex-basis: 100% !important; white-space: normal !important; word-break: keep-all !important; }
   }
 </style>
 </body>
