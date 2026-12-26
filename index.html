@@ -1758,6 +1758,20 @@
         <h3 class="text-sm font-extrabold text-slate-900 mb-2">🏅 대원 등급 · 근속연수 자동 계산</h3>
         <div id="extra-tenure" class="space-y-1 text-xs"></div>
       </div>
+
+      <div class="bg-white rounded-2xl p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-2">📝 회의록</h3>
+        <div class="flex flex-wrap gap-2 text-xs mb-2">
+          <input type="date" id="meeting-date" class="border border-slate-300 rounded-lg px-2 py-1.5" />
+          <input type="text" id="meeting-title" placeholder="제목 (예: 12월 월례회의)" class="border border-slate-300 rounded-lg px-2 py-1.5 flex-1 min-w-[160px]" />
+          <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">서버저장</button>
+          <button type="button" onclick="saveMeetingA4()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">🖼 이미지 저장</button>
+        </div>
+        <div id="meeting-attendees" class="flex flex-wrap gap-1.5 mb-2 text-xs"></div>
+        <textarea id="meeting-body" rows="4" placeholder="회의 내용" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs mb-2"></textarea>
+        <div id="meeting-a4" class="bg-white mx-auto mb-2" style="width:100%;max-width:794px;padding:24px;box-sizing:border-box;font-size:14px"></div>
+        <div id="extra-meetings" class="mt-2 space-y-1 text-xs"></div>
+      </div>
 </section>
   </main>
 
