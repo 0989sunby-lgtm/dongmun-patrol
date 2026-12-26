@@ -8470,7 +8470,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     try {
       const msnap = await cloud.getDocs(cloud.collection(cloud.db, 'meeting_minutes'));
       const meetings = [];
-      msnap.forEach(d => meetings.push(d.data()));
+      msnap.forEach(d => meetings.push({ ...d.data(), _id: d.id }));
       meetings.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       meetEl.innerHTML = meetings.length ? meetings.map(m => '<div class="border border-slate-200 rounded-lg p-2"><div class="font-extrabold">' + (m.date || '') + ' ' + (m.title || '') + '</div><div class="whitespace-pre-wrap text-slate-600">' + (m.body || '') + '</div></div>').join('') : '<p class="text-slate-500">저장된 회의록이 없습니다.</p>';
     } catch (e) { meetEl.textContent = '회의록을 불러오지 못했습니다.'; }
@@ -8661,6 +8661,31 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   };
   window.addEventListener('resize', () => window.fitMeetingPreview && window.fitMeetingPreview());
   document.addEventListener('input', () => setTimeout(() => window.fitMeetingPreview && window.fitMeetingPreview(), 50));
+</script>
+
+<script>
+  window.deleteMeeting = async function deleteMeeting(id) {
+    if (!confirm('이 회의록을 삭제할까요?')) return;
+    const cloud = window.__patrolCloud;
+    if (!cloud) return;
+    await cloud.deleteDoc(cloud.doc(cloud.db, 'meeting_minutes', id));
+    alert('삭제했습니다.');
+    window.renderExtraFeatures();
+  };
+  window.loadMeeting = async function loadMeeting(id) {
+    const cloud = window.__patrolCloud;
+    if (!cloud) return;
+    const snap = await cloud.getDoc(cloud.doc(cloud.db, 'meeting_minutes', id));
+    if (!snap.exists()) { alert('회의록을 찾지 못했습니다.'); return; }
+    const m = snap.data();
+    document.getElementById('meeting-date').value = m.date || '';
+    document.getElementById('meeting-title').value = m.title || '';
+    document.getElementById('meeting-body').value = m.body || '';
+    document.querySelectorAll('.meeting-attendee').forEach(x => { x.checked = (m.attendees || []).includes(x.value); });
+    if (window.renderMeetingA4) window.renderMeetingA4();
+    if (window.fitMeetingPreview) setTimeout(window.fitMeetingPreview, 50);
+    alert('회의록을 불러왔습니다.');
+  };
 </script>
 </body>
 </html>
