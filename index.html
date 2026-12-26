@@ -540,7 +540,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
     height: 5px !important; bottom: -9px !important;
   }
   #header-group-name { text-transform: uppercase; letter-spacing: .02em; }
-  #header-group-name::before { content: "★ COMMUNITY POLICE PATROL ★" !important; color: #d4af37 !important; }
   #header-logo { border: 2px solid #d4af37 !important; box-shadow: 0 0 0 3px rgba(212,175,55,.35) !important; }
   #sync-status { background: rgba(212,175,55,.16) !important; border-color: #d4af37 !important; color: #fde68a !important; }
   header button { border: 1.5px solid rgba(212,175,55,.75) !important; text-transform: uppercase; letter-spacing: .02em; }
@@ -936,6 +935,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <img id="header-logo" alt="로고" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 object-contain shadow-xs shrink-0" />
           <div>
             <div class="flex items-center gap-2">
+              <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
               <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대</h1>
               <span id="sync-status" class="inline-flex items-center gap-1 text-[11px] bg-white/20 text-white border border-white/30 px-2.5 py-0.5 rounded-full font-semibold backdrop-blur-xs">
                 ● 실시간 동기화
@@ -1050,6 +1050,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <!-- 상단 탭 메뉴 -->
     <div id="main-tabs-bar" class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-teal-100 pb-2">
       <div class="flex flex-wrap gap-2">
+        <button type="button" id="main-tab-patrol" onclick="switchMainTab('patrol')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
+          🚔 순찰 근무일지
+        </button>
         <button type="button" id="main-tab-ledger" onclick="switchMainTab('ledger')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           📒 일반 · 행사 장부 내역 보기
         </button>
@@ -1061,9 +1064,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </button>
         <button type="button" id="main-tab-attendance" onclick="switchMainTab('attendance')" class="px-4 py-2 rounded-xl bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           ✅ 행사·근무 출석
-        </button>
-        <button type="button" id="main-tab-patrol" onclick="switchMainTab('patrol')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
-          🚔 순찰 근무일지
         </button>
         <button type="button" id="main-tab-dues" onclick="switchMainTab('dues')" class="px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer">
           💰 회비납부 현황
@@ -1492,7 +1492,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
-        <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 이미지 공유</button>
+        <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 PDF 저장</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
           <option value="">📁 저장된 일지 선택</option>
@@ -7891,38 +7891,28 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 
     // 휴대폰 이미지 저장: 공유 시트(갤러리 저장) 우선, 실패 시 다운로드, 마지막으로 새 창 열기
+
     window.saveCanvasImage = async function saveCanvasImage(canvas, fileName) {
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      const isMobile = false;
-      if (isMobile && blob && navigator.canShare) {
-        try {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: fileName });
-            return 'shared';
-          }
-        } catch (e) {
-          if (e && e.name === 'AbortError') return 'cancelled';
-        }
-      }
-      try {
-        const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+      const pdfName = fileName.replace(/\.png$/i, '.pdf');
+      if (window.jspdf) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const ratio = Math.min(210 / canvas.width, 297 / canvas.height);
+        const w = canvas.width * ratio;
+        const h = canvas.height * ratio;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, (297 - h) / 2, w, h);
+        const blob = pdf.output('blob');
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.download = fileName;
+        a.download = pdfName;
         a.href = url;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-        return 'downloaded';
-      } catch (e) {
-        const w = window.open('', '_blank');
-        if (w) {
-          w.document.write('<title>' + fileName + '</title><p style="font-family:sans-serif">이미지를 길게 눌러 저장하세요.</p><img style="max-width:100%" src="' + canvas.toDataURL('image/png') + '">');
-          return 'opened';
-        }
-        throw e;
+        return 'pdf';
       }
+      throw new Error('PDF 기능을 불러오지 못했습니다.');
     };
 
 
@@ -8135,7 +8125,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 
     async function downloadPatrolImages() {
-      const btn = document.querySelector('button[onclick="downloadPatrolImages()"]');
+      const btn = document.querySelector('button[onclick="downloadPatrolPdf()"]');
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
       try {
@@ -8171,9 +8161,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           });
           holder.remove();
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-          files.push(new File([blob], '동문자율방범대_' + label + '_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.png', { type: 'image/png' }));
+          files.push(canvas);
         }
         if (files.length === 0) { alert('저장할 일지가 없습니다.'); return; }
+        const width = Math.max(...files.map(c => c.width));
+        const height = files.reduce((sum, c) => sum + c.height, 0);
+        const merged = document.createElement('canvas');
+        merged.width = width;
+        merged.height = height;
+        const mctx = merged.getContext('2d');
+        mctx.fillStyle = '#ffffff';
+        mctx.fillRect(0, 0, width, height);
+        let my = 0;
+        files.forEach(c => { mctx.drawImage(c, 0, my); my += c.height; });
+        await window.saveCanvasImage(merged, '동문자율방범대_순찰일지_' + dateStr + '_' + new Date().toTimeString().slice(0,8).replace(/:/g,'') + '.png');
+        return;
         const isMobile = false;
         let shared = false;
         if (isMobile && navigator.canShare && navigator.canShare({ files })) {
@@ -8227,6 +8229,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
     }
 
+</script>
+
+<script>
+  (function enablePatrolInputs() {
+    const enable = () => {
+      document.querySelectorAll('#section-patrol input, #section-patrol textarea, #section-patrol select, #section-patrol button').forEach(el => {
+        el.disabled = false;
+        el.removeAttribute('readonly');
+      });
+    };
+    enable();
+    setInterval(enable, 2000);
+  })();
 </script>
 </body>
 </html>
