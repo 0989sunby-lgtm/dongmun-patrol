@@ -7915,13 +7915,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // 휴대폰 이미지 저장: 공유 시트(갤러리 저장) 우선, 실패 시 다운로드, 마지막으로 새 창 열기
 
     window.saveCanvasImage = async function saveCanvasImage(canvas, fileName) {
-      if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        const file = new File([blob], fileName, { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: fileName });
-          return 'shared-image';
-        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = fileName;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+        return 'downloaded-image';
       }
       const pdfName = fileName.replace(/\.png$/i, '.pdf');
       if (window.jspdf) {
