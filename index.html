@@ -7700,7 +7700,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // 휴대폰 이미지 저장: 공유 시트(갤러리 저장) 우선, 실패 시 다운로드, 마지막으로 새 창 열기
     window.saveCanvasImage = async function saveCanvasImage(canvas, fileName) {
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      if (blob && navigator.canShare) {
+      const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+      if (isMobile && blob && navigator.canShare) {
         try {
           const file = new File([blob], fileName, { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
@@ -7786,7 +7787,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const blob = pdf.output('blob');
         const fileName = '동문자율방범대_순찰일지_' + dateStr + '.pdf';
         let shared = false;
-        if (navigator.canShare) {
+        if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
           try {
             const file = new File([blob], fileName, { type: 'application/pdf' });
             if (navigator.canShare({ files: [file] })) {
