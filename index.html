@@ -230,11 +230,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
     box-shadow: 0 10px 30px rgba(79,70,229,.35) !important;
   }
   #header-group-name { letter-spacing: -.02em; }
-  #header-group-name::before {
-    content: "PATROL MANAGEMENT";
-    display: block; font-size: 9px; font-weight: 800;
-    letter-spacing: .32em; color: #a5b4fc; margin-bottom: 2px;
-  }
   header button { border-radius: 12px !important; }
   header button[class*="bg-white"], header button[class*="bg-sky-100"],
   header button[class*="bg-emerald-100"], header button[class*="bg-teal-100"],
@@ -404,9 +399,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
     content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 6px;
     background: repeating-linear-gradient(45deg, #facc15 0 18px, #0b2a4a 18px 36px);
     opacity: .9; pointer-events: none;
-  }
-  #header-group-name::before {
-    content: "COMMUNITY SAFETY PATROL" !important; color: #facc15 !important;
   }
   #sync-status { background: rgba(250,204,21,.18) !important; border-color: rgba(250,204,21,.6) !important; color: #fde68a !important; }
   header button[class*="bg-white"], header button[class*="bg-sky-100"],
@@ -924,6 +916,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
     line-height: 1.2 !important;
   }
 </style>
+<style id="theme-police">
+  body { background: #e8edf5 !important; }
+  header { background: linear-gradient(135deg, #020617 0%, #0a1f38 55%, #12325c 100%) !important; border-top: 6px solid transparent !important; border-image: linear-gradient(90deg, #dc2626 0 50%, #2563eb 50% 100%) 1 !important; }
+  header::after { background: repeating-linear-gradient(45deg, #d4af37 0 16px, #020617 16px 32px) !important; }
+  #main-tabs-bar button { border-color: #12325c !important; border-radius: 6px !important; }
+  button[class*="bg-slate-800"], button[class*="bg-teal-600"] { background: #0a1f38 !important; }
+  .patrol-table { border-color: #020617 !important; }
+  .patrol-table th { background: #dbeafe !important; color: #0a1f38 !important; }
+</style>
+<style id="no-shadow">
+  * { box-shadow: none !important; text-shadow: none !important; }
+</style>
+<style id="report-nowrap">
+  .a4-portrait th { white-space: nowrap !important; }
+  .a4-portrait td { word-break: keep-all !important; overflow-wrap: normal !important; }
+</style>
+<style id="report-title-fix">
+  .a4-portrait h1 { font-size: 25px !important; white-space: nowrap !important; word-break: keep-all !important; }
+  .a4-portrait h2 { word-break: keep-all !important; }
+</style>
+<style id="print-fit-one-page">
+  @media print {
+    .a4-portrait { zoom: 0.88 !important; }
+  }
+</style>
 </head>
 <body class="text-slate-800 pb-16">
 
@@ -941,7 +958,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 ● 실시간 동기화
               </span>
             </div>
-            <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원·지원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
+            <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
         </div>
 
@@ -963,7 +980,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <div id="mobile-collapsible-actions" class="hidden sm:flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/20">
         <button type="button" onclick="openA4Modal('monthly')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-teal-800 text-xs font-extrabold shadow-xs transition cursor-pointer">
-          📄 A4 결산서
+          📄 월간 결산서
         </button>
         <button type="button" onclick="openA4Modal('event')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-white text-sky-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
           🎪 행사별 결산서
@@ -1030,11 +1047,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-100">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
-          <span id="label-month-donation">당월 후원·지원금</span>
+          <span id="label-month-donation">당월 후원금</span>
           <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold">★</span>
         </div>
         <p id="card-month-donation" class="text-xl sm:text-2xl font-extrabold text-amber-500 mt-2">₩0</p>
-        <p id="card-donation-count" class="text-[11px] text-slate-500 mt-1">후원·지원 0건 접수</p>
+        <p id="card-donation-count" class="text-[11px] text-slate-500 mt-1">후원 0건 접수</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-rose-100">
@@ -1076,7 +1093,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <section id="section-ledger" class="no-print hidden space-y-4">
       <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 후원·지원 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 후원 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
           <span class="text-xs text-slate-500">입력 후 등록하면 해당 월 입출금 장부에 즉시 반영됩니다.</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
@@ -1088,7 +1105,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <label class="block text-slate-500 font-semibold mb-1">수입/지출 구분</label>
             <select id="tx-type" onchange="updateTxTitleLabelByType()" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold">
               <option value="expense">지출 (-)</option>
-              <option value="donation">후원·지원 (+)</option>
+              <option value="donation">후원 (+)</option>
               <option value="dues">기타회비 (+)</option>
             </select>
           </div>
@@ -1153,7 +1170,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div class="flex items-center gap-1 bg-teal-100/70 p-1 rounded-lg text-xs font-semibold">
               <button type="button" onclick="setLedgerFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs cursor-pointer">전체</button>
               <button type="button" onclick="setLedgerFilter('dues')" id="filter-dues" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">회비</button>
-              <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">후원·지원</button>
+              <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">후원</button>
               <button type="button" onclick="setLedgerFilter('expense')" id="filter-expense" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">지출</button>
             </div>
 
@@ -1479,7 +1496,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <th class="py-2.5 px-3 w-40">성명 / 직책</th>
                 <th class="py-2.5 px-3 w-32">연락처</th>
                 <th class="py-2.5 px-3 text-center w-60">참석 여부 (정기대원 전용)</th>
-                <th class="py-2.5 px-3 min-w-[240px]">비고 / 메모 (예: 늦참, 차량지원)</th>
+                <th class="py-2.5 px-3 min-w-[240px]">비고 / 메모 (예: 늦참, 차량)</th>
               </tr>
             </thead>
             <tbody id="attendance-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1492,6 +1509,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
+        <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 PDF 저장</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
@@ -1935,7 +1953,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <label class="block font-bold text-slate-600 mb-1">수입/지출 구분</label>
           <select id="edit-tx-type" onchange="updateEditTxTitleLabelByType()" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold">
             <option value="expense">지출 (-)</option>
-            <option value="donation">후원·지원 (+)</option>
+            <option value="donation">후원 (+)</option>
             <option value="dues">기타회비 (+)</option>
           </select>
         </div>
@@ -2252,7 +2270,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         monthlyCarryovers: {},
         bankAccount: '농협 351-0000-0000-00 (예금주: 김진국)',
         adminPin: DEFAULT_ADMIN_PIN,
-        reportFooter: '위와 같이 당월 회비 및 후원·지원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
+        reportFooter: '위와 같이 당월 회비 및 후원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
         stampText: '재무/확인'
       },
       members: [
@@ -2456,7 +2474,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           monthlyCarryovers: {},
           bankAccount: '농협 351-0000-0000-00 (예금주: 김진국)',
           adminPin: '2636',
-          reportFooter: '위와 같이 당월 회비 및 후원·지원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
+          reportFooter: '위와 같이 당월 회비 및 후원·지출 결산 내역을 대원 여러분께 투명하게 보고드립니다.',
           stampText: '재무/확인'
         },
         members: [],
@@ -2526,7 +2544,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function replaceLegacyTerm(str) {
-      return String(str || '').replace(/찬조금/g, '후원·지원금').replace(/찬조/g, '후원·지원');
+      return String(str || '').replace(/찬조금/g, '후원금').replace(/찬조/g, '후원');
     }
 
     function formatShortDate(iso) {
@@ -2608,7 +2626,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         lbl.textContent = '지출 항목 / 내용';
         inp.placeholder = '예: 간식비, 현수막 제작';
       } else if (type === 'donation') {
-        lbl.textContent = '후원·지원자 / 기관';
+        lbl.textContent = '후원자 / 기관';
         inp.placeholder = '예: 홍길동 / 자문위원단';
       } else {
         lbl.textContent = '입금자 / 항목';
@@ -2620,12 +2638,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const type = document.getElementById('edit-tx-type')?.value || 'expense';
       const lbl = document.getElementById('edit-tx-title-label');
       if (!lbl) return;
-      lbl.textContent = type === 'expense' ? '지출 항목 / 내용 *' : (type === 'donation' ? '후원·지원자 / 기관 *' : '입금자 / 항목 *');
+      lbl.textContent = type === 'expense' ? '지출 항목 / 내용 *' : (type === 'donation' ? '후원자 / 기관 *' : '입금자 / 항목 *');
     }
 
     function getEventTxPlaceholder(type) {
       if (type === 'expense') return '지출 항목 (예: 현수막, 식대) *';
-      if (type === 'donation') return '후원·지원자 성함/단체 *';
+      if (type === 'donation') return '후원자 성함/단체 *';
       return '입금 항목/성함 *';
     }
 
@@ -3067,7 +3085,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       );
 
       document.getElementById('label-month-dues').textContent = `${currentMonth}월 정기회비`;
-      document.getElementById('label-month-donation').textContent = `${currentMonth}월 후원·지원금`;
+      document.getElementById('label-month-donation').textContent = `${currentMonth}월 후원금`;
       document.getElementById('label-month-expense').textContent = `${currentMonth}월 총 지출`;
 
       document.getElementById('card-total-balance').textContent = formatKRW(summary.currBalance);
@@ -3081,7 +3099,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('card-dues-rate').textContent = `완납 ${paidCnt}명 / ${totalMembers}명 (${rate}%)`;
 
       document.getElementById('card-month-donation').textContent = formatKRW(summary.monthDonation);
-      document.getElementById('card-donation-count').textContent = `후원·지원 ${summary.donationCount}건 접수`;
+      document.getElementById('card-donation-count').textContent = `후원 ${summary.donationCount}건 접수`;
       document.getElementById('card-month-expense').textContent = formatKRW(summary.monthExpense);
       document.getElementById('card-expense-count').textContent = `지출 ${summary.expenseCount}건 집행`;
 
@@ -4104,7 +4122,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </td>
             <td class="py-2.5 px-3">
               ${isAdmin
-                ? `<input type="text" value="${String(memo).replace(/"/g, '&quot;')}" onchange="setMemberAttendanceMemo('${member.id}', this.value)" placeholder="비고 입력 (예: 늦참, 차량지원)" class="w-full rounded-lg border border-slate-200 focus:border-emerald-500 bg-white px-2.5 py-1.5 text-xs focus:outline-none" />`
+                ? `<input type="text" value="${String(memo).replace(/"/g, '&quot;')}" onchange="setMemberAttendanceMemo('${member.id}', this.value)" placeholder="비고 입력 (예: 늦참, 차량)" class="w-full rounded-lg border border-slate-200 focus:border-emerald-500 bg-white px-2.5 py-1.5 text-xs focus:outline-none" />`
                 : `<span class="text-xs text-slate-600">${memo || '<span class="text-slate-300">-</span>'}</span>`}
             </td>
           </tr>
@@ -4556,7 +4574,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       tbody.innerHTML = filtered.map(tx => {
         const isExp = isExpenseTx(tx);
-        const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '정기회비'));
+        const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원' : '정기회비'));
         const catLabel = replaceLegacyTerm(rawCat);
         const badge = isExp
           ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${catLabel}</span>`
@@ -5119,13 +5137,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const incomeLines = fin.incomeTxs.length > 0
         ? fin.incomeTxs.map(tx => {
-            const rawCat = tx.category || (tx.type === 'donation' ? '후원·지원' : '수입');
+            const rawCat = tx.category || (tx.type === 'donation' ? '후원' : '수입');
             const label = isSameEventName(rawCat, ev.title)
-              ? (tx.type === 'donation' ? '후원·지원' : '수입')
+              ? (tx.type === 'donation' ? '후원' : '수입')
               : replaceLegacyTerm(rawCat);
             return `• ${tx.date} [${label}] ${tx.title}: +${formatKRW(tx.amount)}`;
           }).join('\n')
-        : '• 접수된 수입/후원·지원 없음';
+        : '• 접수된 수입/후원 없음';
 
       const expenseLines = fin.expenseTxs.length > 0
         ? fin.expenseTxs.map(tx => `• ${tx.date} ${tx.title}: -${formatKRW(tx.amount)}`).join('\n')
@@ -5135,10 +5153,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         `• 일자: ${ev.date || '미정'}\n` +
         (ev.memo ? `• 내용: ${ev.memo}\n` : '') +
         `• 책정 예산: ${formatKRW(fin.budget)}\n` +
-        `• 총 수입(후원·지원 등): +${formatKRW(fin.evIncome)}\n` +
+        `• 총 수입(후원 등): +${formatKRW(fin.evIncome)}\n` +
         `• 총 지출: -${formatKRW(fin.evExpense)}\n` +
         `• 정산 차액(수입-지출): ${fin.net >= 0 ? '+' : ''}${formatKRW(fin.net)}\n\n` +
-        `[수입 · 후원·지원 내역 (${fin.incomeTxs.length}건)]\n${incomeLines}\n\n` +
+        `[수입 · 후원 내역 (${fin.incomeTxs.length}건)]\n${incomeLines}\n\n` +
         `[지출 내역 (${fin.expenseTxs.length}건)]\n${expenseLines}\n\n` +
         `투명하게 정산 보고드립니다. 협조해 주신 모든 분들께 감사드립니다!`;
 
@@ -5220,9 +5238,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const txRowsHtml = fin.evTxs.length > 0
           ? fin.evTxs.map(tx => {
               const isExp = isExpenseTx(tx);
-              const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '기타수입'));
+              const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원' : '기타수입'));
               const catLabel = isSameEventName(rawCat, ev.title)
-                ? (isExp ? '행사지출' : (tx.type === 'donation' ? '후원·지원' : '행사수입'))
+                ? (isExp ? '행사지출' : (tx.type === 'donation' ? '후원' : '행사수입'))
                 : replaceLegacyTerm(rawCat);
 
               const badge = isExp
@@ -5263,7 +5281,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="text-xs text-slate-500 mt-0.5">${ev.date || '일정 미정'} · ${ev.memo || '메모 없음'}</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">📄 A4 결산서</button>
+                <button type="button" onclick="openEventReportDirect('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">📄 월간 결산서</button>
                 <button type="button" onclick="copyEventKakaoSummary('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold cursor-pointer">💬 카톡 보고</button>
                 <button type="button" onclick="openEditEventModal('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold cursor-pointer">✎ 수정</button>
                 <button type="button" onclick="deleteEvent('${ev.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">삭제</button>
@@ -5276,7 +5294,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="font-extrabold text-slate-900 mt-0.5">${formatKRW(fin.budget)}</p>
               </div>
               <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
-                <p class="text-emerald-700 font-medium">수입·후원·지원</p>
+                <p class="text-emerald-700 font-medium">수입·후원</p>
                 <p class="font-extrabold text-emerald-700 mt-0.5">+${formatKRW(fin.evIncome)}</p>
               </div>
               <div class="bg-rose-50 rounded-xl p-2.5 border border-rose-100">
@@ -5322,7 +5340,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <div class="sm:col-span-2">
                     <select id="ev-tx-type-${ev.id}" onchange="updateEventTxPlaceholderByType('${ev.id}')" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
                       <option value="expense">지출 (-)</option>
-                      <option value="donation">후원·지원 (+)</option>
+                      <option value="donation">후원 (+)</option>
                       <option value="dues">기타수입 (+)</option>
                     </select>
                   </div>
@@ -5930,7 +5948,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
             const tx = item.tx;
             const isExp = isExpenseTx(tx);
-            const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '정기회비'));
+            const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원' : '정기회비'));
             const catLabel = replaceLegacyTerm(rawCat);
             return `
               <tr class="border-b border-slate-200 text-xs">
@@ -5990,7 +6008,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <img src="${window.LOGO_DATA_URI}" onerror="this.style.display='none'" alt="로고" class="w-16 h-16 object-contain shrink-0" />
                 <div>
                   <p class="text-xs font-extrabold tracking-widest text-teal-700 uppercase">${appData.settings.groupName}</p>
-                  <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">${currentYear}년 ${currentMonth}월 회비 · 후원·지원 결산 보고서</h1>
+                  <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">${currentYear}년 ${currentMonth}월 월간 결산서</h1>
                 </div>
               </div>
               <div class="text-right text-xs text-slate-500">
@@ -6005,7 +6023,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="text-sm font-extrabold text-slate-900 mt-1">${formatKRW(summary.prevBalance)}</p>
               </div>
               <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3">
-                <p class="text-emerald-700 font-medium">당월 총 수입 (회비+후원·지원)</p>
+                <p class="text-emerald-700 font-medium">당월 총 수입 (회비+후원)</p>
                 <p class="text-sm font-extrabold text-emerald-700 mt-1">+${formatKRW(summary.monthDues + summary.monthDonation)}</p>
               </div>
               <div class="border border-rose-200 bg-rose-50 rounded-xl p-3">
@@ -6019,7 +6037,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
 
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${displayItems.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원·지원금: ${formatKRW(summary.monthDonation)}${eventSummaries.length > 0 ? ` · 특별행사 ${eventSummaries.length}건 요약` : ''})</h2>
+              <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${displayItems.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원금: ${formatKRW(summary.monthDonation)}${eventSummaries.length > 0 ? ` · 특별행사 ${eventSummaries.length}건 요약` : ''})</h2>
               ${renderReportReorderHintBar(monthlyReportKey, monthlyHasSameDateDup)}
               <table class="w-full border-collapse border-t-2 border-b-2 border-teal-800">
                 <thead>
@@ -6090,9 +6108,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             const posInfo = eventMeta.pos.get(itemKey) || { indexInDate: 0 };
             const reorderCtrl = renderSameDateReorderControls(eventReportKey, itemDate, itemKey, posInfo.indexInDate, grpKeys);
             const isExp = isExpenseTx(tx);
-            const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원·지원' : '수입'));
+            const rawCat = tx.category || (isExp ? '지출' : (tx.type === 'donation' ? '후원' : '수입'));
             const catLabel = isSameEventName(rawCat, ev.title)
-              ? (isExp ? '행사지출' : (tx.type === 'donation' ? '후원·지원' : '행사수입'))
+              ? (isExp ? '행사지출' : (tx.type === 'donation' ? '후원' : '행사수입'))
               : replaceLegacyTerm(rawCat);
             return `
               <tr class="border-b border-slate-200 text-xs">
@@ -6133,7 +6151,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="text-sm font-extrabold text-slate-900 mt-1">${formatKRW(fin.budget)}</p>
               </div>
               <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3">
-                <p class="text-emerald-700 font-medium">행사 수입·후원·지원</p>
+                <p class="text-emerald-700 font-medium">행사 수입·후원</p>
                 <p class="text-sm font-extrabold text-emerald-700 mt-1">+${formatKRW(fin.evIncome)}</p>
               </div>
               <div class="border border-rose-200 bg-rose-50 rounded-xl p-3">
@@ -6207,7 +6225,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const donationRows = yearDonations.length > 0
         ? yearDonations.map(tx => `<span class="inline-block mr-3 mb-1">• ${tx.date.slice(5)} ${tx.title} (+${formatKRW(tx.amount)})</span>`).join('')
-        : '해당 연도에 등록된 후원·지원금 내역이 없습니다.';
+        : '해당 연도에 등록된 후원금 내역이 없습니다.';
 
       return `
         <div class="flex flex-col justify-between min-h-[1000px] space-y-6">
@@ -6232,7 +6250,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="text-sm font-extrabold text-emerald-700 mt-1">${formatKRW(yearlyDuesTotal)}</p>
               </div>
               <div class="border border-amber-200 bg-amber-50 rounded-xl p-3">
-                <p class="text-amber-700 font-medium">연간 후원·지원금</p>
+                <p class="text-amber-700 font-medium">연간 후원금</p>
                 <p class="text-sm font-extrabold text-amber-600 mt-1">${formatKRW(yearlyDonationTotal)}</p>
               </div>
               <div class="border border-rose-200 bg-rose-50 rounded-xl p-3">
@@ -6252,7 +6270,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <tr class="bg-indigo-900 text-white text-xs">
                     <th class="py-2 px-2 text-center w-16">월</th>
                     <th class="py-2 px-2 text-right">정기회비</th>
-                    <th class="py-2 px-2 text-right">후원·지원금</th>
+                    <th class="py-2 px-2 text-right">후원금</th>
                     <th class="py-2 px-2 text-right">수입 합계</th>
                     <th class="py-2 px-2 text-right">지출 합계</th>
                     <th class="py-2 px-2 text-right">월말 누적잔액</th>
@@ -6263,13 +6281,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
 
             <div class="border border-slate-300 rounded-xl p-3.5 text-xs bg-slate-50/70 space-y-1">
-              <p class="font-extrabold text-slate-900">2. ${currentYear}년 주요 후원·지원금 접수 내역 (${yearDonations.length}건)</p>
+              <p class="font-extrabold text-slate-900">2. ${currentYear}년 주요 후원금 접수 내역 (${yearDonations.length}건)</p>
               <p class="text-slate-700 leading-relaxed">${donationRows}</p>
             </div>
           </div>
 
           <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
-            <p class="font-bold text-slate-800">위와 같이 ${currentYear}년 연간 종합 회비 · 후원·지원 · 지출 결산 내역을 보고드립니다.</p>
+            <p class="font-bold text-slate-800">위와 같이 ${currentYear}년 연간 종합 회비 · 후원 · 지출 결산 내역을 보고드립니다.</p>
             ${renderReportStampHTML()}
           </div>
         </div>
@@ -6635,7 +6653,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const text = `[${appData.settings.groupName} ${currentYear}년 ${currentMonth}월 결산 보고]\n\n` +
         `• 전월 이월금: ${formatKRW(summary.prevBalance)}\n` +
         `• 당월 정기회비: +${formatKRW(summary.monthDues)}\n` +
-        `• 당월 후원·지원금: +${formatKRW(summary.monthDonation)}\n` +
+        `• 당월 후원금: +${formatKRW(summary.monthDonation)}\n` +
         `• 당월 총 지출: -${formatKRW(summary.monthExpense)}\n` +
         `• 최종 누적 잔액: ${formatKRW(summary.currBalance)}\n\n` +
         `투명하게 관리하고 있습니다. 감사합니다!`;
@@ -8242,6 +8260,50 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     enable();
     setInterval(enable, 2000);
   })();
+</script>
+<style id="report-light-gray-final">
+  .a4-portrait table thead tr th { background: #e5e7eb !important; background-color: #e5e7eb !important; color: #000000 !important; }
+  .a4-portrait div.print-balance-card { background: #e5e7eb !important; background-color: #e5e7eb !important; color: #000000 !important; border: none !important; }
+  .a4-portrait div.print-balance-card p { color: #000000 !important; background: transparent !important; }
+</style>
+<style id="unified-design">
+  header { background: linear-gradient(135deg, #020617, #0a1f38 60%, #12325c) !important; }
+  .a4-portrait table thead tr th { background: #0a1f38 !important; background-color: #0a1f38 !important; color: #ffffff !important; }
+  .a4-portrait div.print-balance-card { background: #0a1f38 !important; background-color: #0a1f38 !important; color: #ffffff !important; }
+  .a4-portrait div.print-balance-card p { color: #ffffff !important; }
+  .patrol-table th { background: #dbeafe !important; color: #0a1f38 !important; }
+  @media print {
+    .a4-portrait table thead tr th, .a4-portrait div.print-balance-card { background: #e5e7eb !important; background-color: #e5e7eb !important; color: #000000 !important; }
+    .a4-portrait div.print-balance-card p { color: #000000 !important; }
+  }
+</style>
+
+<script>
+  window.deletePrevYearPhotos = async function deletePrevYearPhotos() {
+    const cloud = window.__patrolCloud;
+    if (!cloud) { alert('서버 연결이 아직 안 됐습니다. 잠시 후 다시 눌러주세요.'); return; }
+    const prevYear = new Date().getFullYear() - 1;
+    if (!confirm(prevYear + '년 순찰 사진을 모두 지울까요? 일지 내용은 남고 사진만 지워집니다.')) return;
+    try {
+      const snap = await cloud.getDocs(cloud.collection(cloud.db, 'patrol_logs'));
+      let deleted = 0;
+      for (const d of snap.docs) {
+        const data = d.data() || {};
+        const dateStr = data.date || d.id;
+        if (!dateStr || !dateStr.startsWith(String(prevYear))) continue;
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+        for (const ph of photos) {
+          if (ph && ph.id) { await cloud.deleteDoc(cloud.doc(cloud.db, 'patrol_photos', ph.id)); deleted++; }
+        }
+        if (photos.length) {
+          await cloud.setDoc(cloud.doc(cloud.db, 'patrol_logs', d.id), { ...data, photos: [] });
+        }
+      }
+      alert(prevYear + '년 사진 ' + deleted + '장을 지웠습니다.');
+    } catch (e) {
+      alert('사진 삭제 오류: ' + (e && e.message ? e.message : e));
+    }
+  };
 </script>
 </body>
 </html>
