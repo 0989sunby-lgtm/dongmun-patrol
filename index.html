@@ -1144,7 +1144,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="ledger-list-title" class="text-base sm:text-lg font-extrabold text-slate-900">당월 입출금 내역</h3>
-            <p id="ledger-search-scope-label" class="text-xs text-slate-500 mt-0.5">기준: 당월(2026년 12월) 입출금 내역만 표시 · 1년치 일시납 시 각 해당 월에 자동 표시</p>
+            <p id="ledger-search-scope-label" class="text-xs text-slate-500 mt-0.5">기준: 당월(2026년 12월) 입출금 내역만 표시 · 1년일시납 시 각 해당 월에 자동 표시</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="ledger-count-badge" class="text-xs text-teal-800 bg-teal-50 px-2.5 py-1.5 rounded-lg font-bold">총 0건</span>
@@ -1940,7 +1940,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <div class="rounded-xl bg-teal-50/70 border border-teal-200 p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="font-extrabold text-teal-950">📦 납부 월 범위 (1년치·여러 달치 일시납)</span>
+          <span class="font-extrabold text-teal-950">📦 납부 월 범위 (1년일시납·여러 달치)</span>
           <button type="button" onclick="setFullYearDuesRange()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer">
             1~12월 일괄 선택
           </button>
@@ -1956,7 +1956,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         </div>
         <p id="dues-modal-range-summary" class="text-[11px] font-extrabold text-emerald-700"></p>
-        <p class="text-[10.5px] text-slate-500">※ 1년치 일시납 시 1월 장부에는 1월분, 2월 장부에는 2월분이 각각 해당 월에 자동 표시됩니다.</p>
+        <p class="text-[10.5px] text-slate-500">※ 1년일시납 시 1월 장부에는 1월분, 2월 장부에는 2월분이 각각 해당 월에 자동 표시됩니다.</p>
       </div>
 
       <div>
@@ -3074,7 +3074,34 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
       });
 
+      const allDedupTxs = deduplicateTransactionsById(appData.transactions || []);
+      let prepaidBankTotal = 0;
+      let prepaidCount = 0;
+      const prepaidMemberSet = new Set();
+      let prepaidMinYM = '';
+      let prepaidMaxYM = '';
+
+      allDedupTxs.forEach(tx => {
+        if (!tx || tx.type !== 'dues' || !tx.payKey) return;
+        const payKey = String(tx.payKey);
+        if (!/^\d{4}-\d{2}$/.test(payKey)) return;
+        const txDateYM = tx.date ? String(tx.date).slice(0, 7) : '';
+        if (!/^\d{4}-\d{2}$/.test(txDateYM)) return;
+        if (txDateYM <= ymPrefix && payKey > ymPrefix) {
+          const pYear = Number(payKey.slice(0, 4));
+          const pMonth = Number(payKey.slice(5, 7));
+          if (tx.memberId && isDuesWrittenOff(tx.memberId, pYear, pMonth)) return;
+          const amt = parseAmount(tx.amount);
+          prepaidBankTotal += amt;
+          prepaidCount += 1;
+          if (tx.memberId || tx.title) prepaidMemberSet.add(tx.memberId || tx.title);
+          if (!prepaidMinYM || payKey < prepaidMinYM) prepaidMinYM = payKey;
+          if (!prepaidMaxYM || payKey > prepaidMaxYM) prepaidMaxYM = payKey;
+        }
+      });
+
       const currBalance = prevBalance + monthDues + monthDonation - monthExpense;
+      const bankBalance = currBalance + prepaidBankTotal;
       return {
         prevBalance,
         hasCustomCarry,
@@ -3082,6 +3109,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         monthDonation,
         monthExpense,
         currBalance,
+        prepaidBankTotal,
+        prepaidCount,
+        prepaidMemberCount: prepaidMemberSet.size,
+        prepaidMinYM,
+        prepaidMaxYM,
+        bankBalance,
         donationCount,
         expenseCount
       };
@@ -3429,7 +3462,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const guideText = document.getElementById('matrix-guide-text');
       const lockBtn = document.getElementById('btn-matrix-lock');
       if (isAdmin) {
-        guideText.innerHTML = `납부·일시납·미납/불용 선택 시 <strong>[🔒 수정 잠금 중]</strong> 해제 후 월별 칸을 클릭하세요. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">${feeStr}</strong>)`;
+        guideText.innerHTML = `납부·1년일시납·미납/불용 선택 시 <strong>[🔒 수정 잠금 중]</strong> 해제 후 월별 칸을 클릭하세요. (1인 월 회비: <strong id="display-monthly-fee" class="text-teal-700">${feeStr}</strong>)`;
         if (lockBtn) {
           lockBtn.innerHTML = isMatrixLocked ? '<span>🔒 수정 잠금 중</span>' : '<span>🔓 수정 가능 (잠금)</span>';
         }
@@ -3656,7 +3689,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
 
       const monthsCnt = endM - startM + 1;
-      const rangeText = startM === endM ? `${startM}월 (1개월)` : `${startM}월 ~ ${endM}월 (${monthsCnt}개월 일시납)`;
+      const rangeText = startM === endM ? `${startM}월 (1개월)` : `${startM}월 ~ ${endM}월 (${monthsCnt === 12 ? '1년일시납' : `${monthsCnt}개월 1년일시납`})`;
       sumEl.textContent = `선택 기간: ${rangeText} · 합계 ${formatKRW(monthsCnt * fee)}`;
       sumEl.className = 'text-[11px] font-extrabold text-emerald-700';
     }
@@ -4515,7 +4548,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (!tx) return;
         if (tx.type === 'dues') {
           const dKey = String(tx.date || '').trim();
-          const cleanName = String(tx.title || '').replace(/\s*정기회비\s*$/, '').trim();
+          const cleanName = String(tx.title || '').replace(/\(\s*정기\s*회비\s*\)/g, '').replace(/정기\s*회비/g, '').replace(/(1년\s*)?일시납/g, '1년일시납').replace(/\s{2,}/g, ' ').trim();
           if (!duesByDateMap.has(dKey)) {
             const mergedItem = {
               ...tx,
@@ -4582,7 +4615,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (keyword) parts.push(`검색 "${keyword}"`);
           scopeLabel.textContent = `조회 기준: ${parts.join(' · ')} · 입금자 및 입금 날짜 표시`;
         } else {
-          scopeLabel.textContent = `기준: ${currentYear}년 ${currentMonth}월 입출금 내역 (1년치 일시납 시 각 해당 월만 자동 표시)`;
+          scopeLabel.textContent = `기준: ${currentYear}년 ${currentMonth}월 입출금 내역 (1년일시납 시 각 해당 월만 자동 표시)`;
         }
       }
 
@@ -6000,7 +6033,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <td class="py-2.5 px-2 text-center text-slate-500"><div class="inline-flex items-center justify-center">${i + 1}${reorderCtrl}</div></td>
                 <td class="py-2.5 px-2 font-mono text-slate-600">${tx.date}</td>
                 <td class="py-2.5 px-2 text-center align-middle"><span class="report-cat-two-line font-semibold ${isExp ? 'text-rose-600' : 'text-emerald-700'}">${catLabel}</span></td>
-                <td class="py-2.5 px-2 font-bold text-slate-900">${tx.title}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-900">${String(tx.title || '').replace(/\(\s*정기\s*회비\s*\)/g, '').replace(/정기\s*회비/g, '').replace(/(1년\s*)?일시납/g, '1년일시납').replace(/\s{2,}/g, ' ').trim() || tx.title || ''}</td>
                 <td class="py-2.5 px-2 text-right font-semibold text-emerald-700">${isExp ? '' : formatKRW(tx.amount)}</td>
                 <td class="py-2.5 px-2 text-right font-semibold text-rose-600">${isExp ? formatKRW(tx.amount) : ''}</td>
               </tr>
@@ -6080,6 +6113,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <p class="text-sm font-black mt-1">${formatKRW(summary.currBalance)}</p>
               </div>
             </div>
+            ${summary.prepaidBankTotal > 0 ? (() => {
+              const rangeLabel = summary.prepaidMinYM === summary.prepaidMaxYM
+                ? summary.prepaidMinYM
+                : `${summary.prepaidMinYM} ~ ${summary.prepaidMaxYM}`;
+              return `
+            <div class="border-2 border-indigo-300 bg-indigo-50/70 rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="font-extrabold text-indigo-950">🏦 실제 통장 잔액 (1년일시납 · 선납 회비 포함)</p>
+                <p class="text-[11px] text-indigo-800">
+                  당월 기준 잔액 ${formatKRW(summary.currBalance)} + 이후 월 선납분 ${formatKRW(summary.prepaidBankTotal)}
+                  <span class="font-semibold">(${rangeLabel} · ${summary.prepaidMemberCount}명 / ${summary.prepaidCount}건)</span>
+                </p>
+              </div>
+              <p class="text-base font-black text-indigo-950 whitespace-nowrap">${formatKRW(summary.bankBalance)}</p>
+            </div>`;
+            })() : ''}
 
             <div>
               <h2 class="text-sm font-extrabold text-slate-900 mb-2">1. 상세 입출금 내역 (총 ${displayItems.length}건 · 정기회비: ${formatKRW(summary.monthDues)} / 후원금: ${formatKRW(summary.monthDonation)}${eventSummaries.length > 0 ? ` · 특별행사 ${eventSummaries.length}건 요약` : ''})</h2>
