@@ -372,7 +372,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   }
   #main-tabs-bar button { width: 100% !important; margin: 0 !important; }
   @media (min-width: 1024px) {
-    #main-tabs-bar > div { grid-template-columns: repeat(4, 1fr) !important; }
+    #main-tabs-bar > div { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
   }
 
   /* 각종 필터/버튼 묶음도 겹치지 않게 */
@@ -696,7 +696,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   .patrol-input:focus { background: #fef9c3 !important; }
   .sig-pad-canvas { touch-action: none; cursor: crosshair; background: #fff; }
   #section-patrol { order: 3; }
-  @media (min-width: 1024px) { #main-tabs-bar > div { grid-template-columns: repeat(5, 1fr) !important; } }
+  @media (min-width: 1024px) { #main-tabs-bar > div { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; } }
   @media print {
     #print-proxy-container .patrol-sheet { width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
     #print-proxy-container .page-break { page-break-before: always; break-before: page; }
@@ -1515,7 +1515,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
         <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
         <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
-        <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 일지 PDF 저장</button>
+        <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 이미지 저장 (PNG)</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
           <option value="">📁 저장된 일지 선택</option>
@@ -1856,6 +1856,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <textarea id="meeting-body" rows="4" placeholder="회의 내용" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs mb-2"></textarea>
         <div id="meeting-a4" class="bg-white mx-auto mb-2" style="width:794px;padding:48px;box-sizing:border-box;transform-origin:top left"></div>
         <div id="extra-meetings" class="mt-2 space-y-1 text-xs"></div>
+        <div id="extra-vehicle" class="mt-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 font-semibold">차량 주행 통계 불러오는 중…</div>
       </div>
 </section>
   </main>
@@ -4081,7 +4082,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
 
       if (!ev) {
-        return `<div class="py-20 text-center text-slate-500">등록된 근무/행사 일정이 없습니다. [✅ 행사·근무 출석] 탭에서 일정을 먼저 등록해 주세요.</div>`;
+        if (metaBadge) metaBadge.textContent = '등록된 일정 없음';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-500 text-xs">등록된 근무/행사 일정이 없습니다. 상단에서 일정을 먼저 등록해 주세요.</td></tr>`;
+        return;
       }
 
       const metaParts = [];
@@ -6622,7 +6625,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
       } catch (e) {
         console.error('이미지 저장 오류:', e);
-        showToast('⚠️ 이미지 저장 오류: ' + String((firstErr && firstErr.message) || firstErr || '').slice(0, 120));
+        showToast('⚠️ 이미지 저장 오류: ' + String((e && e.message) || e || '').slice(0, 120));
       } finally {
         area.style.transform = prevTransform;
         if (wrapper) {
@@ -8189,7 +8192,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 
     async function downloadPatrolImages() {
-      const btn = document.querySelector('button[onclick="downloadPatrolPdf()"]');
+      const btn = document.querySelector('button[onclick="downloadPatrolImages()"]');
       const prevText = btn ? btn.textContent : '';
       if (btn) { btn.textContent = '이미지 만드는 중…'; btn.disabled = true; }
       try {
@@ -8234,29 +8237,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           await new Promise(r => setTimeout(r, 700));
         }
         return;
-        const isMobile = false;
-        let shared = false;
-        if (isMobile && navigator.canShare && navigator.canShare({ files })) {
-          try {
-            await navigator.share({ files, title: '동문자율방범대 순찰일지 ' + dateStr });
-            shared = true;
-          } catch (e) {
-            if (e && e.name === 'AbortError') shared = true;
-          }
-        }
-        if (!shared) {
-          for (const file of files) {
-            const url = URL.createObjectURL(file);
-            const a = document.createElement('a');
-            a.download = file.name;
-            a.href = url;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            await new Promise(r => setTimeout(r, 600));
-            try { URL.revokeObjectURL(url); } catch (e) {}
-          }
-        }
       } catch (e) {
         alert('이미지 저장 오류: ' + String((e && e.message) || e).slice(0, 200));
       } finally {
@@ -8292,13 +8272,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 <script>
   (function enablePatrolInputs() {
     const enable = () => {
-      document.querySelectorAll('#section-patrol input, #section-patrol textarea, #section-patrol select, #section-patrol button').forEach(el => {
+      document.querySelectorAll('#section-patrol input, #section-patrol textarea, #section-patrol select').forEach(el => {
         el.disabled = false;
         el.removeAttribute('readonly');
       });
     };
     enable();
-    setInterval(enable, 2000);
   })();
 </script>
 <style id="report-light-gray-final">
