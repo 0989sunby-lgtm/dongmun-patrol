@@ -1517,6 +1517,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
         <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 이미지 저장 (PNG)</button>
         <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
+        <button type="button" onclick="printPatrolOnly()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">🖨️ 순찰일지 인쇄 (1페이지)</button>
         <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
           <option value="">📁 저장된 일지 선택</option>
         </select>
@@ -1846,10 +1847,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <div class="bg-white rounded-2xl p-4">
         <h3 class="text-sm font-extrabold text-slate-900 mb-2">📝 회의록</h3>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs mb-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
+          <select id="meeting-list-select" onchange="onMeetingSelectChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-bold flex-1 min-w-[180px]">
+            <option value="">📁 저장된 회의록 선택 (새 작성)</option>
+          </select>
+          <button type="button" onclick="loadSelectedMeeting()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">불러오기</button>
+          <button type="button" onclick="resetMeetingForm()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">＋ 새 회의록</button>
+          <button type="button" onclick="deleteSelectedMeeting()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">🗑 삭제</button>
+        </div>
+        <div id="meeting-edit-badge" class="hidden text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mb-2"></div>
         <div class="flex flex-wrap gap-2 text-xs mb-2">
           <input type="date" id="meeting-date" class="border border-slate-300 rounded-lg px-2 py-1.5" />
           <input type="text" id="meeting-title" placeholder="제목 (예: 12월 월례회의)" class="border border-slate-300 rounded-lg px-2 py-1.5 flex-1 min-w-[160px]" />
-          <button type="button" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">서버저장</button>
+          <button type="button" id="meeting-save-btn" onclick="saveMeeting()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">서버저장</button>
           <button type="button" onclick="saveMeetingA4()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">🖼 이미지 저장</button>
         </div>
         <div id="meeting-attendees" class="flex flex-wrap gap-1.5 mb-2 text-xs"></div>
@@ -8267,6 +8277,57 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
     }
 
+    function printPatrolOnly() {
+      try {
+        const page1 = document.getElementById('patrol-page-1');
+        if (!page1) {
+          alert('순찰일지 영역을 찾을 수 없습니다.');
+          return;
+        }
+        let proxy = document.getElementById('print-proxy-container');
+        if (proxy) proxy.remove();
+        proxy = document.createElement('div');
+        proxy.id = 'print-proxy-container';
+        proxy.className = 'print-patrol-only';
+        proxy.style.backgroundColor = '#ffffff';
+
+        const clone = buildPatrolCaptureClone('patrol-page-1');
+        if (!clone) {
+          alert('순찰일지를 준비할 수 없습니다.');
+          return;
+        }
+        clone.style.width = '210mm';
+        clone.style.minHeight = '0';
+        clone.style.height = '296mm';
+        clone.style.maxHeight = '296mm';
+        clone.style.margin = '0';
+        clone.style.padding = '12mm';
+        clone.style.boxSizing = 'border-box';
+        clone.style.boxShadow = 'none';
+        clone.style.border = 'none';
+        clone.style.transform = 'none';
+        clone.style.zoom = '';
+        proxy.appendChild(clone);
+
+        document.body.appendChild(proxy);
+        document.body.classList.add('printing-active');
+
+        const cleanup = () => {
+          document.body.classList.remove('printing-active');
+          if (proxy && proxy.parentNode) proxy.remove();
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+
+        setTimeout(() => {
+          window.print();
+          setTimeout(cleanup, 1000);
+        }, 120);
+      } catch (e) {
+        alert('인쇄를 열 수 없습니다. 일지 이미지 저장을 이용해 주세요.');
+      }
+    }
+
 </script>
 
 <script>
@@ -8398,6 +8459,61 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .a4-portrait { width: 210mm !important; min-height: 297mm !important; zoom: 1 !important; margin: 0 !important; }
   }
 </style>
+<style id="patrol-only-print-style">
+  @media print {
+    #print-proxy-container.print-patrol-only {
+      width: 210mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 210mm !important;
+      height: 296mm !important;
+      min-height: 0 !important;
+      max-height: 296mm !important;
+      margin: 0 !important;
+      padding: 12mm !important;
+      box-sizing: border-box !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+      page-break-before: auto !important;
+      break-before: auto !important;
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet > table:last-of-type {
+      flex: 1 1 auto !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet > div:first-child {
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 1rem !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet > div:first-child > div:first-child {
+      flex: 1 1 auto !important;
+      min-width: 240px !important;
+      text-align: center !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet > div:first-child > div:first-child > div {
+      white-space: nowrap !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet > div:first-child > table {
+      flex: 0 0 260px !important;
+      width: 260px !important;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet .patrol-print-inline {
+      display: inline-block;
+      vertical-align: baseline;
+    }
+    #print-proxy-container.print-patrol-only .patrol-sheet .patrol-print-value {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  }
+</style>
 
 <script>
   window.renderExtraFeatures = async function renderExtraFeatures() {
@@ -8422,19 +8538,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // 근속
     const tenEl = document.getElementById('extra-tenure');
     const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const rows = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m => {
       let years = null;
-      if (m.joinDate) years = Math.floor((now - new Date(m.joinDate)) / (365.25 * 24 * 3600 * 1000));
-      const grade = years === null ? '가입일 없음' : years >= 20 ? '20년 이상' : years >= 10 ? '10년 이상' : years >= 5 ? '5년 이상' : '5년 미만';
-      let remain = '';
+      let remain = '가입일 없음';
+      let daysTo20 = null;
       if (m.joinDate) {
-        const anniv = new Date(m.joinDate); anniv.setFullYear(anniv.getFullYear() + 20);
-        const days = Math.ceil((anniv - now) / (24 * 3600 * 1000));
-        remain = days > 0 ? '20년까지 ' + days.toLocaleString() + '일 남음' : '20주년 지남';
+        const parts = String(m.joinDate).split('-').map(Number);
+        const joinDt = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(m.joinDate);
+        years = Math.floor((todayStart - joinDt) / (365.25 * 24 * 3600 * 1000));
+        const anniv = new Date(joinDt.getFullYear() + 20, joinDt.getMonth(), joinDt.getDate());
+        daysTo20 = Math.round((anniv - todayStart) / (24 * 3600 * 1000));
+        remain = daysTo20 > 0 ? '20년까지 ' + daysTo20.toLocaleString() + '일 남음' : (daysTo20 === 0 ? '🎉 오늘 20주년!' : '20주년 지남');
       }
-      return { name: m.name, role: m.role || '대원', years, grade, remain };
-    }).sort((a, b) => (b.years || -1) - (a.years || -1));
-    tenEl.innerHTML = rows.map(r => '<div class="flex justify-between border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span>' + (r.years === null ? '-' : r.years + '년') + ' · ' + r.grade + '</span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
+      return { name: m.name, role: m.role || '대원', years, remain, daysTo20 };
+    }).sort((a, b) => (b.years === null ? -1 : b.years) - (a.years === null ? -1 : a.years));
+    tenEl.innerHTML = rows.map(r => '<div class="flex justify-between gap-2 border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span class="text-right">' + (r.years === null ? '-' : r.years + '년') + ' · <span class="font-bold text-indigo-700">' + r.remain + '</span></span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
     const attEl = document.getElementById('meeting-attendees');
     if (attEl && !attEl.children.length) {
       attEl.innerHTML = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m =>
@@ -8451,7 +8570,60 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const meetings = [];
       msnap.forEach(d => meetings.push({ ...d.data(), _id: d.id }));
       meetings.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-      meetEl.innerHTML = meetings.length ? meetings.map(m => '<div class="border border-slate-200 rounded-lg p-2"><div class="font-extrabold">' + (m.date || '') + ' ' + (m.title || '') + '</div><div class="whitespace-pre-wrap text-slate-600">' + (m.body || '') + '</div></div>').join('') : '<p class="text-slate-500">저장된 회의록이 없습니다.</p>';
+      const escHtml = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const selEl = document.getElementById('meeting-list-select');
+      if (selEl) {
+        const prevVal = window._currentMeetingId || selEl.value || '';
+        selEl.innerHTML = '<option value="">📁 저장된 회의록 선택 (새 작성)</option>' + meetings.map(m => {
+          const attCnt = Array.isArray(m.attendees) ? m.attendees.length : 0;
+          const label = [m.date || '날짜없음', m.title || '제목없음'].join(' · ') + (attCnt ? ' (' + attCnt + '명)' : '');
+          return '<option value="' + escHtml(m._id) + '">' + escHtml(label) + '</option>';
+        }).join('');
+        if (prevVal && meetings.some(m => m._id === prevVal)) {
+          selEl.value = prevVal;
+        } else if (window._currentMeetingId && !meetings.some(m => m._id === window._currentMeetingId)) {
+          window._currentMeetingId = null;
+          if (window.updateMeetingEditBadge) window.updateMeetingEditBadge();
+        }
+      }
+      if (meetings.length) {
+        meetEl.innerHTML = '';
+        meetings.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'border border-slate-200 rounded-lg p-2 flex items-start justify-between gap-2';
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const head = document.createElement('div');
+          head.className = 'font-extrabold text-slate-900';
+          head.textContent = (m.date || '') + ' ' + (m.title || '(제목없음)');
+          const bodyDiv = document.createElement('div');
+          bodyDiv.className = 'whitespace-pre-wrap text-slate-600 mt-0.5';
+          bodyDiv.textContent = m.body || '';
+          info.appendChild(head);
+          info.appendChild(bodyDiv);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-2 py-1 rounded bg-slate-800 text-white font-bold cursor-pointer';
+          editBtn.textContent = '수정';
+          editBtn.addEventListener('click', () => window.loadMeeting(m._id));
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1 rounded bg-rose-600 text-white font-bold cursor-pointer';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => window.deleteMeeting(m._id));
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(info);
+          card.appendChild(actions);
+          meetEl.appendChild(card);
+        });
+      } else {
+        meetEl.innerHTML = '<p class="text-slate-500">저장된 회의록이 없습니다.</p>';
+      }
     } catch (e) { meetEl.textContent = '회의록을 불러오지 못했습니다.'; }
     try {
       const snap = await cloud.getDocs(cloud.collection(cloud.db, 'patrol_logs'));
@@ -8473,11 +8645,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const title = document.getElementById('meeting-title').value.trim();
     const body = document.getElementById('meeting-body').value.trim();
     if (!title && !body) { alert('제목이나 내용을 입력해 주세요.'); return; }
-    await cloud.setDoc(cloud.doc(cloud.db, 'meeting_minutes', date + '_' + Date.now()), { date, title, body, attendees: Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value), _updatedAt: Date.now() });
-    document.getElementById('meeting-title').value = '';
-    document.getElementById('meeting-body').value = '';
-    alert('회의록이 저장됐습니다.');
-    window.renderExtraFeatures();
+    const isEdit = Boolean(window._currentMeetingId);
+    const docId = isEdit ? window._currentMeetingId : (date + '_' + Date.now());
+    const attendees = Array.from(document.querySelectorAll('.meeting-attendee:checked')).map(x => x.value);
+    await cloud.setDoc(cloud.doc(cloud.db, 'meeting_minutes', docId), { date, title, body, attendees, _updatedAt: Date.now() });
+    window._currentMeetingId = docId;
+    if (window.updateMeetingEditBadge) window.updateMeetingEditBadge();
+    alert(isEdit ? '기존 회의록이 수정 저장됐습니다.' : '새 회의록이 저장됐습니다.');
+    await window.renderExtraFeatures();
+    const selEl = document.getElementById('meeting-list-select');
+    if (selEl) selEl.value = docId;
   };
   window.stampPhoto = function stampPhoto() {
     const input = document.getElementById('stamp-photo-input');
@@ -8643,27 +8820,94 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 
 <script>
+  window._currentMeetingId = null;
+
+  window.updateMeetingEditBadge = function updateMeetingEditBadge() {
+    const badge = document.getElementById('meeting-edit-badge');
+    const saveBtn = document.getElementById('meeting-save-btn');
+    if (!badge) return;
+    if (window._currentMeetingId) {
+      const date = (document.getElementById('meeting-date') || {}).value || '';
+      const title = ((document.getElementById('meeting-title') || {}).value || '').trim() || '(제목없음)';
+      badge.textContent = '✏️ 기존 회의록 수정 모드: ' + date + ' · ' + title + ' (저장 시 덮어쓰기)';
+      badge.classList.remove('hidden');
+      if (saveBtn) saveBtn.textContent = '수정 저장';
+    } else {
+      badge.textContent = '';
+      badge.classList.add('hidden');
+      if (saveBtn) saveBtn.textContent = '서버저장';
+    }
+  };
+
+  window.resetMeetingForm = function resetMeetingForm(silent) {
+    window._currentMeetingId = null;
+    const selEl = document.getElementById('meeting-list-select');
+    if (selEl) selEl.value = '';
+    const dateEl = document.getElementById('meeting-date');
+    const titleEl = document.getElementById('meeting-title');
+    const bodyEl = document.getElementById('meeting-body');
+    if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+    if (titleEl) titleEl.value = '';
+    if (bodyEl) bodyEl.value = '';
+    document.querySelectorAll('.meeting-attendee').forEach(x => { x.checked = false; });
+    window.updateMeetingEditBadge();
+    if (window.renderMeetingA4) window.renderMeetingA4();
+    if (window.fitMeetingPreview) setTimeout(window.fitMeetingPreview, 50);
+  };
+
+  window.onMeetingSelectChange = function onMeetingSelectChange() {
+    const selEl = document.getElementById('meeting-list-select');
+    if (!selEl) return;
+    if (!selEl.value) {
+      window.resetMeetingForm(true);
+    } else {
+      window.loadMeeting(selEl.value, true);
+    }
+  };
+
+  window.loadSelectedMeeting = function loadSelectedMeeting() {
+    const selEl = document.getElementById('meeting-list-select');
+    const id = selEl ? selEl.value : '';
+    if (!id) { alert('드롭다운에서 불러올 회의록을 선택해 주세요.'); return; }
+    window.loadMeeting(id, false);
+  };
+
+  window.deleteSelectedMeeting = function deleteSelectedMeeting() {
+    const selEl = document.getElementById('meeting-list-select');
+    const id = (selEl && selEl.value) || window._currentMeetingId || '';
+    if (!id) { alert('드롭다운에서 삭제할 회의록을 선택해 주세요.'); return; }
+    window.deleteMeeting(id);
+  };
+
   window.deleteMeeting = async function deleteMeeting(id) {
     if (!confirm('이 회의록을 삭제할까요?')) return;
     const cloud = window.__patrolCloud;
-    if (!cloud) return;
+    if (!cloud) { alert('서버 연결이 아직 안 됐습니다.'); return; }
     await cloud.deleteDoc(cloud.doc(cloud.db, 'meeting_minutes', id));
+    if (window._currentMeetingId === id) {
+      window.resetMeetingForm(true);
+    }
     alert('삭제했습니다.');
     window.renderExtraFeatures();
   };
-  window.loadMeeting = async function loadMeeting(id) {
+
+  window.loadMeeting = async function loadMeeting(id, silent) {
     const cloud = window.__patrolCloud;
-    if (!cloud) return;
+    if (!cloud) { alert('서버 연결이 아직 안 됐습니다.'); return; }
     const snap = await cloud.getDoc(cloud.doc(cloud.db, 'meeting_minutes', id));
     if (!snap.exists()) { alert('회의록을 찾지 못했습니다.'); return; }
     const m = snap.data();
+    window._currentMeetingId = id;
+    const selEl = document.getElementById('meeting-list-select');
+    if (selEl) selEl.value = id;
     document.getElementById('meeting-date').value = m.date || '';
     document.getElementById('meeting-title').value = m.title || '';
     document.getElementById('meeting-body').value = m.body || '';
     document.querySelectorAll('.meeting-attendee').forEach(x => { x.checked = (m.attendees || []).includes(x.value); });
+    window.updateMeetingEditBadge();
     if (window.renderMeetingA4) window.renderMeetingA4();
     if (window.fitMeetingPreview) setTimeout(window.fitMeetingPreview, 50);
-    alert('회의록을 불러왔습니다.');
+    if (!silent) alert('회의록을 불러왔습니다. 수정 후 [수정 저장]을 누르세요.');
   };
 </script>
 <style>
