@@ -170,8 +170,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         padding: 0 !important;
         overflow: visible !important;
         height: auto !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        -webkit-print-color-adjust: economy !important;
+        print-color-adjust: economy !important;
       }
       body.printing-active > *:not(#print-proxy-container) {
         display: none !important;
@@ -188,7 +188,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box-shadow: none !important;
       }
       #print-proxy-container .print-balance-card {
-        background-color: #f0fdfa !important;
+        background-color: transparent !important;
         border: 2px solid #0f172a !important;
         color: #0f172a !important;
       }
@@ -197,7 +197,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         color: #0f172a !important;
       }
       #print-proxy-container thead th {
-        background-color: #134e4a !important;
+        background-color: transparent !important;
         color: #ffffff !important;
       }
       .no-print, .print-hide, .admin-only, .report-reorder-ctrl, button {
@@ -227,7 +227,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   header {
     background: linear-gradient(110deg, #312e81, #4f46e5 55%, #0284c7) !important;
     border-bottom: none !important;
-    box-shadow: 0 10px 30px rgba(79,70,229,.35) !important;
+    box-shadow: none !important;
   }
   #header-group-name { letter-spacing: -.02em; }
   header button { border-radius: 12px !important; }
@@ -244,12 +244,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 20px !important;
-    box-shadow: 0 8px 24px rgba(30,41,59,.07) !important;
+    box-shadow: none !important;
   }
   main > section:first-child > div:first-child {
     background: linear-gradient(135deg, #4f46e5, #0284c7) !important;
     color: #ffffff !important; border: none !important;
-    box-shadow: 0 14px 30px rgba(79,70,229,.35) !important;
+    box-shadow: none !important;
   }
   main > section:first-child > div:first-child .text-slate-500 { color: #c7d2fe !important; }
   #card-total-balance { color: #ffffff !important; letter-spacing: -.03em; }
@@ -263,7 +263,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     position: static !important; transform: none !important;
     background: #ffffff !important; border: 1px solid #e2e8f0 !important;
     border-radius: 20px !important; padding: .6rem !important;
-    box-shadow: 0 8px 24px rgba(30,41,59,.07) !important;
+    box-shadow: none !important;
   }
   #main-tabs-bar > span { display: none !important; }
   #main-tabs-bar button {
@@ -291,7 +291,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   .bg-teal-600, .bg-emerald-600 {
     background: linear-gradient(110deg, #4f46e5, #0284c7) !important;
     color: #ffffff !important; border: none !important;
-    box-shadow: 0 8px 18px rgba(79,70,229,.3) !important;
+    box-shadow: none !important;
   }
   #main-tabs-bar button[class*="bg-teal-600"] { box-shadow: none !important; }
   .bg-sky-600, .bg-indigo-600 { background: #4f46e5 !important; }
@@ -301,7 +301,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     border: 1.5px solid #cbd5e1 !important; border-radius: 12px !important;
   }
   input:focus, select:focus, textarea:focus {
-    border-color: #6366f1 !important; box-shadow: 0 0 0 3px rgba(99,102,241,.18) !important; outline: none !important;
+    border-color: #6366f1 !important; box-shadow: none !important; outline: none !important;
   }
   header select { background-color: transparent !important; border: none !important; box-shadow: none !important; color: #ffffff !important; }
   header select option { color: #0f172a; }
@@ -392,7 +392,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   header {
     background: linear-gradient(110deg, #071c33, #0b2a4a 55%, #144a7a) !important;
     border-bottom: 6px solid #facc15 !important;
-    box-shadow: 0 10px 30px rgba(11,42,74,.4) !important;
+    box-shadow: none !important;
     position: sticky;
   }
   header::after {
@@ -407,11 +407,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
   header button[class*="bg-amber-100"] { color: #0b2a4a !important; }
   header button[class*="bg-amber-100"] { background: #facc15 !important; }
 
-  .bg-white { border-color: #cbd5e1 !important; border-top: 4px solid #144a7a !important; }
+  .bg-white { border-color: #cbd5e1 !important; border-top-width: 1px !important; }
   main > section:first-child > div:first-child {
     background: linear-gradient(135deg, #071c33, #144a7a) !important;
-    border-top: 6px solid #facc15 !important;
-    box-shadow: 0 14px 30px rgba(11,42,74,.4) !important;
+    border-top: none !important;
+    box-shadow: none !important;
   }
   main > section:first-child > div:first-child .text-slate-500 { color: #93c5fd !important; }
   #card-total-balance { color: #facc15 !important; }
@@ -420,18 +420,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
   #card-month-donation { color: #ca8a04 !important; }
   #card-month-expense { color: #dc2626 !important; }
 
-  #main-tabs-bar { border-top: 4px solid #facc15 !important; }
+  #main-tabs-bar { border-top: none !important; }
   #main-tabs-bar button { background: #eff6ff !important; color: #0b2a4a !important; border-color: #bfdbfe !important; }
   #main-tabs-bar button[class*="bg-teal-600"] {
     background: #0b2a4a !important; color: #facc15 !important; border-color: #0b2a4a !important;
   }
   .bg-teal-600, .bg-emerald-600 {
     background: #0b2a4a !important; color: #facc15 !important;
-    box-shadow: 0 8px 18px rgba(11,42,74,.35) !important;
+    box-shadow: none !important;
   }
   .bg-sky-600, .bg-indigo-600 { background: #144a7a !important; }
   input:focus, select:focus, textarea:focus {
-    border-color: #144a7a !important; box-shadow: 0 0 0 3px rgba(250,204,21,.45) !important;
+    border-color: #144a7a !important; box-shadow: none !important;
   }
   thead tr { background: #0b2a4a !important; }
   thead th { color: #ffffff !important; }
@@ -440,7 +440,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   tfoot { background: #fef9c3 !important; }
   #toast { background: #071c33 !important; color: #facc15 !important; }
   #a4-print-area { border-top: none !important; }
-  #a4-print-area .bg-white { border-top: 1px solid #e2e8f0 !important; }
+  #a4-print-area .bg-white { border-top: none !important; }
   #a4-print-area thead tr { background: #134e4a !important; }
   #a4-print-area thead th { color: #ffffff !important; }
   #a4-print-area tbody tr:hover { background: transparent !important; }
@@ -453,8 +453,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
 /* ===== 보고서(A4) 방범 테마: 화면 + 인쇄 공통 ===== */
 #a4-print-area, #print-proxy-container #a4-print-area {
   background: #ffffff !important; color: #0f2a44 !important;
-  border-top: 12px solid #0b2a4a !important;
-  box-shadow: inset 0 18px 0 -6px #facc15, 0 20px 50px rgba(0,0,0,.35) !important;
+  border-top: none !important;
+  box-shadow: none !important;
 }
 #a4-print-area h1, #print-proxy-container h1 { color: #0b2a4a !important; letter-spacing: -.02em; }
 #a4-print-area p[class*="tracking-widest"], #print-proxy-container p[class*="tracking-widest"] {
@@ -462,7 +462,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 }
 #a4-print-area div[class*="border-b-4"], #print-proxy-container div[class*="border-b-4"] {
   border-bottom: 4px solid #0b2a4a !important;
-  box-shadow: 0 5px 0 -1px #facc15 !important;
+  box-shadow: none !important;
 }
 #a4-print-area h2, #print-proxy-container h2 {
   color: #0b2a4a !important;
@@ -478,7 +478,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 #a4-print-area .print-balance-card p[class*="font-black"],
 #print-proxy-container .print-balance-card p[class*="font-black"] { color: #facc15 !important; }
 #a4-print-area table, #print-proxy-container table {
-  border-top: 3px solid #0b2a4a !important;
+  border-top: none !important;
   border-bottom: 3px solid #0b2a4a !important;
   color: #0f2a44 !important;
 }
@@ -495,19 +495,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
   background-color: #eff6ff !important;
 }
 #a4-print-area div[class*="border-t"], #print-proxy-container div[class*="border-t"] {
-  border-top-color: #0b2a4a !important;
+  border-top: none !important;
 }
 @media print {
   #print-proxy-container, #print-proxy-container div,
   #print-proxy-container table, #print-proxy-container tr,
   #print-proxy-container td, #print-proxy-container th {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
   }
-  #print-proxy-container thead th { background-color: #0b2a4a !important; color: #ffffff !important; }
-  #print-proxy-container .print-balance-card { background-color: #0b2a4a !important; border: 2px solid #facc15 !important; }
-  #print-proxy-container .print-balance-card p { color: #bfdbfe !important; }
-  #print-proxy-container .print-balance-card p[class*="font-black"] { color: #facc15 !important; }
+  #print-proxy-container thead th { background-color: transparent !important; color: #000000 !important; }
+  #print-proxy-container .print-balance-card { background-color: transparent !important; border: 2px solid #333333 !important; }
+  #print-proxy-container .print-balance-card p { color: #000000 !important; }
+  #print-proxy-container .print-balance-card p[class*="font-black"] { color: #000000 !important; }
 }
 </style>
 
@@ -522,35 +522,34 @@ Check your Browserslist config to be sure that your targets are set up correctly
   /* 헤더: 경광등(적/청) + 제복 네이비 + 금장 */
   header {
     background: linear-gradient(110deg, #020617, #0a1f38 55%, #123a63) !important;
-    border-top: 5px solid transparent !important;
-    border-image: linear-gradient(90deg, #dc2626 0 50%, #2563eb 50% 100%) 1 !important;
-    border-bottom: 4px solid #d4af37 !important;
-    box-shadow: 0 12px 32px rgba(2,6,23,.5) !important;
+    border-top: none !important;
+    border-image: none !important; border-bottom: 4px solid #d4af37 !important;
+    box-shadow: none !important;
   }
   header::after {
     background: repeating-linear-gradient(45deg, #d4af37 0 16px, #0a1f38 16px 32px) !important;
     height: 5px !important; bottom: -9px !important;
   }
   #header-group-name { text-transform: uppercase; letter-spacing: .02em; }
-  #header-logo { border: 2px solid #d4af37 !important; box-shadow: 0 0 0 3px rgba(212,175,55,.35) !important; }
+  #header-logo { border: 2px solid #d4af37 !important; box-shadow: none !important; }
   #sync-status { background: rgba(212,175,55,.16) !important; border-color: #d4af37 !important; color: #fde68a !important; }
   header button { border: 1.5px solid rgba(212,175,55,.75) !important; text-transform: uppercase; letter-spacing: .02em; }
   header button[class*="bg-amber-100"] { background: #d4af37 !important; color: #0a1f38 !important; }
 
   .bg-white {
     border: 1.5px solid #94a3b8 !important;
-    border-top: 5px solid #0a1f38 !important;
+    border-top-width: 1px !important;
     border-radius: 14px !important;
-    box-shadow: 0 10px 24px rgba(10,31,56,.14) !important;
+    box-shadow: none !important;
   }
   main > section:first-child > div:first-child {
     background: linear-gradient(135deg, #020617, #123a63) !important;
-    border-top: 6px solid #d4af37 !important;
+    border-top: none !important;
   }
   #card-total-balance { color: #d4af37 !important; }
   h2, h3 { letter-spacing: -.01em; }
 
-  #main-tabs-bar { border-top: 5px solid #d4af37 !important; border-radius: 14px !important; }
+  #main-tabs-bar { border-top: none !important; border-radius: 14px !important; }
   #main-tabs-bar button {
     background: #e2e8f0 !important; color: #0a1f38 !important;
     border: 1.5px solid #94a3b8 !important; border-radius: 10px !important; font-weight: 800 !important;
@@ -569,28 +568,28 @@ Check your Browserslist config to be sure that your targets are set up correctly
   thead th { border-bottom: 3px solid #d4af37 !important; letter-spacing: .03em; }
   tbody tr:hover { background: #fef3c7 !important; }
   input:focus, select:focus, textarea:focus {
-    border-color: #0a1f38 !important; box-shadow: 0 0 0 3px rgba(212,175,55,.5) !important;
+    border-color: #0a1f38 !important; box-shadow: none !important;
   }
   #toast { background: #020617 !important; color: #d4af37 !important; border: 1.5px solid #d4af37 !important; }
 
   /* 보고서도 경찰스럽게 */
-  #a4-print-area { border-top: 14px solid #0a1f38 !important; box-shadow: inset 0 20px 0 -8px #d4af37, 0 20px 50px rgba(0,0,0,.35) !important; }
+  #a4-print-area { border-top: none !important; box-shadow: none !important; }
   #a4-print-area h1 { color: #0a1f38 !important; text-transform: uppercase; }
   #a4-print-area div[class*="border-b-4"] {
     border-bottom: 4px solid #0a1f38 !important;
-    box-shadow: 0 5px 0 -1px #d4af37, 0 9px 0 -5px #dc2626, 0 13px 0 -9px #2563eb !important;
+    box-shadow: none !important;
   }
   #a4-print-area h2 { border-left: 7px solid #d4af37 !important; color: #0a1f38 !important; }
   #a4-print-area .print-balance-card { background: #0a1f38 !important; border-color: #d4af37 !important; }
   #a4-print-area .print-balance-card p[class*="font-black"] { color: #d4af37 !important; }
   #a4-print-area thead tr, #a4-print-area thead th { background: #0a1f38 !important; }
   #a4-print-area thead th { border-bottom: 3px solid #d4af37 !important; }
-  #a4-print-area table { border-top-color: #0a1f38 !important; border-bottom-color: #0a1f38 !important; }
+  #a4-print-area table { border-top: none !important; border-bottom-color: #0a1f38 !important; }
 }
 @media print {
-  #print-proxy-container thead th { background-color: #0a1f38 !important; border-bottom: 3px solid #d4af37 !important; }
-  #print-proxy-container .print-balance-card { background-color: #0a1f38 !important; border-color: #d4af37 !important; }
-  #print-proxy-container .print-balance-card p[class*="font-black"] { color: #d4af37 !important; }
+  #print-proxy-container thead th { background-color: transparent !important; border-bottom: 3px solid #333333 !important; }
+  #print-proxy-container .print-balance-card { background-color: transparent !important; border-color: #333333 !important; }
+  #print-proxy-container .print-balance-card p[class*="font-black"] { color: #000000 !important; }
 }
 </style>
 
@@ -601,7 +600,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   button[class*="bg-emerald-500"] {
     background: #059669 !important; color: #ffffff !important;
     border: 1.5px solid #047857 !important;
-    box-shadow: 0 3px 8px rgba(5,150,105,.35) !important;
+    box-shadow: none !important;
     opacity: 1 !important;
   }
   button[class*="bg-rose-100"] {
@@ -679,7 +678,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     border: 2px solid #7f1d1d !important; border-radius: 999px !important;
     min-width: 46px !important; min-height: 46px !important;
     padding: .5rem 1rem !important; font-size: 16px !important; font-weight: 900 !important;
-    box-shadow: 0 6px 16px rgba(220,38,38,.45) !important;
+    box-shadow: none !important;
     display: inline-flex !important; align-items: center; justify-content: center;
     opacity: 1 !important; visibility: visible !important;
   }
@@ -688,7 +687,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 </style>
 
 <style id="patrol-log-theme">
-  .patrol-sheet { width: 210mm; max-width: 100%; min-height: 297mm; background: #fff; margin: 0 auto 20px auto; padding: 15mm 14mm; box-shadow: 0 4px 20px rgba(0,0,0,.08); color: #000; overflow-x: auto; }
+  .patrol-sheet { width: 210mm; max-width: 100%; min-height: 297mm; background: #fff; margin: 0 auto 20px auto; padding: 15mm 14mm; box-shadow: none !important; color: #000; overflow-x: auto; }
   .patrol-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; border: 2px solid #0a1f38; }
   .patrol-table th, .patrol-table td { border: 1px solid #334155; padding: 4px 6px; font-size: 12px; vertical-align: middle; }
   .patrol-table th { background: #eff6ff !important; color: #0a1f38 !important; }
@@ -700,7 +699,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   @media print {
     #print-proxy-container .patrol-sheet { width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
     #print-proxy-container .page-break { page-break-before: always; break-before: page; }
-    #print-proxy-container .patrol-table th { background-color: #eff6ff !important; color: #0a1f38 !important; }
+    #print-proxy-container .patrol-table th { background-color: transparent !important; color: #000000 !important; }
   }
 </style>
 <style id="patrol-title-fix">
@@ -918,7 +917,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 </style>
 <style id="theme-police">
   body { background: #e8edf5 !important; }
-  header { background: linear-gradient(135deg, #020617 0%, #0a1f38 55%, #12325c 100%) !important; border-top: 6px solid transparent !important; border-image: linear-gradient(90deg, #dc2626 0 50%, #2563eb 50% 100%) 1 !important; }
+  header { background: linear-gradient(135deg, #020617 0%, #0a1f38 55%, #12325c 100%) !important; border-top: none !important; border-image: none !important; }
   header::after { background: repeating-linear-gradient(45deg, #d4af37 0 16px, #020617 16px 32px) !important; }
   #main-tabs-bar button { border-color: #12325c !important; border-radius: 6px !important; }
   button[class*="bg-slate-800"], button[class*="bg-teal-600"] { background: #0a1f38 !important; }
@@ -948,11 +947,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
 <body class="text-slate-800 pb-16">
 
   <!-- 상단 헤더 -->
-  <header class="no-print w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
+  <header class="no-print w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 sm:py-3.5 space-y-2.5 sm:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <img id="header-logo" alt="로고" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 object-contain shadow-xs shrink-0" />
+          <img id="header-logo" alt="로고" class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0" />
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
@@ -982,25 +981,25 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
 
       <div id="mobile-collapsible-actions" class="hidden sm:flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/20">
-        <button type="button" onclick="openA4Modal('monthly')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-teal-800 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('monthly')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-teal-800 text-xs font-extrabold transition cursor-pointer">
           📄 월간 결산서
         </button>
-        <button type="button" onclick="openA4Modal('event')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-white text-sky-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('event')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-white text-sky-900 text-xs font-extrabold transition cursor-pointer">
           🎪 행사별 결산서
         </button>
-        <button type="button" onclick="openA4Modal('attendance')" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-white text-emerald-950 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('attendance')" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-white text-emerald-950 text-xs font-extrabold transition cursor-pointer">
           ✅ 출석 A4 보고서
         </button>
-        <button type="button" onclick="openA4Modal('annual')" class="px-3 py-1.5 rounded-lg bg-teal-100 hover:bg-white text-teal-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('annual')" class="px-3 py-1.5 rounded-lg bg-teal-100 hover:bg-white text-teal-900 text-xs font-extrabold transition cursor-pointer">
           📅 연간 회비 납부현황
         </button>
-        <button type="button" onclick="openA4Modal('yearly_summary')" class="px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-white text-indigo-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('yearly_summary')" class="px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-white text-indigo-900 text-xs font-extrabold transition cursor-pointer">
           📊 연간 종합 결산서
         </button>
-        <button type="button" onclick="openA4Modal('receipts')" class="px-3 py-1.5 rounded-lg bg-violet-100 hover:bg-white text-violet-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="openA4Modal('receipts')" class="px-3 py-1.5 rounded-lg bg-violet-100 hover:bg-white text-violet-900 text-xs font-extrabold transition cursor-pointer">
           🧾 영수증 모아보기
         </button>
-        <button type="button" onclick="copyUnpaidNotice()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-white text-slate-900 text-xs font-extrabold shadow-xs transition cursor-pointer">
+        <button type="button" onclick="copyUnpaidNotice()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-white text-slate-900 text-xs font-extrabold transition cursor-pointer">
           💬 당월 미납 안내 복사
         </button>
         <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold transition cursor-pointer">
@@ -1023,9 +1022,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <!-- 메인 콘텐츠 -->
   <main class="w-full max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
 
-    <!-- 상단 요약 카드 4종 -->
-    <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-teal-100">
+    <!-- 상단 요약 카드 4종 (클릭 시 상세 내역 팝업) -->
+    <section id="summary-cards-grid" class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div role="button" tabindex="0" onclick="openSummaryDetailModal('balance')" onkeydown="if(event.key==='Enter'||event.key===' ')openSummaryDetailModal('balance')" class="summary-card-btn bg-white rounded-2xl p-4 border border-teal-100 cursor-pointer">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
           <span>현재 누적 총 잔액</span>
           <span class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold">₩</span>
@@ -1033,37 +1032,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <p id="card-total-balance" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">₩0</p>
         <div class="flex items-center justify-between gap-1 mt-1">
           <p id="card-prev-carryover" class="text-[11px] text-teal-600/80 font-medium">전월 이월금: ₩0</p>
-          <button type="button" onclick="openCarryoverModal()" class="admin-only hidden text-[10px] px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold cursor-pointer shrink-0">
+          <button type="button" onclick="event.stopPropagation(); openCarryoverModal()" class="admin-only hidden text-[10px] px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold cursor-pointer shrink-0">
             ✎ 이월금 수정
           </button>
         </div>
+        <p class="summary-card-hint text-[10px] text-slate-400 font-semibold mt-1.5">상세 산출 내역 보기 ›</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-emerald-100">
+      <div role="button" tabindex="0" onclick="openSummaryDetailModal('dues')" onkeydown="if(event.key==='Enter'||event.key===' ')openSummaryDetailModal('dues')" class="summary-card-btn bg-white rounded-2xl p-4 border border-emerald-100 cursor-pointer">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
           <span id="label-month-dues">당월 정기회비</span>
           <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">+</span>
         </div>
         <p id="card-month-dues" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-2">₩0</p>
         <p id="card-dues-rate" class="text-[11px] text-slate-500 mt-1">완납 0명 / 0명 (0%)</p>
+        <p class="summary-card-hint text-[10px] text-slate-400 font-semibold mt-1.5">회비 납부 내역 보기 ›</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-100">
+      <div role="button" tabindex="0" onclick="openSummaryDetailModal('donation')" onkeydown="if(event.key==='Enter'||event.key===' ')openSummaryDetailModal('donation')" class="summary-card-btn bg-white rounded-2xl p-4 border border-amber-100 cursor-pointer">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
           <span id="label-month-donation">당월 후원금</span>
           <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold">★</span>
         </div>
         <p id="card-month-donation" class="text-xl sm:text-2xl font-extrabold text-amber-500 mt-2">₩0</p>
         <p id="card-donation-count" class="text-[11px] text-slate-500 mt-1">후원 0건 접수</p>
+        <p class="summary-card-hint text-[10px] text-slate-400 font-semibold mt-1.5">후원금 내역 보기 ›</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-rose-100">
+      <div role="button" tabindex="0" onclick="openSummaryDetailModal('expense')" onkeydown="if(event.key==='Enter'||event.key===' ')openSummaryDetailModal('expense')" class="summary-card-btn bg-white rounded-2xl p-4 border border-rose-100 cursor-pointer">
         <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
           <span id="label-month-expense">당월 총 지출</span>
           <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-500 flex items-center justify-center font-bold">-</span>
         </div>
         <p id="card-month-expense" class="text-xl sm:text-2xl font-extrabold text-rose-500 mt-2">₩0</p>
         <p id="card-expense-count" class="text-[11px] text-slate-500 mt-1">지출 0건 집행</p>
+        <p class="summary-card-hint text-[10px] text-slate-400 font-semibold mt-1.5">지출 내역 보기 ›</p>
       </div>
     </section>
 
@@ -1095,7 +1098,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <!-- 탭 1: 일반 · 행사 입출금 장부 내역 -->
     <section id="section-ledger" class="no-print hidden space-y-4">
-      <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-200 space-y-3">
+      <div class="admin-only hidden bg-white rounded-2xl p-4 sm:p-5 border border-teal-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">➕ 수입 · 후원 · 지출 내역 등록 (영수증 사진 첨부 가능)</h2>
           <span class="text-xs text-slate-500">입력 후 등록하면 해당 월 입출금 장부에 즉시 반영됩니다.</span>
@@ -1133,14 +1136,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input type="file" id="tx-receipt-file" accept="image/*" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-bold" />
           </div>
           <div class="sm:col-span-4 flex items-end">
-            <button type="button" onclick="addTransaction()" class="w-full py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold shadow-xs cursor-pointer">
+            <button type="button" onclick="addTransaction()" class="w-full py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold cursor-pointer">
               장부에 등록하기
             </button>
           </div>
         </div>
       </div>
 
-      <div class="w-full bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-teal-100 space-y-4">
+      <div class="w-full bg-white rounded-2xl p-4 sm:p-6 border border-teal-100 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="ledger-list-title" class="text-base sm:text-lg font-extrabold text-slate-900">당월 입출금 내역</h3>
@@ -1172,7 +1175,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-1 bg-teal-100/70 p-1 rounded-lg text-xs font-semibold">
-              <button type="button" onclick="setLedgerFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs cursor-pointer">전체</button>
+              <button type="button" onclick="setLedgerFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-white text-teal-900 cursor-pointer">전체</button>
               <button type="button" onclick="setLedgerFilter('dues')" id="filter-dues" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">회비</button>
               <button type="button" onclick="setLedgerFilter('donation')" id="filter-donation" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">후원</button>
               <button type="button" onclick="setLedgerFilter('expense')" id="filter-expense" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer">지출</button>
@@ -1207,7 +1210,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <!-- 탭 2: 대원 / 자문위원 명단 & 표창·수상 & 카톡 공지 -->
     <section id="section-members" class="no-print hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-teal-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-teal-100 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <label for="select-member-group" class="text-xs sm:text-sm font-extrabold text-slate-800">대상 선택:</label>
           <select id="select-member-group" onchange="onMemberGroupChange()" class="rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-950 px-3.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer">
@@ -1221,17 +1224,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="openA4Modal('roster_regular')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+          <button type="button" onclick="openA4Modal('roster_regular')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">
             📋 정기대원 명단 A4 한 장 저장
           </button>
-          <button type="button" onclick="openA4Modal('roster_advisor')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+          <button type="button" onclick="openA4Modal('roster_advisor')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition cursor-pointer">
             🎖️ 자문위원 명단 A4 한 장 저장
           </button>
         </div>
       </div>
 
       <!-- 표창패/상장 수상내역 모아보기 카드 -->
-      <div id="awards-summary-panel" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border-2 border-amber-300 space-y-3">
+      <div id="awards-summary-panel" class="hidden bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-amber-900">🏆 대원 · 자문위원 표창패 / 상장 수상내역 한눈에 보기</h3>
@@ -1262,17 +1265,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-200 space-y-3">
+      <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="notice-box-title" class="text-sm font-extrabold text-slate-900">📢 정기대원 전체 카톡 공지사항</h3>
             <p id="notice-updated-at" class="text-[11px] text-slate-400 mt-0.5">저장된 공지사항이 없습니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="copyGroupNotice()" class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold shadow-2xs cursor-pointer">
+            <button type="button" onclick="copyGroupNotice()" class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold cursor-pointer">
               💬 카톡 공지 복사
             </button>
-            <button type="button" onclick="saveGroupNotice()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
+            <button type="button" onclick="saveGroupNotice()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold cursor-pointer">
               💾 공지 저장 · 수정
             </button>
           </div>
@@ -1286,7 +1289,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
       </div>
 
-      <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-xs border border-emerald-200 space-y-3">
+      <div class="admin-only hidden bg-white rounded-2xl p-4 border border-emerald-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 id="add-member-form-title" class="text-sm font-extrabold text-slate-900">➕ 정기대원 신규 등록</h3>
           <span class="text-[11px] text-teal-700 font-medium">※ 연도별 직책 및 표창/수상내역을 각각 저장할 수 있습니다.</span>
@@ -1324,7 +1327,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
       </div>
 
-      <div id="member-list-print-area" class="bg-white rounded-2xl shadow-xs border border-teal-100 overflow-hidden">
+      <div id="member-list-print-area" class="bg-white rounded-2xl border border-teal-100 overflow-hidden">
         <div class="px-4 py-3 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="member-list-title" class="text-sm font-extrabold text-slate-900">🛡️ 정기대원 명단 (가입일순 자동 정렬 · 연차 및 10·20년 배지 표시)</h3>
@@ -1361,7 +1364,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <!-- 탭 3: 행사 예산 · 특별 정산 관리 -->
     <section id="section-events" class="no-print hidden space-y-4">
-      <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-xs border border-teal-200 space-y-3">
+      <div class="admin-only hidden bg-white rounded-2xl p-4 border border-teal-200 space-y-3">
         <h3 class="text-sm font-extrabold text-slate-900">➕ 신규 행사 등록</h3>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
           <div class="sm:col-span-4">
@@ -1394,7 +1397,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <!-- 탭 4: 행사·근무 출석 체크 (정기대원 전용) -->
     <section id="section-attendance" class="no-print hidden space-y-4">
       <!-- 상단 선택 바 -->
-      <div class="bg-white rounded-2xl p-4 shadow-xs border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 w-full sm:w-auto min-w-0">
           <label for="select-attendance-event" class="text-xs sm:text-sm font-extrabold text-slate-800 whitespace-nowrap">근무/행사 선택:</label>
           <select id="select-attendance-event" onchange="onAttendanceEventChange()" class="flex-1 w-full sm:w-auto min-w-0 max-w-full sm:max-w-md rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-emerald-950 px-3.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer"></select>
@@ -1402,10 +1405,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="copyAttendanceKakao()" class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold shadow-2xs transition cursor-pointer">
+          <button type="button" onclick="copyAttendanceKakao()" class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold transition cursor-pointer">
             💬 카톡 출석 현황 복사
           </button>
-          <button type="button" onclick="openAttendanceReportDirect()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+          <button type="button" onclick="openAttendanceReportDirect()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">
             📄 A4 한 장 보고서 보기 / 저장
           </button>
           <button type="button" onclick="openEditAttendanceEventModal()" class="admin-only hidden px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold cursor-pointer">
@@ -1418,7 +1421,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
 
       <!-- 관리자용: 새 근무/행사 등록 폼 -->
-      <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-xs border border-teal-200 space-y-3">
+      <div class="admin-only hidden bg-white rounded-2xl p-4 border border-teal-200 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-slate-900">➕ 새 근무 · 행사 일정 등록</h3>
           <span class="text-[11px] text-teal-700 font-medium">※ 출석 체크 대상은 자동으로 <strong>정기대원</strong>만 표시됩니다 (자문위원 제외).</span>
@@ -1454,22 +1457,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <!-- 요약 카드 4종 -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
           <p class="text-xs text-slate-500 font-semibold">정기대원 총원 (대상)</p>
           <p id="att-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0명</p>
           <p id="att-stat-progress" class="text-[11px] text-teal-600 font-semibold mt-1">응답률 0% (0/0명)</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-emerald-200">
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200">
           <p class="text-xs text-emerald-700 font-bold">✅ 참석</p>
           <p id="att-stat-attend" class="text-2xl font-extrabold text-emerald-600 mt-1">0명</p>
           <p id="att-stat-attend-rate" class="text-[11px] text-emerald-700/80 mt-1">전체의 0%</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-rose-200">
+        <div class="bg-white rounded-2xl p-4 border border-rose-200">
           <p class="text-xs text-rose-700 font-bold">❌ 불참석</p>
           <p id="att-stat-absent" class="text-2xl font-extrabold text-rose-600 mt-1">0명</p>
           <p id="att-stat-absent-rate" class="text-[11px] text-rose-700/80 mt-1">전체의 0%</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-200">
+        <div class="bg-white rounded-2xl p-4 border border-amber-200">
           <p class="text-xs text-amber-700 font-bold">⏳ 미정 (미체크 포함)</p>
           <p id="att-stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0명</p>
           <p id="att-stat-pending-detail" class="text-[11px] text-amber-700/80 mt-1">미정 0명 / 미체크 0명</p>
@@ -1477,10 +1480,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
 
       <!-- 필터 & 출석 체크 테이블 -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-100 space-y-3">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-100 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1 bg-teal-50/70 p-1 rounded-xl border border-teal-100 text-xs font-bold">
-            <button type="button" id="att-filter-all" onclick="setAttendanceFilter('all')" class="px-2.5 py-1 rounded-lg bg-white text-teal-900 shadow-2xs cursor-pointer">전체</button>
+            <button type="button" id="att-filter-all" onclick="setAttendanceFilter('all')" class="px-2.5 py-1 rounded-lg bg-white text-teal-900 cursor-pointer">전체</button>
             <button type="button" id="att-filter-attend" onclick="setAttendanceFilter('attend')" class="px-2.5 py-1 rounded-lg text-emerald-700 hover:bg-emerald-50 cursor-pointer">✅ 참석</button>
             <button type="button" id="att-filter-absent" onclick="setAttendanceFilter('absent')" class="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">❌ 불참석</button>
             <button type="button" id="att-filter-pending" onclick="setAttendanceFilter('pending')" class="px-2.5 py-1 rounded-lg text-amber-700 hover:bg-amber-50 cursor-pointer">⏳ 미정</button>
@@ -1512,7 +1515,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
-        <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black shadow-lg cursor-pointer">💾 일지 저장하기</button>
+        <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black cursor-pointer">💾 일지 저장하기</button>
         <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
         <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
         <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 이미지 저장 (PNG)</button>
@@ -1524,12 +1527,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button type="button" onclick="loadSelectedPatrolLog()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">불러오기</button>
         <button type="button" onclick="refreshPatrolLogList()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer">목록 새로고침</button>
         <span id="patrol-sync-status" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold">☁️ 동기화 대기</span>
-        <button type="button" onclick="resetPatrolForm()" class="px-4 py-2.5 rounded-xl bg-red-600 border-2 border-red-900 text-white text-sm font-black shadow-lg cursor-pointer">↺ 선택한 날 일지 초기화</button>
+        <button type="button" onclick="resetPatrolForm()" class="px-4 py-2.5 rounded-xl bg-red-600 border-2 border-red-900 text-white text-sm font-black cursor-pointer">↺ 선택한 날 일지 초기화</button>
       </div>
 
     <!-- 1페이지: 동문자율방범대 근무일지 -->
     
-      <div class="no-print bg-white rounded-2xl border border-slate-300 shadow-sm p-4 mb-4">
+      <div class="no-print bg-white rounded-2xl border border-slate-300 p-4 mb-4">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-sm font-extrabold text-slate-900">🏆 연간 순찰 근무 통계</h3>
           <select id="patrol-stats-year" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold"></select>
@@ -1726,7 +1729,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <!-- 탭: 회비납부 현황 -->
     <section id="section-dues" class="no-print hidden space-y-4">
     <!-- 정기회원 연간 납부 및 미납 자동 집계 매트릭스 -->
-    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 border border-teal-100/90 shadow-xs">
+    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 border border-teal-100/90">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button type="button" id="matrix-section-toggle" onclick="toggleMatrixDropdown()" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
           <span id="matrix-dropdown-arrow" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 font-extrabold text-xs group-hover:bg-teal-100 transition">▾</span>
@@ -1753,7 +1756,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-              <button type="button" id="btn-sort-join" onclick="setMemberSortMode('join')" class="px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
+              <button type="button" id="btn-sort-join" onclick="setMemberSortMode('join')" class="px-2 py-1 rounded-md bg-white text-teal-900 transition cursor-pointer">
                 📅 가입일순
               </button>
               <button type="button" id="btn-sort-role" onclick="setMemberSortMode('role')" class="px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer">
@@ -1769,7 +1772,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
 
             <div class="flex items-center bg-teal-50/70 p-1 rounded-lg border border-teal-100 text-xs font-bold">
-              <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer">
+              <button type="button" id="btn-filter-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-teal-900 transition cursor-pointer">
                 전체 (<span id="count-all-members">0</span>)
               </button>
               <button type="button" id="btn-filter-unpaid-members" onclick="setMemberFilter('unpaid')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer">
@@ -1790,7 +1793,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button type="button" id="btn-matrix-lock" onclick="toggleMatrixLock()" class="admin-only hidden inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
               <span>🔒 수정 잠금 중</span>
             </button>
-            <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-2xs">
+            <button type="button" id="btn-add-member" onclick="openQuickAddMemberModal()" class="admin-only hidden inline-flex items-center gap-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
               <span>+ 대원 추가</span>
             </button>
           </div>
@@ -1873,7 +1876,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 근무/행사 출석 정보 수정 모달 -->
   <div id="edit-attendance-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-base font-extrabold text-slate-900">✏️ 근무 · 행사 정보 수정</h3>
         <button type="button" onclick="document.getElementById('edit-attendance-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -1909,7 +1912,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 전월 이월금 직접 수정 모달 -->
   <div id="carryover-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="carryover-modal-title" class="text-base font-extrabold text-slate-900">✎ 전월 이월금 수정</h3>
         <button type="button" onclick="closeCarryoverModal()" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -1921,7 +1924,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <label id="carryover-modal-label" class="block font-bold text-slate-700 mb-1">전월 이월금 (원)</label>
         <input type="number" id="carryover-modal-input" class="w-full rounded-xl border-2 border-teal-500 bg-teal-50/40 px-3 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none" />
       </div>
-      <button type="button" onclick="saveCarryoverFromModal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm shadow-xs cursor-pointer">
+      <button type="button" onclick="saveCarryoverFromModal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm cursor-pointer">
         이월금 저장하기
       </button>
     </div>
@@ -1929,7 +1932,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 월별 / 일괄 회비 납부 및 미납·불용 선택 모달 -->
   <div id="dues-date-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="dues-date-modal-title" class="text-base font-extrabold text-slate-900">📅 회비 납부 처리</h3>
         <button type="button" onclick="closeDuesDateModal()" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -1964,7 +1967,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <input type="date" id="dues-modal-date-input" class="w-full rounded-xl border-2 border-teal-500 bg-teal-50/40 px-3 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none" />
       </div>
       <div class="flex flex-col gap-2 pt-1">
-        <button type="button" onclick="confirmSaveDuesDate()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm shadow-xs cursor-pointer">
+        <button type="button" onclick="confirmSaveDuesDate()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm cursor-pointer">
           ✅ 선택 기간 납부 완료 / 저장
         </button>
         <button type="button" id="btn-toggle-writeoff-status" onclick="toggleWriteoffFromModal()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs cursor-pointer">
@@ -1979,7 +1982,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 입출금 장부 항목 수정 모달 -->
   <div id="edit-tx-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-base font-extrabold text-slate-900">✏️ 입출금 내역 수정</h3>
         <button type="button" onclick="document.getElementById('edit-tx-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -2033,7 +2036,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 행사 정보 수정 모달 -->
   <div id="edit-event-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-base font-extrabold text-slate-900">✏️ 행사 예산 · 정산 항목 수정</h3>
         <button type="button" onclick="document.getElementById('edit-event-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -2068,7 +2071,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 인원 정보 수정 / 빠른 추가 모달 -->
   <div id="edit-member-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="edit-member-modal-title" class="text-base font-extrabold text-slate-900">✏️ 명단 정보 수정</h3>
         <button type="button" onclick="closeEditMemberModal()" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -2178,10 +2181,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input type="text" id="report-author-input" placeholder="이름 입력" oninput="refreshReportView()" class="bg-transparent text-white text-xs font-semibold w-20 focus:outline-none border-b border-teal-500" />
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="toggleA4Orientation()" id="btn-a4-orientation" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow cursor-pointer">🔄 가로보기</button>
-            <button type="button" onclick="printElementById('a4-print-area', '보고서')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow cursor-pointer">🖨️ 인쇄</button>
-            <button type="button" onclick="downloadA4Image()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-teal-950 text-xs font-extrabold shadow cursor-pointer">🖼️ A4 한 장 이미지 저장</button>
-            <button type="button" onclick="copyKakaoSummary()" id="btn-copy-kakao-report" class="px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-bold shadow cursor-pointer">💬 카톡 멘트 복사</button>
+            <button type="button" onclick="toggleA4Orientation()" id="btn-a4-orientation" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">🔄 가로보기</button>
+            <button type="button" onclick="printElementById('a4-print-area', '보고서')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">🖨️ 인쇄</button>
+            <button type="button" onclick="downloadA4Image()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-teal-950 text-xs font-extrabold cursor-pointer">🖼️ A4 한 장 이미지 저장</button>
+            <button type="button" onclick="copyKakaoSummary()" id="btn-copy-kakao-report" class="px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-bold cursor-pointer">💬 카톡 멘트 복사</button>
           </div>
         </div>
       </div>
@@ -2190,7 +2193,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <div id="a4-preview-viewport" class="flex-1 w-full overflow-auto p-3 sm:p-6 bg-slate-800" style="-webkit-overflow-scrolling: touch;">
       <div class="w-full flex justify-center">
         <div id="a4-scale-wrapper" class="relative overflow-hidden mx-auto shrink-0" style="transform-origin: top left;">
-          <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 shadow-2xl box-border shrink-0" style="transform-origin: top left;"></div>
+          <div id="a4-print-area" class="a4-portrait bg-white text-slate-900 p-8 sm:p-10 box-border shrink-0" style="transform-origin: top left;"></div>
         </div>
       </div>
     </div>
@@ -2198,7 +2201,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 영수증 사진 확대 모달 -->
   <div id="receipt-view-modal" class="no-print fixed inset-0 bg-slate-900/85 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="receipt-modal-title" class="text-sm font-extrabold text-slate-900">🧾 영수증 증빙 확인</h3>
         <button type="button" onclick="document.getElementById('receipt-view-modal').style.display='none'" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">닫기 ✕</button>
@@ -2211,7 +2214,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 기본 설정 모달 -->
   <div id="settings-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 shadow-2xl text-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-base font-extrabold text-slate-900">⚙️ 지대 및 회비 기본 설정</h3>
         <button type="button" onclick="document.getElementById('settings-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -2256,7 +2259,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               회비 납부 기록 · 일반 및 행사 입출금 장부 · 행사 예산/정산 · 출석체크 · 공지사항만 모두 삭제합니다.
             </p>
           </div>
-          <button type="button" onclick="resetDataExceptMembers()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">
+          <button type="button" onclick="resetDataExceptMembers()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition cursor-pointer">
             🧹 명단 제외 전체 데이터 초기화
           </button>
         </div>
@@ -2265,7 +2268,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   </div>
 
   <!-- 토스트 알림 배너 -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 bg-teal-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-teal-700 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 bg-teal-950 text-white text-sm font-medium px-4 py-3 rounded-xl border border-teal-700 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     메시지
   </div>
 
@@ -2971,7 +2974,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const isClosing = window.activeMainTab === tab;
       window.activeMainTab = isClosing ? null : tab;
 
-      const activeCls = 'px-4 py-2 rounded-xl bg-teal-600 text-white border border-teal-600 shadow-xs text-xs sm:text-sm font-bold transition cursor-pointer';
+      const activeCls = 'px-4 py-2 rounded-xl bg-teal-600 text-white border border-teal-600 text-xs sm:text-sm font-bold transition cursor-pointer';
       const inactiveCls = 'px-4 py-2 rounded-xl bg-white text-teal-800 border border-teal-200 hover:bg-teal-50 text-xs sm:text-sm font-bold transition cursor-pointer';
       const attInactiveCls = 'px-4 py-2 rounded-xl bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 text-xs sm:text-sm font-bold transition cursor-pointer';
 
@@ -3259,7 +3262,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const btnJoin = document.getElementById('btn-sort-join');
       const btnRole = document.getElementById('btn-sort-role');
       const btnName = document.getElementById('btn-sort-name');
-      const activeCls = 'px-2 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer';
+      const activeCls = 'px-2 py-1 rounded-md bg-white text-teal-900 transition cursor-pointer';
       const inactiveCls = 'px-2 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer';
 
       if (btnJoin) btnJoin.className = mode === 'join' ? activeCls : inactiveCls;
@@ -3284,11 +3287,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const btnAll = document.getElementById('btn-filter-all-members');
       const btnUnpaid = document.getElementById('btn-filter-unpaid-members');
       if (mode === 'all') {
-        btnAll.className = 'px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs transition cursor-pointer';
+        btnAll.className = 'px-2.5 py-1 rounded-md bg-white text-teal-900 transition cursor-pointer';
         btnUnpaid.className = 'px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition cursor-pointer';
       } else {
         btnAll.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 transition cursor-pointer';
-        btnUnpaid.className = 'px-2.5 py-1 rounded-md bg-rose-500 text-white shadow-2xs transition cursor-pointer';
+        btnUnpaid.className = 'px-2.5 py-1 rounded-md bg-rose-500 text-white transition cursor-pointer';
       }
       renderMemberMatrix();
     }
@@ -3568,7 +3571,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             btnStyle = 'bg-slate-200 text-slate-700 border border-slate-300';
             cellText = '불용';
           } else if (isPaid) {
-            btnStyle = 'bg-emerald-500 text-white shadow-2xs';
+            btnStyle = 'bg-emerald-500 text-white';
             cellText = shortDate ? `✓ ${shortDate}` : '✓';
           } else if (isOverdueMonth) {
             btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
@@ -4056,7 +4059,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function setAttendanceFilter(filter) {
       window.attendanceFilter = filter;
-      const activeCls = 'px-2.5 py-1 rounded-lg bg-white text-teal-900 shadow-2xs cursor-pointer';
+      const activeCls = 'px-2.5 py-1 rounded-lg bg-white text-teal-900 cursor-pointer';
       const inactiveMap = {
         all: 'px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer',
         attend: 'px-2.5 py-1 rounded-lg text-emerald-700 hover:bg-emerald-50 cursor-pointer',
@@ -4169,13 +4172,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         const btnBase = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition border whitespace-nowrap';
         const attendCls = status === 'attend'
-          ? `${btnBase} bg-emerald-600 text-white border-emerald-700 shadow-2xs`
+          ? `${btnBase} bg-emerald-600 text-white border-emerald-600`
           : `${btnBase} bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50`;
         const absentCls = status === 'absent'
-          ? `${btnBase} bg-rose-600 text-white border-rose-700 shadow-2xs`
+          ? `${btnBase} bg-rose-600 text-white border-rose-600`
           : `${btnBase} bg-white text-rose-600 border-rose-200 hover:bg-rose-50`;
         const pendingCls = status === 'pending'
-          ? `${btnBase} bg-amber-500 text-white border-amber-600 shadow-2xs`
+          ? `${btnBase} bg-amber-500 text-white border-amber-500`
           : `${btnBase} bg-white text-amber-700 border-amber-200 hover:bg-amber-50`;
 
         const disabledAttr = isAdmin ? '' : 'disabled';
@@ -4492,7 +4495,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const btn = document.getElementById(`filter-${f}`);
         if (!btn) return;
         btn.className = f === filter
-          ? 'px-2.5 py-1 rounded-md bg-white text-teal-900 shadow-2xs cursor-pointer'
+          ? 'px-2.5 py-1 rounded-md bg-white text-teal-900 cursor-pointer'
           : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-teal-900 cursor-pointer';
       });
       renderLedgerTable();
@@ -4885,7 +4888,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           ? (isTenureDetailOpen
               ? `<div class="space-y-1">
                    <div class="flex items-center gap-1 flex-wrap">
-                     <button type="button" onclick="toggleTenureDetail('${m.id}')" class="px-2 py-0.5 rounded bg-teal-600 text-white border border-teal-700 text-[11px] font-extrabold shadow-2xs transition cursor-pointer">
+                     <button type="button" onclick="toggleTenureDetail('${m.id}')" class="px-2 py-0.5 rounded bg-teal-600 text-white border border-teal-700 text-[11px] font-extrabold transition cursor-pointer">
                        ${tenure.detailLabel} ▴
                      </button>
                      ${tenure.tierLabel ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-extrabold ${tenure.badgeClass}">${tenure.tierLabel}</span>` : ''}
@@ -5347,7 +5350,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           : `<tr><td colspan="6" class="py-5 text-center text-slate-400 text-xs">이 행사에 연결된 수입/지출 내역이 아직 없습니다.</td></tr>`;
 
         return `
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-teal-100 space-y-3">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-100 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div onclick="toggleEventDetail('${ev.id}')" class="flex-1 min-w-[200px] cursor-pointer group">
                 <div class="flex items-center gap-2">
@@ -6902,7 +6905,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 </script>
 <!-- 전자 서명 패드 모달 -->
   <div id="sig-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="sig-modal-title" class="text-sm font-extrabold text-slate-900">전자 서명</h3>
         <button type="button" onclick="closeSigModal()" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -6919,7 +6922,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 <!-- 대원 명단 선택 팝업 -->
   <div id="picker-modal" class="no-print fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-sm font-extrabold text-slate-900">대원 선택</h3>
         <button type="button" onclick="document.getElementById('picker-modal').style.display='none'" class="text-slate-500 font-bold cursor-pointer">✕</button>
@@ -8402,7 +8405,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .a4-portrait div.print-balance-card p { color: #ffffff !important; }
   .patrol-table th { background: #dbeafe !important; color: #0a1f38 !important; }
   @media print {
-    .a4-portrait table thead tr th, .a4-portrait div.print-balance-card { background: #e5e7eb !important; background-color: #e5e7eb !important; color: #000000 !important; }
+    .a4-portrait table thead tr th, .a4-portrait div.print-balance-card { background: transparent !important; background-color: transparent !important; color: #000000 !important; }
     .a4-portrait div.print-balance-card p { color: #000000 !important; }
   }
 </style>
@@ -8453,17 +8456,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
 </style>
 <style id="lightbar-glow">
-  header { position: sticky; }
-  header::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
-    background: linear-gradient(90deg, #dc2626 0 50%, #2563eb 50% 100%);
-    animation: lightbarPulse 1.2s ease-in-out infinite alternate;
-    pointer-events: none; z-index: 5;
-  }
-  @keyframes lightbarPulse {
-    from { filter: brightness(.75); box-shadow: 0 0 4px rgba(220,38,38,.5), 0 0 4px rgba(37,99,235,.5); }
-    to { filter: brightness(1.5); box-shadow: 0 0 18px rgba(220,38,38,.95), 0 0 18px rgba(37,99,235,.95); }
-  }
+.lightbar-anim, [class*="lightbar"] { animation: none !important; filter: none !important; box-shadow: none !important; }
 </style>
 <style id="mobile-menu-fit">
   @media (max-width: 640px) {
@@ -8496,12 +8489,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     #attendance-event-meta-badge { flex-basis: 100% !important; white-space: normal !important; word-break: keep-all !important; }
   }
 </style>
-<style id="print-bw-all">
-  @media print {
-    * { color: #000000 !important; background: #ffffff !important; background-color: #ffffff !important; background-image: none !important; border-color: #666666 !important; box-shadow: none !important; text-shadow: none !important; }
-    img { filter: grayscale(100%) !important; }
-  }
-</style>
+
 <style id="print-full-page">
   @media print {
     @page { size: A4; margin: 0; }
@@ -8845,7 +8833,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   };
 </script>
 <style>#meeting-a4, header, header * { box-shadow: none !important; text-shadow: none !important; }</style>
-<style>* { box-shadow: none !important; text-shadow: none !important; filter: none !important; } *::before, *::after { box-shadow: none !important; text-shadow: none !important; }</style>
+<style id="global-no-shadow-final">*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }</style>
 <style>#section-extra .bg-white, #meeting-a4 { border-top: none !important; border: none !important; box-shadow: none !important; }</style>
 <style>
 @media (max-width: 640px) {
@@ -8964,6 +8952,867 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   #section-attendance > div:first-of-type { flex-direction: column !important; align-items: stretch !important; }
   #section-attendance > div:first-of-type > div { width: 100% !important; flex-direction: column !important; align-items: stretch !important; }
   #section-attendance > div:first-of-type button { width: 100% !important; }
+}
+</style>
+<style id="flat-modern-ui">
+@media screen {
+  :root {
+    --ui-bg: #f1f5f9;
+    --ui-surface: #ffffff;
+    --ui-surface-alt: #f8fafc;
+    --ui-navy: #0f172a;
+    --ui-navy-soft: #1e293b;
+    --ui-gold: #c8a44d;
+    --ui-border: #e2e8f0;
+    --ui-border-strong: #cbd5e1;
+    --ui-text: #0f172a;
+    --ui-text-muted: #64748b;
+    --ui-emerald: #059669;
+    --ui-emerald-soft: #ecfdf5;
+    --ui-emerald-border: #a7f3d0;
+    --ui-rose: #e11d48;
+    --ui-rose-soft: #fff1f2;
+    --ui-rose-border: #fecdd3;
+    --ui-amber: #d97706;
+    --ui-amber-soft: #fffbeb;
+    --ui-amber-border: #fde68a;
+  }
+
+  /* 전체 배경 & 타이포그래피 */
+  body {
+    background: var(--ui-bg) !important;
+    background-image: none !important;
+    color: var(--ui-text) !important;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+
+  /* 상단 헤더: 모던 플랫 네이비 */
+  header {
+    background: var(--ui-navy) !important;
+    background-image: none !important;
+    border-top: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  header::after,
+  header::before {
+    display: none !important;
+    content: none !important;
+  }
+  #header-logo {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  #header-group-name {
+    color: #ffffff !important;
+    letter-spacing: -0.02em !important;
+  }
+  #sync-status {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    color: #a7f3d0 !important;
+    font-weight: 600 !important;
+  }
+  /* 헤더 액션 버튼 통일감 있는 고스트/골드 스타일 */
+  header button {
+    background: rgba(255, 255, 255, 0.08) !important;
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #f1f5f9 !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  }
+  header button:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
+  }
+  #btn-admin-toggle {
+    background: rgba(200, 164, 77, 0.18) !important;
+    border-color: rgba(200, 164, 77, 0.55) !important;
+    color: #fde68a !important;
+  }
+  #btn-admin-toggle:hover {
+    background: rgba(200, 164, 77, 0.28) !important;
+  }
+  header button[onclick*="copyUnpaidNotice"] {
+    background: var(--ui-gold) !important;
+    border-color: var(--ui-gold) !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+  header button[onclick*="copyUnpaidNotice"]:hover {
+    background: #d4b461 !important;
+    border-color: #d4b461 !important;
+  }
+  header label.admin-only {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(200, 164, 77, 0.4) !important;
+    border-radius: 8px !important;
+  }
+
+  /* 메인 콘텐츠 카드: 깔끔한 1px 헤어라인 플랫 */
+  .bg-white {
+    background: var(--ui-surface) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-top: 1px solid var(--ui-border) !important;
+  }
+  main > section > .bg-white,
+  main > .grid > .bg-white {
+    border-radius: 14px !important;
+  }
+
+  /* 상단 요약 카드 수치 정렬 */
+  main p[class*="text-2xl"],
+  main p[class*="text-xl"],
+  #att-stat-total,
+  #att-stat-attend,
+  #att-stat-absent,
+  #att-stat-pending {
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  /* 메인 탭바: 세그먼티드 컨트롤 스타일 */
+  #main-tabs-bar {
+    background: var(--ui-surface) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-top: 1px solid var(--ui-border) !important;
+    border-radius: 12px !important;
+    padding: 5px !important;
+    gap: 4px !important;
+  }
+  #main-tabs-bar button {
+    background: transparent !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+    color: #475569 !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+  }
+  #main-tabs-bar button:hover {
+    background: #f1f5f9 !important;
+    color: var(--ui-navy) !important;
+  }
+  #main-tabs-bar button[class*="bg-teal-600"] {
+    background: var(--ui-navy) !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border-color: var(--ui-navy) !important;
+  }
+
+  /* 테이블: 또렷하고 깔끔한 플랫 데이터 그리드 */
+  table {
+    border-color: var(--ui-border) !important;
+    background: var(--ui-surface) !important;
+  }
+  thead tr,
+  thead th {
+    background: var(--ui-navy-soft) !important;
+    background-image: none !important;
+    color: #f8fafc !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  tbody tr {
+    background: #ffffff !important;
+    border-color: var(--ui-border) !important;
+    transition: background-color 0.12s ease !important;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--ui-surface-alt) !important;
+  }
+  tbody tr:hover {
+    background: #eef2ff !important;
+  }
+  tbody td {
+    border-color: var(--ui-border) !important;
+  }
+
+  /* 입력창 / 셀렉트 박스 */
+  main input[type="text"],
+  main input[type="number"],
+  main input[type="date"],
+  main input[type="tel"],
+  main input[type="password"],
+  main select,
+  main textarea {
+    border: 1px solid var(--ui-border-strong) !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    color: var(--ui-text) !important;
+    transition: border-color 0.15s ease !important;
+  }
+  main input:focus,
+  main select:focus,
+  main textarea:focus {
+    border-color: #2563eb !important;
+    outline: none !important;
+  }
+
+  /* 출석 필터 바 */
+  #section-attendance [id^="att-filter-"] {
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+  }
+  #section-attendance [id^="att-filter-"].bg-white {
+    background: var(--ui-navy) !important;
+    color: #ffffff !important;
+    border-color: var(--ui-navy) !important;
+  }
+
+  /* 참석 / 불참석 / 미정 버튼: 모던 플랫 컬러 코딩 */
+  #attendance-tbody button.bg-white {
+    border-width: 1px !important;
+    border-style: solid !important;
+    background: #ffffff !important;
+    font-weight: 700 !important;
+    border-radius: 8px !important;
+    transition: background-color 0.12s ease, border-color 0.12s ease !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'attend'"] {
+    border-color: var(--ui-emerald-border) !important;
+    color: var(--ui-emerald) !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'attend'"]:hover {
+    background: var(--ui-emerald-soft) !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'absent'"] {
+    border-color: var(--ui-rose-border) !important;
+    color: var(--ui-rose) !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'absent'"]:hover {
+    background: var(--ui-rose-soft) !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'pending'"] {
+    border-color: var(--ui-amber-border) !important;
+    color: var(--ui-amber) !important;
+  }
+  #attendance-tbody button.bg-white[onclick*="'pending'"]:hover {
+    background: var(--ui-amber-soft) !important;
+  }
+
+  /* 모달 닫기 및 주요 액션 버튼 플랫 정돈 */
+  .bg-teal-600:not(#attendance-tbody button),
+  .bg-emerald-600:not(#attendance-tbody button) {
+    background: var(--ui-navy) !important;
+    background-image: none !important;
+    color: #ffffff !important;
+  }
+  .bg-teal-600:not(#attendance-tbody button):hover,
+  .bg-emerald-600:not(#attendance-tbody button):hover {
+    background: var(--ui-navy-soft) !important;
+  }
+
+  /* 스크롤바 슬림화 */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+</style>
+<div id="summary-detail-modal" class="no-print" onclick="if(event.target===this) closeSummaryDetailModal()" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.52); align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; width:100%; max-width:760px; max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid #e2e8f0; background:#0f172a; color:#ffffff;">
+      <div style="min-width:0;">
+        <h3 id="sdm-title" style="margin:0; font-size:15px; font-weight:800; color:#ffffff;">상세 내역</h3>
+        <p id="sdm-subtitle" style="margin:2px 0 0; font-size:11px; color:#cbd5e1;"></p>
+      </div>
+      <button type="button" onclick="closeSummaryDetailModal()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">✕ 닫기</button>
+    </div>
+    <div id="sdm-body" style="padding:16px 18px; overflow-y:auto; flex:1; font-size:13px; color:#0f172a;"></div>
+    <div id="sdm-footer" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e2e8f0; background:#f8fafc;"></div>
+  </div>
+</div>
+
+<style id="boxed-tabs-and-summary-cards">
+@media screen {
+  /* 요약 카드 클릭 가능 인터랙션 (플랫, 그림자 없음) */
+  #summary-cards-grid .summary-card-btn {
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+  }
+  #summary-cards-grid .summary-card-btn:hover {
+    border-color: #0f172a !important;
+    background-color: #f8fafc !important;
+  }
+  #summary-cards-grid .summary-card-btn:hover .summary-card-hint {
+    color: #0f172a !important;
+  }
+  #summary-cards-grid .summary-card-btn:first-child .summary-card-hint {
+    color: rgba(255, 255, 255, 0.72) !important;
+  }
+  #summary-cards-grid .summary-card-btn:first-child:hover .summary-card-hint {
+    color: #fde68a !important;
+  }
+  #summary-cards-grid .summary-card-btn:first-child:hover {
+    border-color: #c8a44d !important;
+  }
+
+  /* 순찰 근무일지 등 상단 탭 메뉴를 깔끔한 네모칸 그리드로 표시 */
+  #main-tabs-bar {
+    background: transparent !important;
+    border: none !important;
+    border-top: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  #main-tabs-bar > div:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #main-tabs-bar > span {
+    display: block !important;
+    margin-top: 6px !important;
+    text-align: right !important;
+  }
+  #main-tabs-bar button {
+    width: 100% !important;
+    min-height: 46px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 10px 12px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    color: #1e293b !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  }
+  #main-tabs-bar button:hover {
+    background: #f1f5f9 !important;
+    border-color: #0f172a !important;
+    color: #0f172a !important;
+  }
+  #main-tabs-bar button[class*="bg-teal-600"] {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+  }
+
+  @media (max-width: 640px) {
+    #main-tabs-bar > div:first-child {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    #main-tabs-bar button {
+      font-size: 12px !important;
+      padding: 9px 8px !important;
+      min-height: 44px !important;
+    }
+  }
+
+  /* 모달 내 필터 버튼 */
+  .sdm-filter-btn {
+    padding: 5px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sdm-filter-btn.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+  .sdm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .sdm-table th {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    padding: 8px 10px;
+    border: 1px solid #334155;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sdm-table td {
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    vertical-align: middle;
+  }
+  .sdm-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .sdm-action-btn {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sdm-action-btn:hover {
+    background: #f1f5f9;
+    border-color: #0f172a;
+  }
+  .sdm-action-btn.primary {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+}
+</style>
+
+<script>
+  window._sdmDuesFilter = 'all';
+
+  function _sdmEscape(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function closeSummaryDetailModal() {
+    const el = document.getElementById('summary-detail-modal');
+    if (el) el.style.display = 'none';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      const el = document.getElementById('summary-detail-modal');
+      if (el && el.style.display === 'flex') closeSummaryDetailModal();
+    }
+  });
+
+  function _getMonthTxBreakdown(year, month) {
+    const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
+    const regularMembers = getRegularMembers();
+    const monthPaidIds = Array.from(new Set((appData.payments && appData.payments[ymPrefix]) || []));
+    const seenDuesMemberIds = new Set();
+
+    monthPaidIds.forEach(memberId => {
+      const memberObj = regularMembers.find(m => m.id === memberId);
+      if (!memberObj) return;
+      if (isBeforeJoinMonth(memberObj, year, month)) return;
+      if (isDuesExemptInMonth(memberObj, year, month)) return;
+      if (isDuesWrittenOff(memberId, year, month)) return;
+      seenDuesMemberIds.add(memberId);
+    });
+
+    const uniqueMonthTxs = deduplicateTransactionsById(appData.transactions || []).filter(
+      tx => getTransactionEffectiveYM(tx) === ymPrefix
+    );
+
+    const extraDuesTxs = [];
+    const donations = [];
+    const expenses = [];
+
+    uniqueMonthTxs.forEach(tx => {
+      if (tx.type === 'dues' && tx.memberId && tx.payKey === ymPrefix && seenDuesMemberIds.has(tx.memberId)) {
+        return;
+      }
+      if (tx.type === 'dues') {
+        extraDuesTxs.push(tx);
+      } else if (tx.type === 'donation') {
+        donations.push(tx);
+      } else if (isExpenseTx(tx)) {
+        expenses.push(tx);
+      } else {
+        donations.push(tx);
+      }
+    });
+
+    const byDateAsc = (a, b) => String(a.date || '').localeCompare(String(b.date || ''));
+    extraDuesTxs.sort(byDateAsc);
+    donations.sort(byDateAsc);
+    expenses.sort(byDateAsc);
+
+    return { ymPrefix, seenDuesMemberIds, extraDuesTxs, donations, expenses };
+  }
+
+  function setSdmDuesFilter(f) {
+    window._sdmDuesFilter = f;
+    openSummaryDetailModal('dues');
+  }
+
+  function openSummaryDetailModal(type) {
+    const modal = document.getElementById('summary-detail-modal');
+    const titleEl = document.getElementById('sdm-title');
+    const subEl = document.getElementById('sdm-subtitle');
+    const bodyEl = document.getElementById('sdm-body');
+    const footEl = document.getElementById('sdm-footer');
+    if (!modal || !titleEl || !bodyEl || !footEl) return;
+
+    const y = currentYear;
+    const m = currentMonth;
+    const summary = calculateFinancialSummary(y, m);
+    const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+    const { ymPrefix, seenDuesMemberIds, extraDuesTxs, donations, expenses } = _getMonthTxBreakdown(y, m);
+
+    if (type === 'balance') {
+      titleEl.textContent = `💰 ${y}년 ${m}월 누적 총 잔액 산출 내역`;
+      subEl.textContent = `현재 선택 월(${y}년 ${m}월) 기준 잔액 구성 및 연간 월별 추이`;
+
+      let monthlyRows = '';
+      for (let mo = 1; mo <= m; mo++) {
+        const ms = calculateFinancialSummary(y, mo);
+        const diff = ms.monthDues + ms.monthDonation - ms.monthExpense;
+        const diffColor = diff >= 0 ? '#059669' : '#e11d48';
+        const rowBg = mo === m ? 'background:#eef2ff;font-weight:700;' : '';
+        monthlyRows += `
+          <tr style="${rowBg}">
+            <td style="text-align:center; white-space:nowrap;">${mo}월${mo === m ? ' (현재)' : ''}</td>
+            <td style="text-align:right; white-space:nowrap;">${formatKRW(ms.prevBalance)}</td>
+            <td style="text-align:right; white-space:nowrap; color:#059669;">${formatKRW(ms.monthDues)}</td>
+            <td style="text-align:right; white-space:nowrap; color:#d97706;">${formatKRW(ms.monthDonation)}</td>
+            <td style="text-align:right; white-space:nowrap; color:#e11d48;">${formatKRW(ms.monthExpense)}</td>
+            <td style="text-align:right; white-space:nowrap; color:${diffColor};">${diff >= 0 ? '+' : ''}${formatKRW(diff)}</td>
+            <td style="text-align:right; white-space:nowrap; font-weight:800;">${formatKRW(ms.currBalance)}</td>
+          </tr>`;
+      }
+
+      const prepaidNote = summary.prepaidBankTotal > 0
+        ? `<div style="margin-top:10px; padding:10px 12px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; font-size:12px; color:#1e3a8a;">
+             ℹ️ <strong>선납 회비 포함 실제 통장 잔액:</strong> ${formatKRW(summary.bankBalance)} (이후 월 선납 ${summary.prepaidCount}건 · ${formatKRW(summary.prepaidBankTotal)} 포함)
+           </div>`
+        : '';
+
+      bodyEl.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:12px;">
+          <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc;">
+            <div style="font-size:11px; color:#64748b; font-weight:600;">전월 이월금</div>
+            <div style="font-size:15px; font-weight:800; margin-top:2px;">${formatKRW(summary.prevBalance)}</div>
+          </div>
+          <div style="padding:10px; border:1px solid #a7f3d0; border-radius:10px; background:#ecfdf5;">
+            <div style="font-size:11px; color:#047857; font-weight:600;">+ ${m}월 정기회비</div>
+            <div style="font-size:15px; font-weight:800; color:#059669; margin-top:2px;">${formatKRW(summary.monthDues)}</div>
+          </div>
+          <div style="padding:10px; border:1px solid #fde68a; border-radius:10px; background:#fffbeb;">
+            <div style="font-size:11px; color:#b45309; font-weight:600;">+ ${m}월 후원금</div>
+            <div style="font-size:15px; font-weight:800; color:#d97706; margin-top:2px;">${formatKRW(summary.monthDonation)}</div>
+          </div>
+          <div style="padding:10px; border:1px solid #fecdd3; border-radius:10px; background:#fff1f2;">
+            <div style="font-size:11px; color:#be123c; font-weight:600;">- ${m}월 총 지출</div>
+            <div style="font-size:15px; font-weight:800; color:#e11d48; margin-top:2px;">${formatKRW(summary.monthExpense)}</div>
+          </div>
+          <div style="padding:10px; border:1px solid #0f172a; border-radius:10px; background:#0f172a; color:#ffffff;">
+            <div style="font-size:11px; color:#cbd5e1; font-weight:600;">= 현재 총 잔액</div>
+            <div style="font-size:15px; font-weight:800; color:#fde68a; margin-top:2px;">${formatKRW(summary.currBalance)}</div>
+          </div>
+        </div>
+        ${prepaidNote}
+        <h4 style="margin:14px 0 8px; font-size:13px; font-weight:800; color:#0f172a;">📅 ${y}년 월별 잔액 추이 (1월 ~ ${m}월)</h4>
+        <div style="overflow-x:auto;">
+          <table class="sdm-table">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>전월이월</th>
+                <th>정기회비</th>
+                <th>후원금</th>
+                <th>지출</th>
+                <th>당월증감</th>
+                <th>말잔액</th>
+              </tr>
+            </thead>
+            <tbody>${monthlyRows}</tbody>
+          </table>
+        </div>
+      `;
+      footEl.innerHTML = `
+        ${isAdmin ? `<button type="button" class="sdm-action-btn" onclick="closeSummaryDetailModal(); openCarryoverModal();">✎ 이월금 수정</button>` : ''}
+        <button type="button" class="sdm-action-btn" onclick="closeSummaryDetailModal(); openA4Modal('monthly');">📄 월간 결산서</button>
+        <button type="button" class="sdm-action-btn primary" onclick="closeSummaryDetailModal(); openA4Modal('yearly_summary');">📊 연간 종합 결산서</button>
+      `;
+    } else if (type === 'dues') {
+      const duesTargets = getSortedMembers(
+        getRegularMembers().filter(
+          mem => !isBeforeJoinMonth(mem, y, m) &&
+            !isAfterWithdrawalMonth(mem, y, m) &&
+            !isDuesExemptInMonth(mem, y, m) &&
+            !isDuesWrittenOff(mem.id, y, m)
+        )
+      );
+      const paidList = Array.from(new Set((appData.payments && appData.payments[ymPrefix]) || []));
+      const rowsData = duesTargets.map(mem => ({
+        member: mem,
+        paid: paidList.includes(mem.id),
+        role: getMemberRoleInYear(mem, y)
+      }));
+      const paidCnt = rowsData.filter(r => r.paid).length;
+      const unpaidCnt = rowsData.length - paidCnt;
+      const rate = rowsData.length > 0 ? Math.round((paidCnt / rowsData.length) * 100) : 0;
+      const curFilter = window._sdmDuesFilter || 'all';
+      const shown = rowsData.filter(r => curFilter === 'all' ? true : (curFilter === 'paid' ? r.paid : !r.paid));
+
+      titleEl.textContent = `💵 ${y}년 ${m}월 정기회비 납부 내역`;
+      subEl.textContent = `기준 월회비 ${formatKRW(fee)} · 총 대상 ${rowsData.length}명 (완납 ${paidCnt}명 / 미납 ${unpaidCnt}명 · ${rate}%)`;
+
+      const memberRowsHtml = shown.length > 0
+        ? shown.map((r, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td style="font-weight:700;">${_sdmEscape(r.member.name)}</td>
+              <td style="text-align:center;">${_sdmEscape(r.role)}</td>
+              <td style="text-align:center;">
+                <span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; ${r.paid ? 'background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;' : 'background:#fff1f2; color:#e11d48; border:1px solid #fecdd3;'}">${r.paid ? '완납' : '미납'}</span>
+              </td>
+              <td style="text-align:right; font-weight:700;">${r.paid ? formatKRW(fee) : '-'}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">해당 조건의 대원이 없습니다.</td></tr>`;
+
+      const extraHtml = extraDuesTxs.length > 0
+        ? `<h4 style="margin:14px 0 6px; font-size:12px; font-weight:800; color:#0f172a;">➕ 추가 회비 입금 내역 (${extraDuesTxs.length}건)</h4>
+           <div style="overflow-x:auto;">
+             <table class="sdm-table">
+               <thead><tr><th>일자</th><th>내용</th><th>금액</th><th>비고</th></tr></thead>
+               <tbody>${extraDuesTxs.map(tx => `
+                 <tr>
+                   <td style="white-space:nowrap;">${_sdmEscape(tx.date || '-')}</td>
+                   <td>${_sdmEscape(tx.title || tx.category || '회비')}</td>
+                   <td style="text-align:right; font-weight:700; color:#059669; white-space:nowrap;">${formatKRW(parseAmount(tx.amount))}</td>
+                   <td>${_sdmEscape(tx.memo || '-')}</td>
+                 </tr>`).join('')}</tbody>
+             </table>
+           </div>`
+        : '';
+
+      bodyEl.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="sdm-filter-btn ${curFilter === 'all' ? 'active' : ''}" onclick="setSdmDuesFilter('all')">전체 (${rowsData.length})</button>
+            <button type="button" class="sdm-filter-btn ${curFilter === 'paid' ? 'active' : ''}" onclick="setSdmDuesFilter('paid')">완납 (${paidCnt})</button>
+            <button type="button" class="sdm-filter-btn ${curFilter === 'unpaid' ? 'active' : ''}" onclick="setSdmDuesFilter('unpaid')">미납 (${unpaidCnt})</button>
+          </div>
+          <div style="font-size:13px; font-weight:800; color:#059669;">당월 회비 합계: ${formatKRW(summary.monthDues)}</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sdm-table">
+            <thead>
+              <tr><th>번호</th><th>성명</th><th>직책</th><th>납부상태</th><th>금액</th></tr>
+            </thead>
+            <tbody>${memberRowsHtml}</tbody>
+          </table>
+        </div>
+        ${extraHtml}
+      `;
+      footEl.innerHTML = `
+        <button type="button" class="sdm-action-btn" onclick="closeSummaryDetailModal(); copyUnpaidNotice();">💬 미납 안내 복사</button>
+        <button type="button" class="sdm-action-btn primary" onclick="closeSummaryDetailModal(); switchMainTab('dues');">💰 회비납부 현황 탭으로 이동</button>
+      `;
+    } else if (type === 'donation') {
+      titleEl.textContent = `★ ${y}년 ${m}월 후원금 내역`;
+      subEl.textContent = `총 ${donations.length}건 · 합계 ${formatKRW(summary.monthDonation)}`;
+
+      const rowsHtml = donations.length > 0
+        ? donations.map((tx, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td style="white-space:nowrap;">${_sdmEscape(tx.date || '-')}</td>
+              <td>${_sdmEscape(tx.category || '후원금')}</td>
+              <td style="font-weight:700;">${_sdmEscape(tx.title || '-')}</td>
+              <td style="text-align:right; font-weight:800; color:#d97706; white-space:nowrap;">${formatKRW(parseAmount(tx.amount))}</td>
+              <td>${_sdmEscape(tx.memo || '-')}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 등록된 후원금 내역이 없습니다.</td></tr>`;
+
+      bodyEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #fde68a; border-radius:10px; background:#fffbeb; margin-bottom:10px;">
+          <span style="font-size:12px; font-weight:700; color:#92400e;">${m}월 후원 접수 ${donations.length}건</span>
+          <span style="font-size:15px; font-weight:800; color:#d97706;">합계 ${formatKRW(summary.monthDonation)}</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sdm-table">
+            <thead>
+              <tr><th>번호</th><th>일자</th><th>구분</th><th>후원자/내용</th><th>금액</th><th>비고</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      footEl.innerHTML = `
+        <button type="button" class="sdm-action-btn primary" onclick="closeSummaryDetailModal(); switchMainTab('ledger');">📒 장부 탭에서 보기</button>
+      `;
+    } else if (type === 'expense') {
+      titleEl.textContent = `📤 ${y}년 ${m}월 총 지출 내역`;
+      subEl.textContent = `총 ${expenses.length}건 · 합계 ${formatKRW(summary.monthExpense)}`;
+
+      const rowsHtml = expenses.length > 0
+        ? expenses.map((tx, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td style="white-space:nowrap;">${_sdmEscape(tx.date || '-')}</td>
+              <td>${_sdmEscape(tx.category || '지출')}</td>
+              <td style="font-weight:700;">${_sdmEscape(tx.title || '-')}</td>
+              <td style="text-align:right; font-weight:800; color:#e11d48; white-space:nowrap;">${formatKRW(parseAmount(tx.amount))}</td>
+              <td>${_sdmEscape(tx.memo || '-')}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 집행된 지출 내역이 없습니다.</td></tr>`;
+
+      bodyEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #fecdd3; border-radius:10px; background:#fff1f2; margin-bottom:10px;">
+          <span style="font-size:12px; font-weight:700; color:#9f1239;">${m}월 지출 집행 ${expenses.length}건</span>
+          <span style="font-size:15px; font-weight:800; color:#e11d48;">합계 ${formatKRW(summary.monthExpense)}</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sdm-table">
+            <thead>
+              <tr><th>번호</th><th>일자</th><th>항목</th><th>내용</th><th>금액</th><th>비고</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      footEl.innerHTML = `
+        <button type="button" class="sdm-action-btn" onclick="closeSummaryDetailModal(); openA4Modal('receipts');">🧾 영수증 모아보기</button>
+        <button type="button" class="sdm-action-btn primary" onclick="closeSummaryDetailModal(); switchMainTab('ledger');">📒 장부 탭에서 보기</button>
+      `;
+    }
+
+    modal.style.display = 'flex';
+  }
+</script>
+<style id="no-shadow-enforce">
+html, body, *, *::before, *::after,
+button, button:hover, button:focus, button:active, button:disabled,
+#section-attendance,
+#section-attendance *,
+#section-attendance *::before,
+#section-attendance *::after,
+#section-attendance button,
+#section-attendance button:hover,
+#section-attendance button:focus,
+#section-attendance button:active,
+#section-attendance button:disabled,
+#attendance-tbody button,
+#attendance-tbody button:hover,
+#attendance-tbody button:focus,
+#attendance-tbody button:active,
+#attendance-tbody button:disabled {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  text-shadow: none !important;
+  outline: none !important;
+  --tw-shadow: 0 0 #0000 !important;
+  --tw-shadow-colored: 0 0 #0000 !important;
+  --tw-drop-shadow: 0 0 #0000 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+@media screen {
+  html, body, *, *::before, *::after,
+  button:hover, button:focus, button:active,
+  #section-attendance button,
+  #section-attendance button:hover,
+  #section-attendance button:focus,
+  #section-attendance button:active,
+  #attendance-tbody button,
+  #attendance-tbody button:hover,
+  #attendance-tbody button:focus,
+  #attendance-tbody button:active {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  /* 행사 근무 출석 버튼(참석/불참석/미정): 그림자/그라데이션 제거하고 단색 플랫 처리 */
+  #attendance-tbody button,
+  #section-attendance [id^="att-filter-"] {
+    background-image: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+  #attendance-tbody button.bg-emerald-600 {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+  }
+  #attendance-tbody button.bg-rose-600 {
+    background-color: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+  }
+  #attendance-tbody button.bg-amber-500 {
+    background-color: #f59e0b !important;
+    border-color: #f59e0b !important;
+    color: #ffffff !important;
+  }
+}
+</style>
+<style id="print-bw-all">
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
+  }
+  *,
+  *::before,
+  *::after,
+  #print-proxy-container,
+  #print-proxy-container *,
+  #a4-print-area,
+  #a4-print-area *,
+  .a4-portrait,
+  .a4-portrait *,
+  .a4-landscape,
+  .a4-landscape *,
+  .patrol-sheet,
+  .patrol-sheet *,
+  #meeting-a4,
+  #meeting-a4 *,
+  table,
+  thead,
+  thead tr,
+  thead th,
+  tbody,
+  tbody tr,
+  tbody td,
+  tfoot,
+  tfoot tr,
+  tfoot td,
+  .print-balance-card,
+  .print-balance-card *,
+  [style*="background"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #333333 !important;
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
+  }
+  img {
+    filter: grayscale(100%) !important;
+  }
 }
 </style>
 </body>
