@@ -943,7 +943,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0a1f38" />
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
-</head>
+<style>#member-matrix-body{scroll-margin-top:60px} table thead th{position:sticky;top:0;z-index:20;background:#f0fdfa}</style><style>#member-matrix-body button{width:54px!important;min-width:54px!important}</style></head>
 <body class="text-slate-800 pb-16">
 
   <!-- 상단 헤더 -->
@@ -955,7 +955,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
-              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대</h1>
+              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.28</span></h1>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
@@ -1818,7 +1818,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <span class="text-[11px] text-teal-700 font-medium">💡 총무 직책은 회비 면제이며, 미납 칸을 눌러 [미납 / 불용]을 직접 선택할 수 있습니다.</span>
         </div>
 
-        <div class="overflow-x-auto border border-teal-100 rounded-xl">
+        <div class="overflow-auto border border-teal-100 rounded-xl" style="max-height:75vh">
           <table class="w-full text-sm text-left border-collapse min-w-[960px] sm:min-w-[1140px]">
             <thead>
               <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-950 text-xs">
@@ -1976,6 +1976,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div>
         <label class="block font-bold text-slate-700 mb-1">실제 입금(납부) 날짜 *</label>
         <input type="date" id="dues-modal-date-input" class="w-full rounded-xl border-2 border-teal-500 bg-teal-50/40 px-3 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none" />
+      </div>
+      <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="dues-modal-actual-amount" class="block font-extrabold text-amber-950">💰 실입금액 (초과 시 다음 달 차감 · 선택)</label>
+          <button type="button" id="btn-clear-dues-credit" onclick="clearMemberDuesCredit()" class="hidden px-1.5 py-0.5 rounded bg-white border border-amber-300 text-amber-800 text-[10px] font-bold cursor-pointer">차감 해제</button>
+        </div>
+        <input type="number" id="dues-modal-actual-amount" oninput="updateDuesOverpayPreview()" placeholder="정액 납부 시 비워두세요 (예: 50000)" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none" />
+        <p id="dues-modal-overpay-preview" class="text-[11px] font-bold text-amber-800 leading-snug"></p>
       </div>
       <div class="flex flex-col gap-2 pt-1">
         <button type="button" onclick="confirmSaveDuesDate()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm cursor-pointer">
@@ -2147,6 +2155,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <label class="block font-bold text-amber-800 mb-1">🏆 표창패 / 상장 수상내역</label>
         <textarea id="edit-member-awards" rows="3" placeholder="예:&#10;2024 부여군수 표창패&#10;2025 부여경찰서장 감사장" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-3 py-2 leading-relaxed"></textarea>
         <p class="text-[10.5px] text-slate-500 mt-0.5">※ 줄바꿈 또는 쉼표(,)로 여러 건을 입력할 수 있으며, [표창·수상내역만 한눈에 보기]에서 모아볼 수 있습니다.</p>
+      </div>
+      <div>
+        <label class="block font-bold text-amber-800 mb-1">💰 전년 이월 차감액 (작년에 더 낸 금액)</label>
+        <input type="number" id="edit-member-opening-credit" placeholder="예: 110000" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-3 py-2 font-bold" />
+        <p class="text-[10.5px] text-slate-500 mt-0.5">입력하면 올해 미납에서 먼저 차감되고, 월별 칸 아래에 남은 차감액이 표시됩니다.</p>
       </div>
       <div>
         <label class="block font-bold text-slate-600 mb-1">비고</label>
@@ -2359,6 +2372,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       payments: {},
       paymentDates: {},
       duesWriteoffs: {},
+      duesCredits: {},
+      duesActualDeposits: {},
       transactions: [],
       notices: {
         regular: { currentText: '', updatedAt: '', history: [] },
@@ -2444,6 +2459,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {},
         paymentDates: parsed.paymentDates && typeof parsed.paymentDates === 'object' ? parsed.paymentDates : {},
         duesWriteoffs: parsed.duesWriteoffs && typeof parsed.duesWriteoffs === 'object' ? parsed.duesWriteoffs : {},
+        duesCredits: parsed.duesCredits && typeof parsed.duesCredits === 'object' ? parsed.duesCredits : {},
+        duesActualDeposits: parsed.duesActualDeposits && typeof parsed.duesActualDeposits === 'object' ? parsed.duesActualDeposits : {},
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
         notices: {
           regular: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.regular || {}) },
@@ -2562,6 +2579,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         payments: {},
         paymentDates: {},
         duesWriteoffs: {},
+      duesCredits: {},
+      duesActualDeposits: {},
         transactions: [],
         notices: {
           regular: { currentText: '', updatedAt: '', history: [] },
@@ -3338,6 +3357,124 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return minYear;
     }
 
+    // 같은 입금일 묶음 안에 앞달 미납이 있으면 뒷달은 완납으로 보지 않음 (미납 + 입금일 표시)
+    function _isPaidBlockedByEarlierUnpaid(member, year, month) {
+      const ym = `${year}-${String(month).padStart(2, '0')}`;
+      const paidDate = getMemberMonthPaidDate(ym, member.id);
+      if (!paidDate) return false;
+      // 같은 입금일로 납부된 가장 이른 달 찾기
+      let first = month;
+      for (let m = 1; m < month; m++) {
+        const y2 = `${year}-${String(m).padStart(2, '0')}`;
+        if (((appData.payments && appData.payments[y2]) || []).includes(member.id) && getMemberMonthPaidDate(y2, member.id) === paidDate) { first = m; break; }
+      }
+      if (first === month) return false;
+      for (let m = first; m < month; m++) {
+        if (isBeforeJoinMonth(member, year, m) || isAfterWithdrawalMonth(member, year, m)) continue;
+        if (isDuesExemptInMonth(member, year, m) || isDuesWrittenOff(member.id, year, m)) continue;
+        const y2 = `${year}-${String(m).padStart(2, '0')}`;
+        if (!((appData.payments && appData.payments[y2]) || []).includes(member.id)) return true;
+      }
+      return false;
+    }
+
+    // 같은 입금일 묶음은 미납된 이른 달부터 차례로 완납으로 재배정 (예: 15만원=5개월, 중간 미납 달을 먼저 채움)
+    function _effectiveDuesStatus(member, year, month) {
+      // 이 달이 속하거나 걸치는 입금 묶음 찾기
+      const groups = {};
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${year}-${String(m).padStart(2, '0')}`;
+        if (!((appData.payments && appData.payments[ym]) || []).includes(member.id)) continue;
+        if (isDuesWrittenOff(member.id, year, m)) continue;
+        const pd = getMemberMonthPaidDate(ym, member.id);
+        if (!pd) continue;
+        if (!groups[pd]) groups[pd] = [];
+        groups[pd].push(m);
+      }
+      for (const [pd, months] of Object.entries(groups)) {
+        const first = Math.min(...months), last = Math.max(...months);
+        if (month < first || month > last) continue;
+        // first부터 차례로 months.length개 달에 완납 배정 (면제·불용·가입전 제외)
+        const assigned = [];
+        for (let m = first; m <= 12 && assigned.length < months.length; m++) {
+          if (isBeforeJoinMonth(member, year, m) || isAfterWithdrawalMonth(member, year, m)) continue;
+          if (isDuesExemptInMonth(member, year, m) || isDuesWrittenOff(member.id, year, m)) continue;
+          assigned.push(m);
+        }
+        if (assigned.includes(month)) return { status: 'paid', date: pd };
+        return { status: 'blocked', date: pd };
+      }
+      return null;
+    }
+
+    // 이월·일시납 합산 금액으로 앞달부터 차례로 완납 재배정
+    function _openingCoveredStatus(member, year, month) {
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const opening = (member && member.openingCredit) ? parseAmount(member.openingCredit) : 0;
+      const groups = {};
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${year}-${String(m).padStart(2, '0')}`;
+        if (!((appData.payments && appData.payments[ym]) || []).includes(member.id)) continue;
+        if (isDuesWrittenOff(member.id, year, m)) continue;
+        const pd = getMemberMonthPaidDate(ym, member.id);
+        if (!pd) continue;
+        if (!groups[pd]) groups[pd] = { first: m, count: 0 };
+        groups[pd].count += 1;
+        if (m < groups[pd].first) groups[pd].first = m;
+      }
+      const custom = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+      let total = opening;
+      let hasLump = opening > 0;
+      Object.entries(groups).forEach(([pd, g]) => {
+        const hasCustom = Object.prototype.hasOwnProperty.call(custom, pd) && custom[pd] !== '' && custom[pd] !== null;
+        if (g.count >= 2 || hasCustom) hasLump = true;
+        if (opening > 0 && String(pd).slice(0, 4) !== String(year)) return;
+        total += hasCustom ? parseAmount(custom[pd]) : g.count * fee;
+      });
+      if (!hasLump) return null;
+      const covered = Math.floor(total / fee);
+      const assigned = [];
+      for (let m = 1; m <= 12 && assigned.length < covered; m++) {
+        if (isBeforeJoinMonth(member, year, m) || isAfterWithdrawalMonth(member, year, m)) continue;
+        if (isDuesExemptInMonth(member, year, m) || isDuesWrittenOff(member.id, year, m)) continue;
+        assigned.push(m);
+      }
+      if (assigned.includes(month)) {
+        const ym = `${year}-${String(month).padStart(2, '0')}`;
+        return { status: 'paid', date: getMemberMonthPaidDate(ym, member.id) || '' };
+      }
+      return null;
+    }
+
+    function _memberBalanceAtMonth(member, year, month) {
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const opening = (member && member.openingCredit) ? parseAmount(member.openingCredit) : 0;
+      const groups = {};
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${year}-${String(m).padStart(2, '0')}`;
+        if (!((appData.payments && appData.payments[ym]) || []).includes(member.id)) continue;
+        if (isDuesWrittenOff(member.id, year, m)) continue;
+        const pd = getMemberMonthPaidDate(ym, member.id);
+        if (!pd) continue;
+        if (!groups[pd]) groups[pd] = { first: m, count: 0 };
+        groups[pd].count += 1;
+        if (m < groups[pd].first) groups[pd].first = m;
+      }
+      const custom = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+      let total = opening;
+      let hasLump = opening > 0;
+      Object.entries(groups).forEach(([pd, g]) => {
+        const depM = String(pd).startsWith(String(year)) ? Number(String(pd).slice(5, 7)) : g.first;
+        if (depM > month) return;
+        const hasCustom = Object.prototype.hasOwnProperty.call(custom, pd) && custom[pd] !== '' && custom[pd] !== null;
+        if (g.count >= 2 || hasCustom) hasLump = true;
+        if (opening > 0 && String(pd).slice(0, 4) !== String(year)) return;
+        total += hasCustom ? parseAmount(custom[pd]) : g.count * fee;
+      });
+      if (!hasLump) return null;
+      return total - fee * (month - 1);
+    }
+
     function getMemberDuesSummary(member) {
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       const targetYear = Number(currentYear);
@@ -3370,10 +3507,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
           const isWrittenOff = isDuesWrittenOff(member.id, targetYear, m);
 
-          if (isPaid && !isWrittenOff) {
+          const eff = _openingCoveredStatus(member, targetYear, m) || _effectiveDuesStatus(member, targetYear, m);
+          if (!isWrittenOff && eff && eff.status === 'blocked') {
+            if (m <= targetMonth) {
+              unpaidMonthsCount++;
+              unpaidMonthNumbers.push(m);
+              unpaidMonthLabels.push(`${targetYear}년 ${m}월`);
+            }
+          } else if (!isWrittenOff && ((eff && eff.status === 'paid') || isPaid)) {
             paidMonthsCount++;
             paidMonthNumbers.push(m);
-            const pDate = getMemberMonthPaidDate(ym, member.id);
+            const pDate = (eff && eff.date) || getMemberMonthPaidDate(ym, member.id);
             const shortD = formatShortDate(pDate);
             paidMonthDetails.push(shortD ? `${m}월(${shortD})` : `${m}월`);
           } else if (!isWrittenOff && m <= targetMonth) {
@@ -3411,16 +3555,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
 
       const isAllExempt = isExemptCurrentYear && pastYearsUnpaidMonthsCount === 0;
+      // 전년 이월 차감액: 올해 미납에서 먼저 차감
+      const openingCredit = (member && true) ? (parseAmount(member.openingCredit) || 0) : 0;
+      let unpaidAmountAdj = unpaidMonthsCount * fee;
+      let unpaidMonthsAdj = unpaidMonthsCount;
+      if (openingCredit > 0 && unpaidAmountAdj > 0) {
+        const customDep = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+        let depSum = 0;
+        Object.entries(customDep).forEach(([pd, amt]) => { if (String(pd).startsWith(String(targetYear))) depSum += parseAmount(amt); });
+        const remainderCredit = (openingCredit + depSum) % fee;
+        unpaidAmountAdj = Math.max(0, unpaidAmountAdj - remainderCredit);
+        unpaidMonthsAdj = Math.ceil(unpaidAmountAdj / fee);
+      }
+      if (false && openingCredit > 0 && unpaidAmountAdj > 0) {
+        unpaidAmountAdj = Math.max(0, unpaidAmountAdj - openingCredit);
+        unpaidMonthsAdj = Math.ceil(unpaidAmountAdj / fee);
+      }
 
       return {
         isExempt: isAllExempt,
         isExemptCurrentYear,
         startYear,
         paidMonthsCount,
-        yearlyPaidAmount: paidMonthsCount * fee,
-        unpaidMonthsCount,
+        yearlyPaidAmount: (() => {
+          // 납부합계 = 처음잔액(선납) + 올해 입금 합계. 총합 36만원 기준 잔액과 맞춤
+          const balDec = _memberBalanceAtMonth(member, targetYear, 12);
+          if (balDec !== null) return Math.max(0, balDec + fee * 11);
+          return paidMonthsCount * fee;
+        })(),
+        unpaidMonthsCount: unpaidMonthsAdj,
         pastYearsUnpaidMonthsCount,
-        unpaidAmount: unpaidMonthsCount * fee,
+        unpaidAmount: unpaidAmountAdj,
+        openingCredit,
         paidMonthNumbers,
         paidMonthDetails,
         unpaidMonthNumbers,
@@ -3494,6 +3660,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderMemberMatrix() {
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       const feeStr = formatKRW(appData.settings.monthlyFee);
       const baseYear = getSystemBaseYear();
       document.getElementById('matrix-year-label').textContent = `${currentYear}년`;
@@ -3565,6 +3732,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         const yearRole = getMemberRoleInYear(member, currentYear);
 
+        const firstMonthTotals = _getMemberDepositFirstMonthTotals(member, currentYear);
         let cellsHTML = '';
         for (let m = 1; m <= 12; m++) {
           const isCurrMonthCol = m === currentMonth;
@@ -3594,9 +3762,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
           const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
           const isWrittenOff = isDuesWrittenOff(member.id, currentYear, m);
-          const isPaid = !isWrittenOff && ((appData.payments && appData.payments[ym]) || []).includes(member.id);
-          const paidDateStr = isPaid ? getMemberMonthPaidDate(ym, member.id) : '';
-          const shortDate = formatShortDate(paidDateStr);
+          const effM = _openingCoveredStatus(member, currentYear, m) || _effectiveDuesStatus(member, currentYear, m);
+          const isPaidRaw = !isWrittenOff && ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+          const isBlockedPaid = !isWrittenOff && effM && effM.status === 'blocked';
+          const _balM = _memberBalanceAtMonth(member, currentYear, m);
+          const isPaid = !isWrittenOff && ((effM ? effM.status === 'paid' : isPaidRaw) || (_balM !== null && _balM >= fee));
+          const paidDateStr = (effM && effM.date) || (isPaidRaw ? getMemberMonthPaidDate(ym, member.id) : '');
+          const shortDate = (paidDateStr && Number(String(paidDateStr).slice(5, 7)) > m && String(paidDateStr).startsWith(String(currentYear))) ? '' : formatShortDate(paidDateStr);
           const isOverdueMonth = !isPaid && !isWrittenOff && m <= currentMonth;
           const canEdit = isAdmin && !isMatrixLocked;
           const lockVisualClass = canEdit
@@ -3611,6 +3783,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           } else if (isPaid) {
             btnStyle = 'bg-emerald-500 text-white';
             cellText = shortDate ? `✓ ${shortDate}` : '✓';
+          } else if (isBlockedPaid) {
+            btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
+            cellText = '미납';
           } else if (isOverdueMonth) {
             btnStyle = 'bg-rose-100 text-rose-600 border border-rose-200';
             cellText = '미납';
@@ -3619,6 +3794,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
             cellText = '·';
           }
 
+          const openingCreditAmt = (member.openingCredit) ? parseAmount(member.openingCredit) : 0;
+          const creditObj = Boolean(window.isAdmin) ? _getMemberDuesCreditForYM(member.id, ym) : null;
+          const creditHtml = (creditObj && !openingCreditAmt && _memberBalanceAtMonth(member, currentYear, m) === null) ? `<div class="text-[9px] font-extrabold text-amber-700 leading-tight mt-0.5 whitespace-nowrap">차감 -${Math.round(parseAmount(creditObj.amount) / 10000)}</div>` : '';
+          const balanceAmt = _memberBalanceAtMonth(member, currentYear, m);
+          const openingHtml = (balanceAmt !== null && balanceAmt >= fee)
+            ? `<div class="text-[9px] font-extrabold text-indigo-700 leading-tight mt-0.5 whitespace-nowrap">-${Math.round(balanceAmt / 10000)}</div>`
+            : (balanceAmt !== null && balanceAmt > 0 && balanceAmt < fee
+              ? `<div class="text-[9px] font-extrabold text-indigo-700 leading-tight mt-0.5 whitespace-nowrap">-${Math.round(balanceAmt / 10000)}</div>` : '');
+          // 입금한 달 칸 날짜 바로 아래 입금액 표시
+          let depositAmtHtml = '';
+          if (isPaid && paidDateStr) {
+            const customDepD = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+            const isFirstOfGroup = (() => {
+              for (let mm = 1; mm < m; mm++) {
+                const ym2 = `${currentYear}-${String(mm).padStart(2, '0')}`;
+                if (((appData.payments && appData.payments[ym2]) || []).includes(member.id) && getMemberMonthPaidDate(ym2, member.id) === paidDateStr) return false;
+              }
+              return true;
+            })();
+            const depMonth = String(paidDateStr).startsWith(String(currentYear)) ? Number(String(paidDateStr).slice(5, 7)) : null;
+            if (depMonth ? m === depMonth : isFirstOfGroup) {
+              let depAmt = Object.prototype.hasOwnProperty.call(customDepD, paidDateStr) ? parseAmount(customDepD[paidDateStr]) : 0;
+              if (!depAmt) {
+                let cntD = 0;
+                for (let mm = 1; mm <= 12; mm++) {
+                  const ym3 = `${currentYear}-${String(mm).padStart(2, '0')}`;
+                  if (((appData.payments && appData.payments[ym3]) || []).includes(member.id) && getMemberMonthPaidDate(ym3, member.id) === paidDateStr) cntD += 1;
+                }
+                depAmt = cntD * fee;
+              }
+              if (depAmt) depositAmtHtml = `<div class="text-[9px] font-extrabold text-slate-600 leading-tight mt-0.5 whitespace-nowrap">${Math.round(depAmt / 10000)}만원입금</div>`;
+            }
+          }
+          const blockedDateHtml = isBlockedPaid && shortDate ? `<div class="text-[9.5px] font-extrabold text-rose-500 leading-tight mt-0.5 whitespace-nowrap">${shortDate} 입금</div>` : '';
+          const lumpAmtHtml = depositAmtHtml + openingHtml + blockedDateHtml + ((isPaid && balanceAmt === null && firstMonthTotals[m]) ? `<div class="text-[9.5px] font-extrabold text-indigo-700 leading-tight mt-0.5 whitespace-nowrap">-${Math.round(firstMonthTotals[m] / 10000)}</div>` : '') + creditHtml;
           cellsHTML += `
             <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
               <button type="button" onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
@@ -3626,6 +3836,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 class="min-w-[40px] sm:min-w-[44px] h-7 px-1 rounded-lg text-[10.5px] font-extrabold tracking-tight transition inline-flex items-center justify-center whitespace-nowrap ${lockVisualClass} ${btnStyle}">
                 ${cellText}
               </button>
+              ${lumpAmtHtml}
             </td>
           `;
         }
@@ -3729,7 +3940,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         sumEl.textContent = '⚠️ 종료 월은 시작 월 이상으로 선택해 주세요.';
         sumEl.className = 'text-[11px] font-extrabold text-rose-600';
         return;
-      }
+            if (typeof updateDuesOverpayPreview === 'function') updateDuesOverpayPreview();
+    }
 
       const monthsCnt = endM - startM + 1;
       const rangeText = startM === endM ? `${startM}월 (1개월)` : `${startM}월 ~ ${endM}월 (${monthsCnt === 12 ? '1년일시납' : `${monthsCnt}개월 1년일시납`})`;
@@ -3743,6 +3955,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (startSel) startSel.value = '1';
       if (endSel) endSel.value = '12';
       updateDuesModalSummary();
+      const actAmtEl = document.getElementById('dues-modal-actual-amount');
+      if (actAmtEl) {
+        const customDepMap = (appData.duesActualDeposits && appData.duesActualDeposits[memberId]) || {};
+        if (existingDate && Object.prototype.hasOwnProperty.call(customDepMap, existingDate) && customDepMap[existingDate] !== '' && customDepMap[existingDate] !== null) {
+          actAmtEl.value = parseAmount(customDepMap[existingDate]);
+        } else {
+          const existingC = (appData.duesCredits && appData.duesCredits[memberId]) || null;
+          if (existingC && existingC.fromYM === ym && parseAmount(existingC.amount) > 0) {
+            const feeNow = parseAmount(appData.settings.monthlyFee) || 30000;
+            actAmtEl.value = existingC.actualTotal ? parseAmount(existingC.actualTotal) : (feeNow + parseAmount(existingC.amount));
+          } else {
+            actAmtEl.value = '';
+          }
+        }
+      }
+      const clrBtn = document.getElementById('btn-clear-dues-credit');
+      if (clrBtn) {
+        const _hasDep = Boolean(existingDate && appData.duesActualDeposits && appData.duesActualDeposits[memberId] && Object.prototype.hasOwnProperty.call(appData.duesActualDeposits[memberId], existingDate));
+        if ((appData.duesCredits && appData.duesCredits[memberId] && parseAmount(appData.duesCredits[memberId].amount) > 0) || _hasDep) {
+          clrBtn.classList.remove('hidden');
+        } else {
+          clrBtn.classList.add('hidden');
+        }
+      }
+      updateDuesOverpayPreview();
     }
 
     function toggleMatrixMonthPayment(memberId, month) {
@@ -3784,8 +4021,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const startSel = document.getElementById('dues-modal-start-month');
       const endSel = document.getElementById('dues-modal-end-month');
-      if (startSel) startSel.value = String(month);
-      if (endSel) endSel.value = String(month);
+      let autoStart = month;
+      let autoEnd = month;
+      if (isPaid && existingDate) {
+        while (autoStart > 1) {
+          const pym = `${currentYear}-${String(autoStart - 1).padStart(2, '0')}`;
+          const pPaid = !isDuesWrittenOff(memberId, currentYear, autoStart - 1) && ((appData.payments && appData.payments[pym]) || []).includes(memberId);
+          if (pPaid && getMemberMonthPaidDate(pym, memberId) === existingDate) autoStart--;
+          else break;
+        }
+        while (autoEnd < 12) {
+          const nym = `${currentYear}-${String(autoEnd + 1).padStart(2, '0')}`;
+          const nPaid = !isDuesWrittenOff(memberId, currentYear, autoEnd + 1) && ((appData.payments && appData.payments[nym]) || []).includes(memberId);
+          if (nPaid && getMemberMonthPaidDate(nym, memberId) === existingDate) autoEnd++;
+          else break;
+        }
+      }
+      if (startSel) startSel.value = String(autoStart);
+      if (endSel) endSel.value = String(autoEnd);
       updateDuesModalSummary();
 
       document.getElementById('dues-modal-date-input').value = existingDate || todayIso;
@@ -3798,8 +4051,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
 
       const cancelBtn = document.getElementById('btn-cancel-dues-payment');
-      if (isPaid) cancelBtn.classList.remove('hidden');
-      else cancelBtn.classList.add('hidden');
+      cancelBtn.classList.remove('hidden'); // 미납 처리 버튼 항상 표시
+
+      // 실입금액 칸에 현재 금액을 미리 채워 수정하면 바로 반영되게 함
+      const actEl = document.getElementById('dues-modal-actual-amount');
+      if (actEl) {
+        const feeNow = parseAmount(appData.settings.monthlyFee) || 30000;
+        const customMap = (appData.duesActualDeposits && appData.duesActualDeposits[memberId]) || {};
+        if (existingDate && Object.prototype.hasOwnProperty.call(customMap, existingDate)) {
+          actEl.value = parseAmount(customMap[existingDate]);
+        } else if (isPaid) {
+          actEl.value = (autoEnd - autoStart + 1) * feeNow;
+        } else {
+          actEl.value = '';
+        }
+      }
 
       document.getElementById('dues-date-modal').style.display = 'flex';
     }
@@ -3831,7 +4097,30 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (!member) return;
 
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const actualRaw = String(document.getElementById('dues-modal-actual-amount')?.value || '').trim();
       const processedMonths = [];
+      // 같은 달을 다시 수정할 때 옛 입금 기록이 중복으로 남지 않게 먼저 지움
+      if (appData.duesActualDeposits && appData.duesActualDeposits[memberId]) {
+        for (let m = startMonth; m <= endMonth; m++) {
+          const ymOld = `${currentYear}-${String(m).padStart(2, '0')}`;
+          const oldDate = getMemberMonthPaidDate(ymOld, memberId);
+          if (oldDate && oldDate !== chosenDate) delete appData.duesActualDeposits[memberId][oldDate];
+        }
+      }
+      if (actualRaw !== '') {
+        // 이전 실입금액으로 자동 완납됐던 달을 먼저 풀어 수정 금액이 바로 반영되게 함
+        (appData.transactions || []).filter(tx => tx.type === 'dues' && tx.memberId === memberId && tx.memo === '초과입금 자동완납').forEach(tx => {
+          if (tx.payKey && appData.payments && appData.payments[tx.payKey]) {
+            appData.payments[tx.payKey] = appData.payments[tx.payKey].filter(id => id !== memberId);
+          }
+          if (tx.payKey && appData.paymentDates && appData.paymentDates[tx.payKey]) {
+            delete appData.paymentDates[tx.payKey][memberId];
+          }
+        });
+        appData.transactions = (appData.transactions || []).filter(
+          tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.memo === '초과입금 자동완납')
+        );
+      }
 
       appData.transactions = (appData.transactions || []).filter(
         tx => !(tx.type === 'dues' && tx.memberId === memberId && !tx.payKey)
@@ -3885,6 +4174,102 @@ Check your Browserslist config to be sure that your targets are set up correctly
         ? `${processedMonths[0]}월`
         : `${processedMonths[0]}~${processedMonths[processedMonths.length - 1]}월 (${processedMonths.length}개월)`;
 
+      if (!actualRaw && appData.duesActualDeposits && appData.duesActualDeposits[memberId]) {
+        delete appData.duesActualDeposits[memberId][chosenDate];
+      }
+      if (actualRaw) {
+        const expectedTotal = processedMonths.length * fee;
+        const actualTotal = parseAmount(actualRaw);
+        // 전년 이월 차감 잔액과 이번 입금을 합쳐서 완납 개월 계산
+        const openingCreditAmt = (member.openingCredit && true) ? parseAmount(member.openingCredit) : 0;
+        const openingRemain = Math.max(0, openingCreditAmt - fee * (processedMonths[0] - 1));
+        const effectiveTotal = actualTotal + openingRemain;
+        const overpayDiff = effectiveTotal - expectedTotal;
+        if (!appData.duesActualDeposits) appData.duesActualDeposits = {};
+        if (!appData.duesActualDeposits[memberId]) appData.duesActualDeposits[memberId] = {};
+        appData.duesActualDeposits[memberId][chosenDate] = actualTotal;
+        if (!appData.duesCredits) appData.duesCredits = {};
+        if (overpayDiff > 0) {
+          const fullExtraMonths = Math.floor(overpayDiff / fee);
+          const remainderCredit = overpayDiff % fee;
+          let autoPaidCount = 0;
+          let cursorYear = currentYear;
+          let cursorMonth = endMonth; // 입금한 달 다음 달부터 완납 처리 (앞달 날짜 안 건드림)
+
+          // 초과 금액으로 채워지는 개월 수(예: 90,000원 -> 3개월) 자동 완납 처리
+          while (autoPaidCount < fullExtraMonths && cursorYear === currentYear && cursorMonth < 12) {
+            cursorMonth += 1;
+            if (isBeforeJoinMonth(member, cursorYear, cursorMonth)) continue;
+            if (isDuesExemptInMonth(member, cursorYear, cursorMonth)) continue;
+            const cym = `${cursorYear}-${String(cursorMonth).padStart(2, '0')}`;
+            if (isDuesWrittenOff(memberId, cursorYear, cursorMonth)) continue;
+            if (((appData.payments && appData.payments[cym]) || []).includes(memberId)) continue; // 이미 완납인 달 건너뜀
+            if (!appData.payments) appData.payments = {};
+            if (!appData.payments[cym]) appData.payments[cym] = [];
+            if (!appData.paymentDates) appData.paymentDates = {};
+            if (!appData.paymentDates[cym]) appData.paymentDates[cym] = {};
+            if (!appData.payments[cym].includes(memberId)) {
+              appData.payments[cym].push(memberId);
+            }
+            appData.paymentDates[cym][memberId] = chosenDate;
+            appData.transactions = (appData.transactions || []).filter(
+              tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.payKey === cym)
+            );
+            appData.transactions.unshift({
+              id: `tx_dues_${cym}_${member.id}_${Date.now()}_auto_${cursorMonth}`,
+              date: chosenDate,
+              type: 'dues',
+              category: '정기회비',
+              memberId: member.id,
+              payKey: cym,
+              title: member.name,
+              memo: '초과입금 자동완납',
+              amount: fee
+            });
+            autoPaidCount += 1;
+          }
+
+          // 올해 12월을 넘어가는 남은 금액 + 잔액(3만원 미만)은 차감액으로 이월
+          const unconsumedMonths = fullExtraMonths - autoPaidCount;
+          const totalRemainingCredit = (unconsumedMonths * fee) + remainderCredit;
+          if (totalRemainingCredit > 0) {
+            const nextYM = _getNextYM(cursorYear, cursorMonth);
+            appData.duesCredits[memberId] = {
+              targetYM: nextYM,
+              amount: totalRemainingCredit,
+              actualTotal: actualTotal,
+              fromDate: chosenDate,
+              fromYM: `${currentYear}-${String(endMonth).padStart(2, '0')}`
+            };
+          } else if (appData.duesCredits[memberId]) {
+            delete appData.duesCredits[memberId];
+          }
+
+          const msgParts = [];
+          if (autoPaidCount > 0) msgParts.push(`${autoPaidCount}개월 자동 완납`);
+          if (totalRemainingCredit > 0) msgParts.push(`잔여 차감 ${formatKRW(totalRemainingCredit)}`);
+          showToast(`➕ 초과입금 ${formatKRW(overpayDiff)} → ${msgParts.join(' + ')}`);
+        } else {
+          if (appData.duesCredits[memberId]) delete appData.duesCredits[memberId];
+          if (overpayDiff < 0) {
+            // 실입금액으로 덮이는 개월 수만 완납으로 남기고 나머지는 미납으로 되돌림 (0원이면 전부 미납)
+            const coveredCount = Math.floor(effectiveTotal / fee);
+            processedMonths.slice(coveredCount).forEach(m => {
+              const ym2 = `${currentYear}-${String(m).padStart(2, '0')}`;
+              if (appData.payments && appData.payments[ym2]) {
+                appData.payments[ym2] = appData.payments[ym2].filter(id => id !== memberId);
+              }
+              if (appData.paymentDates && appData.paymentDates[ym2]) {
+                delete appData.paymentDates[ym2][memberId];
+              }
+              appData.transactions = (appData.transactions || []).filter(
+                tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym2)
+              );
+            });
+          }
+          showToast('✓ 실입금액이 수정되어 납부·미납 현황에 반영되었습니다.');
+        }
+      }
       closeDuesDateModal();
       renderAll();
       await saveToCloud();
@@ -4008,6 +4393,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('edit-member-phone').value = '';
       document.getElementById('edit-member-awards').value = '';
       document.getElementById('edit-member-note').value = '';
+      document.getElementById('edit-member-opening-credit').value = '';
       renderRoleByYearInputs({ role: '대원', roleByYear: {} }, currentYear);
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
@@ -5100,6 +5486,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('edit-member-phone').value = m.phone || '';
       document.getElementById('edit-member-awards').value = m.awards || '';
       document.getElementById('edit-member-note').value = m.note || '';
+      document.getElementById('edit-member-opening-credit').value = m.openingCredit ? parseAmount(m.openingCredit) : '';
       renderRoleByYearInputs(m, currentYear);
       document.getElementById('edit-member-modal').style.display = 'flex';
     }
@@ -5133,7 +5520,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           withdrawalDate: document.getElementById('edit-member-withdrawaldate').value || '',
           phone: document.getElementById('edit-member-phone').value.trim(),
           awards: document.getElementById('edit-member-awards').value.trim(),
-          note: document.getElementById('edit-member-note').value.trim()
+          note: document.getElementById('edit-member-note').value.trim(),
+          openingCredit: parseAmount(document.getElementById('edit-member-opening-credit').value) || 0,
+          openingCreditYear: currentYear
         });
         renderAll();
         await saveToCloud();
@@ -5157,6 +5546,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       m.phone = document.getElementById('edit-member-phone').value.trim();
       m.awards = document.getElementById('edit-member-awards').value.trim();
       m.note = document.getElementById('edit-member-note').value.trim();
+      m.openingCredit = parseAmount(document.getElementById('edit-member-opening-credit').value) || 0;
+      m.openingCreditYear = currentYear;
 
       renderAll();
       await saveToCloud();
@@ -6486,6 +6877,139 @@ Check your Browserslist config to be sure that your targets are set up correctly
       `;
     }
 
+    function _getNextYM(year, month) {
+      let y = Number(year);
+      let m = Number(month) + 1;
+      if (m > 12) { y += 1; m = 1; }
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function _getMemberDuesCreditForYM(memberId, ym) {
+      if (!appData || !appData.duesCredits) return null;
+      const c = appData.duesCredits[memberId];
+      if (!c || !c.targetYM) return null;
+      const totalCredit = parseAmount(c.amount);
+      if (totalCredit <= 0) return null;
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const m1 = String(c.targetYM).match(/^(\d{4})-(\d{2})$/);
+      const m2 = String(ym).match(/^(\d{4})-(\d{2})$/);
+      if (!m1 || !m2) return null;
+      const diff = (Number(m2[1]) - Number(m1[1])) * 12 + (Number(m2[2]) - Number(m1[2]));
+      if (diff < 0) return null;
+      const remaining = totalCredit - (diff * fee);
+      if (remaining <= 0) return null;
+      return {
+        ...c,
+        amount: Math.min(fee, remaining),
+        totalRemaining: remaining
+      };
+    }
+
+    function updateDuesOverpayPreview() {
+      const prevEl = document.getElementById('dues-modal-overpay-preview');
+      const amtEl = document.getElementById('dues-modal-actual-amount');
+      const memberId = document.getElementById('dues-modal-member-id')?.value || '';
+      const startM = Number(document.getElementById('dues-modal-start-month')?.value || 1);
+      const endM = Number(document.getElementById('dues-modal-end-month')?.value || startM);
+      if (!prevEl || !amtEl) return;
+
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const memberObj = (appData.members || []).find(m => m.id === memberId);
+      let monthsCnt = 0;
+      if (endM >= startM) {
+        for (let m = startM; m <= endM; m++) {
+          if (memberObj && (isBeforeJoinMonth(memberObj, currentYear, m) || isDuesExemptInMonth(memberObj, currentYear, m))) continue;
+          monthsCnt++;
+        }
+      }
+      if (monthsCnt === 0) monthsCnt = 1;
+      const expected = monthsCnt * fee;
+      const raw = String(amtEl.value || '').trim();
+      const existingCredit = (appData.duesCredits && appData.duesCredits[memberId]) || null;
+
+      if (!raw) {
+        if (existingCredit && parseAmount(existingCredit.amount) > 0) {
+          const tYM = existingCredit.targetYM;
+          const need = Math.max(0, fee - parseAmount(existingCredit.amount));
+          prevEl.innerHTML = `ℹ️ 기존 차감 적립액 <strong>${formatKRW(existingCredit.amount)}</strong> (${tYM} 적용 · 해당 월 실 납부 필요액: <strong>${formatKRW(need)}</strong>)`;
+        } else {
+          prevEl.textContent = '';
+        }
+        return;
+      }
+
+      const actual = parseAmount(raw);
+      const diff = actual - expected;
+      if (diff > 0) {
+        const fullM = Math.floor(diff / fee);
+        const rem = diff % fee;
+        const parts = [];
+        if (fullM > 0) parts.push(`<strong>${fullM}개월 자동 완납</strong>`);
+        if (rem > 0) parts.push(`잔여 차감 <strong>${formatKRW(rem)}</strong>`);
+        prevEl.innerHTML = `➕ 초과 입금 <strong>${formatKRW(diff)}</strong> → ${parts.join(' + ')} 처리됩니다.`;
+      } else if (diff < 0) {
+        prevEl.innerHTML = `⚠️ 기준 회비(${formatKRW(expected)})보다 ${formatKRW(Math.abs(diff))} 부족합니다.`;
+      } else {
+        prevEl.innerHTML = `✓ 기준 회비(${formatKRW(expected)})와 정확히 일치합니다.`;
+      }
+    }
+
+    async function clearMemberDuesCredit() {
+      if (!isAdmin) return;
+      const memberId = document.getElementById('dues-modal-member-id')?.value || '';
+      const _prevDate = document.getElementById('dues-modal-date-input')?.value || '';
+      const hasCredit = Boolean(memberId && appData.duesCredits && appData.duesCredits[memberId]);
+      const hasCustomDep = Boolean(memberId && _prevDate && appData.duesActualDeposits && appData.duesActualDeposits[memberId] && Object.prototype.hasOwnProperty.call(appData.duesActualDeposits[memberId], _prevDate));
+      if (!hasCredit && !hasCustomDep) return;
+      if (!confirm('등록된 실입금액 및 다음 달 회비 차감 표시를 초기화할까요?')) return;
+      if (hasCredit) delete appData.duesCredits[memberId];
+      if (hasCustomDep) delete appData.duesActualDeposits[memberId][_prevDate];
+      document.getElementById('btn-clear-dues-credit')?.classList.add('hidden');
+      updateDuesOverpayPreview();
+      renderAll();
+      if (typeof saveToCloud === 'function') { try { await saveToCloud(); } catch (e) {} }
+      showToast('다음 달 회비 차감 표시를 해제했습니다.');
+    }
+
+    function _getMemberDepositFirstMonthTotals(member, year) {
+      const map = {};
+      if (!Boolean(window.isAdmin) || !member) return map;
+      const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+      const groups = {};
+      for (let m = 1; m <= 12; m++) {
+        if (isBeforeJoinMonth(member, year, m) || isAfterWithdrawalMonth(member, year, m)) continue;
+        if (isDuesExemptInMonth(member, year, m)) continue;
+        const ym = `${year}-${String(m).padStart(2, '0')}`;
+        if (isDuesWrittenOff(member.id, year, m)) continue;
+        const isPaid = ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+        if (!isPaid) continue;
+        const pd = getMemberMonthPaidDate(ym, member.id) || '';
+        if (!pd) continue;
+        const matchedTx = (appData.transactions || []).find(
+          tx => tx.type === 'dues' && tx.memberId === member.id && tx.payKey === ym
+        );
+        const amt = matchedTx ? (parseAmount(matchedTx.amount) || fee) : fee;
+        if (!groups[pd]) groups[pd] = { date: pd, count: 0, total: 0, firstMonth: m, months: [] };
+        groups[pd].count += 1;
+        groups[pd].months.push(m);
+        groups[pd].total += amt;
+        if (m < groups[pd].firstMonth) groups[pd].firstMonth = m;
+      }
+      const customDeposits = (appData && appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+      Object.values(groups).forEach(g => {
+        const hasCustom = Object.prototype.hasOwnProperty.call(customDeposits, g.date) && parseAmount(customDeposits[g.date]) >= 0 && customDeposits[g.date] !== '' && customDeposits[g.date] !== null;
+        if (g.count >= 2 || hasCustom) {
+          const totalAmt = hasCustom ? parseAmount(customDeposits[g.date]) : g.total;
+          // 첫 달은 입금액 그대로, 다음 달부터 회비만큼 차감해서 잔액 표시
+          g.months.slice().sort((a, b) => a - b).map((mm, idx) => g.firstMonth + idx).forEach((mm, idx) => {
+            const remain = totalAmt - fee * idx;
+            if (remain > 0) map[mm] = remain;
+          });
+        }
+      });
+      return map;
+    }
+
     function buildAnnualDuesReportHTML(author) {
       const sortedMembers = getSortedMembers(
         getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth))
@@ -6554,6 +7078,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const rows = sortedMembers.map(member => {
         const yearRole = getMemberRoleInYear(member, currentYear);
         const stats = getMemberDuesSummary(member);
+        const firstMonthTotals = _getMemberDepositFirstMonthTotals(member, currentYear);
         const mCells = Array.from({ length: 12 }, (_, idx) => {
           const m = idx + 1;
           if (isBeforeJoinMonth(member, currentYear, m) || isAfterWithdrawalMonth(member, currentYear, m)) {
@@ -6564,13 +7089,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
           const ym = `${currentYear}-${String(m).padStart(2, '0')}`;
           const isWrittenOff = isDuesWrittenOff(member.id, currentYear, m);
-          const isPaid = !isWrittenOff && ((appData.payments && appData.payments[ym]) || []).includes(member.id);
-          const shortD = isPaid ? formatShortDate(getMemberMonthPaidDate(ym, member.id)) : '';
+          const effA = _openingCoveredStatus(member, currentYear, m) || _effectiveDuesStatus(member, currentYear, m);
+          const isPaidRawAnn = !isWrittenOff && ((appData.payments && appData.payments[ym]) || []).includes(member.id);
+          const isBlockedAnn = !isWrittenOff && effA && effA.status === 'blocked';
+          const isPaid = !isWrittenOff && (effA ? effA.status === 'paid' : isPaidRawAnn);
+          const shortD = formatShortDate((effA && effA.date) || (isPaidRawAnn ? getMemberMonthPaidDate(ym, member.id) : ''));
           const overdue = !isPaid && !isWrittenOff && m <= currentMonth;
           if (isWrittenOff) {
             return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold bg-slate-100 text-slate-600">불용</td>`;
           }
-          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${isPaid ? (shortD || '○') : (overdue ? '미납' : '·')}</td>`;
+          const creditObjAnn = Boolean(window.isAdmin) ? _getMemberDuesCreditForYM(member.id, ym) : null;
+          const creditAnnHtml = creditObjAnn ? `<div class="text-[8px] font-extrabold text-amber-700 leading-tight mt-0.5">차감 -${formatKRW(creditObjAnn.amount)}</div>` : '';
+          const lumpAmt = ((isPaid && firstMonthTotals[m]) ? `<div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${formatKRW(firstMonthTotals[m])}</div>` : '') + creditAnnHtml;
+          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${isPaid ? (`<div>${shortD || '○'}</div>${lumpAmt}`) : (`<div>${(overdue || isBlockedAnn) ? '미납' : '·'}</div>${isBlockedAnn && shortD ? `<div class="text-[8px] font-extrabold text-rose-500">${shortD} 입금</div>` : ''}${creditAnnHtml}`)}</td>`;
         }).join('');
 
         return `
