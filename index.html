@@ -2965,6 +2965,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           noticeArea.classList.remove('bg-white');
         }
         renderAll();
+        if (document.getElementById('a4-modal') && document.getElementById('a4-modal').style.display === 'flex' && typeof refreshReportView === 'function') refreshReportView();
         showToast('열람 전용 모드로 전환되었습니다.');
         return;
       }
@@ -2982,6 +2983,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           noticeArea.classList.add('bg-white');
         }
         renderAll();
+        if (document.getElementById('a4-modal') && document.getElementById('a4-modal').style.display === 'flex' && typeof refreshReportView === 'function') refreshReportView();
         showToast('관리자 권한으로 전환되었습니다.');
       } else {
         alert('비밀번호가 일치하지 않습니다.');
@@ -3427,6 +3429,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function copyIndividualMemberStatus(memberId) {
+      if (!window.isAdmin) { showToast('🔒 관리자 인증 후 이용할 수 있습니다.'); return; }
       const member = (appData.members || []).find(m => m.id === memberId);
       if (!member) return;
 
@@ -3479,6 +3482,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('🔓 월별 칸을 눌러 납부 처리하거나 미납/불용을 선택하세요.');
       }
       renderMemberMatrix();
+    }
+
+    function _privacyMaskName(name) {
+      const s = String(name || '').trim();
+      if (!s) return '';
+      if (Boolean(window.isAdmin)) return s;
+      if (s.length <= 1) return '*';
+      if (s.length === 2) return s[0] + '*';
+      return s[0] + '*'.repeat(s.length - 2) + s[s.length - 1];
     }
 
     function renderMemberMatrix() {
@@ -3610,7 +3622,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           cellsHTML += `
             <td class="py-2 px-0.5 text-center ${isCurrMonthCol ? 'bg-emerald-50/50' : ''}">
               <button type="button" onclick="toggleMatrixMonthPayment('${member.id}', ${m})"
-                title="${member.name} (${yearRole}) ${m}월: ${isWrittenOff ? '불용 (클릭 시 납부/미납 선택)' : (isPaid ? ('완납' + (paidDateStr ? ' (' + paidDateStr + ')' : '')) : (isOverdueMonth ? '미납 (클릭 시 납부/불용 선택)' : '예정'))}"
+                title="${_privacyMaskName(member.name)} (${yearRole}) ${m}월: ${isWrittenOff ? '불용 (클릭 시 납부/미납 선택)' : (isPaid ? ('완납' + (paidDateStr ? ' (' + paidDateStr + ')' : '')) : (isOverdueMonth ? '미납 (클릭 시 납부/불용 선택)' : '예정'))}"
                 class="min-w-[40px] sm:min-w-[44px] h-7 px-1 rounded-lg text-[10.5px] font-extrabold tracking-tight transition inline-flex items-center justify-center whitespace-nowrap ${lockVisualClass} ${btnStyle}">
                 ${cellText}
               </button>
@@ -3649,8 +3661,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         const nameCellInner = `
           <div>
-            <div onclick="copyIndividualMemberStatus('${member.id}')" title="클릭 시 ${member.name} 대원의 전체 누적 회비 현황 카톡 멘트 복사" class="cursor-pointer group flex items-center gap-1 flex-wrap">
-              <span class="font-bold text-slate-900 group-hover:text-teal-700 group-hover:underline text-xs sm:text-sm">${member.name}</span>
+            <div onclick="copyIndividualMemberStatus('${member.id}')" title="${Boolean(window.isAdmin) ? ('클릭 시 ' + member.name + ' 대원의 전체 누적 회비 현황 카톡 멘트 복사') : '개인정보 보호 중 (관리자 인증 시 확인)'}" class="cursor-pointer group flex items-center gap-1 flex-wrap">
+              <span class="font-bold text-slate-900 group-hover:text-teal-700 group-hover:underline text-xs sm:text-sm">${_privacyMaskName(member.name)}</span>
               ${roleHTML}
               ${tierBadgeHtml}
             </div>
@@ -3659,8 +3671,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         `;
 
         const hasUnpaid = stats.unpaidMonthsCount > 0;
-        const unpaidDetailTooltip = hasUnpaid ? `전체 누적 미납 내역: ${stats.unpaidMonthLabels.join(', ')}` : '미납 내역 없음';
-        const pastUnpaidHint = stats.pastYearsUnpaidMonthsCount > 0
+        const unpaidDetailTooltip = Boolean(window.isAdmin) ? (hasUnpaid ? `전체 누적 미납 내역: ${stats.unpaidMonthLabels.join(', ')}` : '미납 내역 없음') : '';
+        const pastUnpaidHint = (Boolean(window.isAdmin) && stats.pastYearsUnpaidMonthsCount > 0)
           ? `<span class="block text-[9.5px] text-rose-500 font-semibold">(과거연도 ${stats.pastYearsUnpaidMonthsCount}개월 포함)</span>`
           : '';
 
@@ -3668,7 +3680,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           ? `<span class="text-slate-400 font-bold text-xs">—</span>`
           : (hasUnpaid
               ? `<div title="${unpaidDetailTooltip}">
-                   <span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${stats.unpaidMonthsCount}개월</span>
+                   <span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${isAdmin ? (stats.unpaidMonthsCount + '개월') : '미납'}</span>
                    ${pastUnpaidHint}
                  </div>`
               : `<span class="text-slate-300 text-xs font-semibold">0개월</span>`);
@@ -3676,7 +3688,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const unpaidAmountCell = stats.isExempt
           ? `<span class="text-slate-400 text-xs font-bold">—</span>`
           : (hasUnpaid
-              ? `<span title="${unpaidDetailTooltip}" class="font-extrabold text-rose-600 text-xs">${stats.unpaidMonthsCount}개월 · ${formatKRW(stats.unpaidAmount)}</span>`
+              ? (isAdmin
+                  ? `<span title="${unpaidDetailTooltip}" class="font-extrabold text-rose-600 text-xs">${stats.unpaidMonthsCount}개월 · ${formatKRW(stats.unpaidAmount)}</span>`
+                  : `<span class="font-bold text-rose-600 text-xs">미납</span>`)
               : `<span class="text-slate-300 text-xs">₩0</span>`);
 
         const yearlyPaidCell = stats.isExemptCurrentYear
@@ -6193,8 +6207,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
             <div class="border border-slate-300 rounded-xl p-3.5 text-xs space-y-1.5 bg-slate-50/70">
               <p class="font-extrabold text-slate-900">${duesSectionNo}. ${currentMonth}월 정기회비 납부 현황 (1인 ${formatKRW(appData.settings.monthlyFee)} · 대상 ${duesTargets.length}명)</p>
-              <p class="text-emerald-700 leading-relaxed"><strong>• 완납 (${paidMembers.length}명):</strong> ${paidNames}</p>
-              <p class="text-rose-600 leading-relaxed"><strong>• 미납 (${unpaidMembers.length}명):</strong> ${unpaidNames}</p>
+              <p class="text-emerald-700 leading-relaxed"><strong>• 완납 (${paidMembers.length}명):</strong> ${isAdmin ? paidNames : (paidMembers.length + '명 납부 완료 (실명은 관리자 인증 시 표시)')}</p>
+              <p class="text-rose-600 leading-relaxed"><strong>• 미납 (${unpaidMembers.length}명):</strong> ${isAdmin ? unpaidNames : '(개인정보 보호 — 전체 보고 시 인원수만 공개 / 개별 안내)'}</p>
             </div>
           </div>
 
@@ -6476,6 +6490,67 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const sortedMembers = getSortedMembers(
         getRegularMembers().filter(m => !isAfterWithdrawalMonth(m, currentYear, currentMonth))
       );
+      if (!Boolean(window.isAdmin)) {
+        const fee = parseAmount(appData.settings.monthlyFee) || 30000;
+        const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+        const paidIds = Array.from(new Set((appData.payments && appData.payments[ymPrefix]) || []));
+        const targetMembers = sortedMembers.filter(m =>
+          !isBeforeJoinMonth(m, currentYear, currentMonth) &&
+          !isDuesExemptInMonth(m, currentYear, currentMonth) &&
+          !isDuesWrittenOff(m.id, currentYear, currentMonth)
+        );
+        const paidCnt = targetMembers.filter(m => paidIds.includes(m.id)).length;
+        const unpaidCnt = Math.max(0, targetMembers.length - paidCnt);
+        const rate = targetMembers.length > 0 ? Math.round((paidCnt / targetMembers.length) * 100) : 0;
+        let totalYearlyPaid = 0;
+        let totalCumulativeUnpaid = 0;
+        sortedMembers.forEach(mem => {
+          const st = getMemberDuesSummary(mem);
+          if (!st.isExemptCurrentYear) totalYearlyPaid += (st.yearlyPaidAmount || 0);
+          if (!st.isExempt) totalCumulativeUnpaid += (st.unpaidAmount || 0);
+        });
+        return `
+          <div class="space-y-5">
+            <div class="border-b-4 border-teal-800 pb-3 flex items-end justify-between">
+              <div class="flex items-center gap-3.5">
+                <img src="${window.LOGO_DATA_URI}" onerror="this.style.display='none'" alt="로고" class="w-16 h-16 object-contain shrink-0" />
+                <div>
+                  <p class="text-xs font-extrabold tracking-widest text-teal-700">${appData.settings.groupName}</p>
+                  <h1 class="text-2xl font-black text-slate-900 mt-0.5">${currentYear}년 대원 회비 납부 요약 (전체 보고용)</h1>
+                </div>
+              </div>
+              <div class="text-right text-xs text-slate-500">
+                <p>기준: ${currentYear}년 ${currentMonth}월 / 작성자: ${author || '미입력'}</p>
+                <p>1인 월 회비: ${formatKRW(fee)} (총무 면제 · 불용 제외)</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="border border-slate-300 rounded-xl p-4 bg-slate-50">
+                <p class="text-xs font-bold text-slate-500">${currentMonth}월 납부 대상</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">${targetMembers.length}명</p>
+              </div>
+              <div class="border border-emerald-300 rounded-xl p-4 bg-emerald-50">
+                <p class="text-xs font-bold text-emerald-700">${currentMonth}월 완납</p>
+                <p class="text-2xl font-black text-emerald-700 mt-1">${paidCnt}명 (${rate}%)</p>
+              </div>
+              <div class="border border-rose-300 rounded-xl p-4 bg-rose-50">
+                <p class="text-xs font-bold text-rose-700">${currentMonth}월 미납</p>
+                <p class="text-2xl font-black text-rose-700 mt-1">${unpaidCnt}명</p>
+              </div>
+              <div class="border border-teal-300 rounded-xl p-4 bg-teal-50">
+                <p class="text-xs font-bold text-teal-700">${currentYear}년 납부 총액</p>
+                <p class="text-xl font-black text-teal-900 mt-1">${formatKRW(totalYearlyPaid)}</p>
+              </div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-5 bg-slate-50 text-center space-y-2.5">
+              <p class="text-sm font-black text-slate-900">🔒 개인별 연간 회비 납부 현황표는 관리자 인증 후에만 열람됩니다.</p>
+              <p class="text-xs text-slate-600">개인정보 보호를 위해 전체 보고 시에는 위 집계 요약(인원수 · 완납률 · 총액)만 표시됩니다.</p>
+              <p class="text-xs font-bold text-rose-700">전체 누적 미납 합계: ${formatKRW(totalCumulativeUnpaid)}</p>
+              <button type="button" onclick="toggleAdminAuth()" class="no-print px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-extrabold cursor-pointer">🔓 관리자 인증하고 전체 명단 보기</button>
+            </div>
+          </div>
+        `;
+      }
       const rows = sortedMembers.map(member => {
         const yearRole = getMemberRoleInYear(member, currentYear);
         const stats = getMemberDuesSummary(member);
@@ -6500,10 +6575,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         return `
           <tr>
-            <td class="border border-slate-300 px-2 py-1.5 text-xs font-bold whitespace-nowrap">${member.name} <span class="text-[10px] text-slate-500 font-normal">(${yearRole})</span></td>
+            <td class="border border-slate-300 px-2 py-1.5 text-xs font-bold whitespace-nowrap">${_privacyMaskName(member.name)} <span class="text-[10px] text-slate-500 font-normal">${isAdmin ? '(' + yearRole + ')' : ''}</span></td>
             ${mCells}
-            <td class="border border-slate-300 px-2 py-1.5 text-right text-xs font-bold text-emerald-700">${stats.isExemptCurrentYear ? '—' : formatKRW(stats.yearlyPaidAmount)}</td>
-            <td class="border border-slate-300 px-2 py-1.5 text-right text-xs font-bold ${stats.unpaidAmount > 0 ? 'text-rose-600' : 'text-slate-400'}">${stats.isExempt ? '—' : (stats.unpaidAmount > 0 ? `${stats.unpaidMonthsCount}개월 / ${formatKRW(stats.unpaidAmount)}` : '0')}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-right text-xs font-bold text-emerald-700">${stats.isExemptCurrentYear ? '—' : (Boolean(window.isAdmin) ? formatKRW(stats.yearlyPaidAmount) : '비공개')}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-right text-xs font-bold ${stats.unpaidAmount > 0 ? 'text-rose-600' : 'text-slate-400'}">${stats.isExempt ? '—' : (stats.unpaidAmount > 0 ? (isAdmin ? `${stats.unpaidMonthsCount}개월 / ${formatKRW(stats.unpaidAmount)}` : '미납') : '0')}</td>
           </tr>
         `;
       }).join('');
@@ -6534,6 +6609,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </thead>
             <tbody>${rows}</tbody>
           </table>
+          ${!isAdmin ? '<p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2">🔒 <strong>전체 보고용(개인정보 보호 모드):</strong> 대원 성명은 일부 가림 처리되며, 개인별 누적 미납 개월·금액은 관리자(재무·총무·대장) 인증 후에만 표시됩니다.</p>' : ''}
         </div>
       `;
     }
@@ -6762,13 +6838,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       );
       const paidList = Array.from(new Set((appData.payments && appData.payments[ymPrefix]) || []));
       const unpaid = duesTargets.filter(m => !paidList.includes(m.id));
-      const names = unpaid.map(m => m.name).join(', ');
-      const text = `[${appData.settings.groupName} ${currentMonth}월 회비 안내]\n\n` +
-        `안녕하세요! ${currentYear}년 ${currentMonth}월 정기회비(${formatKRW(appData.settings.monthlyFee)}) 납부 안내드립니다.\n` +
-        (unpaid.length > 0 ? `• 당월 미납 대상(${unpaid.length}명): ${names}\n` : `• 이번 달 회비를 전원 완납해 주셨습니다! 감사합니다.\n`) +
-        `• 입금계좌: ${appData.settings.bankAccount}\n` +
-        `늘 방범 활동에 힘써주셔서 감사합니다!`;
-      copyTextUniversal(text, '💬 당월 회비 안내 멘트가 복사되었습니다!');
+      const text = `[${appData.settings.groupName} 회비 납부 안내]\n\n` +
+        `안녕하세요, 대원 여러분. 항상 지역 안전을 위해 함께해 주셔서 감사합니다.\n\n` +
+        (unpaid.length > 0
+          ? `${currentYear}년 회비 결산을 정리하고 있습니다. 아직 회비를 납부하지 못하신 대원님께서는 확인 후 아래 계좌로 입금해 주시면 감사하겠습니다.\n\n`
+          : `이번 ${currentYear}년 ${currentMonth}월 회비를 전원 완납해 주셨습니다! 감사합니다.\n\n`) +
+        `• 기준 회비: 월 ${formatKRW(appData.settings.monthlyFee)}\n` +
+        `• 입금 계좌: ${appData.settings.bankAccount}\n` +
+        `• 납부 여부 확인 및 문의: 총무 / 재무에게 1:1 톡으로 문의해 주세요.\n\n` +
+        `※ 이미 납부하신 대원님은 확인 완료되었으니 참고 부탁드립니다. 감사합니다!`;
+      copyTextUniversal(text, '💬 회비 납부 안내 멘트(실명 제외)가 복사되었습니다!');
     }
 
     function copyKakaoSummary() {
@@ -9649,7 +9728,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ? shown.map((r, i) => `
             <tr>
               <td style="text-align:center;">${i + 1}</td>
-              <td style="font-weight:700;">${_sdmEscape(r.member.name)}</td>
+              <td style="font-weight:700;">${_sdmEscape(_privacyMaskName(r.member.name))}</td>
               <td style="text-align:center;">${_sdmEscape(r.role)}</td>
               <td style="text-align:center;">
                 <span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; ${r.paid ? 'background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;' : 'background:#fff1f2; color:#e11d48; border:1px solid #fecdd3;'}">${r.paid ? '완납' : '미납'}</span>
