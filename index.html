@@ -7098,10 +7098,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (isWrittenOff) {
             return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold bg-slate-100 text-slate-600">불용</td>`;
           }
-          const creditObjAnn = Boolean(window.isAdmin) ? _getMemberDuesCreditForYM(member.id, ym) : null;
-          const creditAnnHtml = creditObjAnn ? `<div class="text-[8px] font-extrabold text-amber-700 leading-tight mt-0.5">차감 -${formatKRW(creditObjAnn.amount)}</div>` : '';
-          const lumpAmt = ((isPaid && firstMonthTotals[m]) ? `<div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${formatKRW(firstMonthTotals[m])}</div>` : '') + creditAnnHtml;
-          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${isPaid ? (`<div>${shortD || '○'}</div>${lumpAmt}`) : (`<div>${(overdue || isBlockedAnn) ? '미납' : '·'}</div>${isBlockedAnn && shortD ? `<div class="text-[8px] font-extrabold text-rose-500">${shortD} 입금</div>` : ''}${creditAnnHtml}`)}</td>`;
+          // 연간 현황표: 입금한 그달 칸에만 날짜+입금액 표시
+          const paidDateAnn = (effA && effA.date) || (isPaidRawAnn ? getMemberMonthPaidDate(ym, member.id) : '');
+          const depMonthAnn = String(paidDateAnn).startsWith(String(currentYear)) ? Number(String(paidDateAnn).slice(5, 7)) : null;
+          let depHtmlAnn = '';
+          if (depMonthAnn === m && paidDateAnn) {
+            const customAnn = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
+            let amtAnn = Object.prototype.hasOwnProperty.call(customAnn, paidDateAnn) ? parseAmount(customAnn[paidDateAnn]) : 0;
+            if (!amtAnn) {
+              let cntAnn = 0;
+              for (let mm = 1; mm <= 12; mm++) {
+                const ymA = `${currentYear}-${String(mm).padStart(2, '0')}`;
+                if (((appData.payments && appData.payments[ymA]) || []).includes(member.id) && getMemberMonthPaidDate(ymA, member.id) === paidDateAnn) cntAnn += 1;
+              }
+              amtAnn = cntAnn * (parseAmount(appData.settings.monthlyFee) || 30000);
+            }
+            if (amtAnn) depHtmlAnn = `<div>${shortD}</div><div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${Math.round(amtAnn / 10000)}만원입금</div>`;
+          }
+          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${depHtmlAnn || (isPaid ? '<div>○</div>' : `<div>${(overdue || isBlockedAnn) ? '미납' : '·'}</div>`)}</td>`;
         }).join('');
 
         return `
