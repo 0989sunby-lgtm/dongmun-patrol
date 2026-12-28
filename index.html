@@ -10115,5 +10115,34 @@ button, button:hover, button:focus, button:active, button:disabled,
     }
   });
 </script>
+<style id="readable-font-boost">
+@media screen {
+  /* 화면 전용 가독성 글자 크기 확대 (인쇄·A4 보고서·순찰일지 고정 용지 레이아웃은 유지) */
+  body {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+  }
+  .text-\[10px\]:not(#a4-print-area *):not(.patrol-sheet *) {
+    font-size: 12px !important;
+  }
+  .text-\[11px\]:not(#a4-print-area *):not(.patrol-sheet *) {
+    font-size: 13px !important;
+  }
+  .text-xs:not(#a4-print-area *):not(.patrol-sheet *) {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+  .text-sm:not(#a4-print-area *):not(.patrol-sheet *) {
+    font-size: 15.5px !important;
+    line-height: 1.5 !important;
+  }
+  #main-tabs-bar button {
+    font-size: 14px !important;
+  }
+  main table:not(.patrol-table):not(#a4-print-area table) {
+    font-size: 13.5px !important;
+  }
+}
+</style>
 </body>
 </html>
