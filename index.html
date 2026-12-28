@@ -8581,7 +8581,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const tenEl = document.getElementById('extra-tenure');
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const rows = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m => {
+    const _ey = (typeof currentYear !== 'undefined' ? currentYear : now.getFullYear());
+    const _em = (typeof currentMonth !== 'undefined' ? currentMonth : (now.getMonth() + 1));
+    const _isActiveExtra = m => (m.group || 'regular') === 'regular' && (typeof isAfterWithdrawalMonth !== 'function' || !isAfterWithdrawalMonth(m, _ey, _em));
+    const rows = (app.members || []).filter(_isActiveExtra).map(m => {
       let years = null;
       let remain = '가입일 없음';
       let daysTo20 = null;
@@ -8597,9 +8600,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }).sort((a, b) => (b.years === null ? -1 : b.years) - (a.years === null ? -1 : a.years));
     tenEl.innerHTML = rows.map(r => '<div class="flex justify-between gap-2 border-b border-slate-100 py-1"><span class="font-bold">' + r.name + ' <span class="text-slate-500 font-semibold">' + r.role + '</span></span><span class="text-right">' + (r.years === null ? '-' : r.years + '년') + ' · <span class="font-bold text-indigo-700">' + r.remain + '</span></span></div>').join('') || '<p class="text-slate-500">대원이 없습니다.</p>';
     const attEl = document.getElementById('meeting-attendees');
-    if (attEl && !attEl.children.length) {
-      attEl.innerHTML = (app.members || []).filter(m => (m.group || 'regular') === 'regular').map(m =>
-        '<label class="inline-flex items-center gap-1 border border-slate-300 rounded-full px-2 py-1 cursor-pointer"><input type="checkbox" class="meeting-attendee" value="' + m.name + '" />' + m.name + '</label>'
+    if (attEl) {
+      const prevChecked = new Set(Array.from(attEl.querySelectorAll('.meeting-attendee:checked')).map(x => x.value));
+      attEl.innerHTML = (app.members || []).filter(_isActiveExtra).map(m =>
+        '<label class="inline-flex items-center gap-1 border border-slate-300 rounded-full px-2 py-1 cursor-pointer"><input type="checkbox" class="meeting-attendee" value="' + m.name + '"' + (prevChecked.has(m.name) ? ' checked' : '') + ' />' + m.name + '</label>'
       ).join('');
     }
     // 회의록 목록 + 차량 통계
