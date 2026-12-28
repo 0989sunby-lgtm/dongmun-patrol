@@ -1516,18 +1516,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <section id="section-patrol" class="no-print hidden space-y-4">
       <div class="no-print flex flex-wrap items-center gap-1.5 mb-4">
         <button type="button" onclick="savePatrolNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 border-2 border-emerald-900 text-white text-sm font-black cursor-pointer">💾 일지 저장하기</button>
-        <button type="button" onclick="deletePrevYearPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
-        <button type="button" onclick="deleteAllPatrolPhotos()" class="px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 사진 전체 삭제</button>
-        <button type="button" onclick="downloadPatrolImages()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 이미지 저장 (PNG)</button>
-        <button type="button" onclick="downloadPatrolPdf()" class="px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
-        <button type="button" onclick="printPatrolOnly()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">🖨️ 순찰일지 인쇄 (1페이지)</button>
-        <select id="patrol-log-list" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
+        <button type="button" id="btn-patrol-edit" onclick="editPatrolSameDay()" style="background-color:#1d4ed8 !important; color:#ffffff !important; border:2px solid #1e3a8a !important;" class="px-4 py-2.5 rounded-xl text-sm font-black cursor-pointer">✏️ 수정하기</button>
+        <button type="button" onclick="deletePrevYearPhotos()" class="admin-only hidden px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 전년도 사진 지우기</button>
+        <button type="button" onclick="deleteAllPatrolPhotos()" class="admin-only hidden px-4 py-2.5 rounded-xl bg-rose-600 border-2 border-rose-900 text-white text-sm font-black cursor-pointer">🗑 오늘 사진만 삭제</button>
+        <button type="button" onclick="downloadPatrolImages()" class="admin-only hidden px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📷 이미지 저장 (PNG)</button>
+        <button type="button" onclick="downloadPatrolPdf()" class="admin-only hidden px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold cursor-pointer">🖨️ A4 2페이지 PDF 저장</button>
+        <button type="button" onclick="printPatrolOnly()" class="admin-only hidden px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">🖨️ 순찰일지 인쇄 (1페이지)</button>
+        <select id="patrol-log-list" class="admin-only hidden px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold max-w-[170px]">
           <option value="">📁 저장된 일지 선택</option>
         </select>
-        <button type="button" onclick="loadSelectedPatrolLog()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">불러오기</button>
-        <button type="button" onclick="refreshPatrolLogList()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer">목록 새로고침</button>
-        <span id="patrol-sync-status" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold">☁️ 동기화 대기</span>
-        <button type="button" onclick="resetPatrolForm()" class="px-4 py-2.5 rounded-xl bg-red-600 border-2 border-red-900 text-white text-sm font-black cursor-pointer">↺ 선택한 날 일지 초기화</button>
+        <button type="button" onclick="loadSelectedPatrolLog()" class="admin-only hidden px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">불러오기</button>
+        <button type="button" onclick="refreshPatrolLogList()" class="admin-only hidden px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer">목록 새로고침</button>
+        <span id="patrol-sync-status" class="admin-only hidden px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold">☁️ 동기화 대기</span>
+        <button type="button" onclick="resetPatrolForm()" class="admin-only hidden px-4 py-2.5 rounded-xl bg-red-600 border-2 border-red-900 text-white text-sm font-black cursor-pointer">↺ 선택한 날 일지 초기화</button>
       </div>
 
     <!-- 1페이지: 동문자율방범대 근무일지 -->
@@ -8049,7 +8050,37 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     };
 
 
+    function _getPatrolTodayYMD() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function editPatrolSameDay() {
+      const dateEl = document.getElementById('p-date');
+      const selectedDate = (dateEl && dateEl.value) ? String(dateEl.value).trim() : '';
+      const todayStr = _getPatrolTodayYMD();
+
+      if (!isAdmin && selectedDate !== todayStr) {
+        alert(`⚠️ 수정하기는 작성한 당일(${todayStr}) 일지에서만 가능합니다.\n현재 선택된 날짜: ${selectedDate || '미지정'}\n\n이전 날짜 일지는 관리자 인증 후 수정해 주세요.`);
+        return;
+      }
+
+      savePatrolState();
+      setPatrolSyncStatus('☁️ 수정 저장 중…');
+      await savePatrolToCloud();
+      refreshPatrolLogList();
+      computePatrolStats();
+      alert(isAdmin ? '일지가 수정 저장됐습니다.' : `오늘(${todayStr}) 일지가 수정 저장됐습니다.`);
+    }
+
     async function savePatrolNow() {
+      const dateEl = document.getElementById('p-date');
+      const selectedDate = (dateEl && dateEl.value) ? String(dateEl.value).trim() : '';
+      const todayStr = _getPatrolTodayYMD();
+      if (!isAdmin && selectedDate && selectedDate !== todayStr) {
+        alert(`⚠️ 일반 사용자는 작성한 당일(${todayStr}) 일지만 저장·수정할 수 있습니다.\n이전 날짜 일지는 관리자 인증 후 이용해 주세요.`);
+        return;
+      }
       savePatrolState();
       setPatrolSyncStatus('☁️ 저장 중…');
       await savePatrolToCloud();
@@ -8783,7 +8814,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   };
   window.deleteAllPatrolPhotos = async function deleteAllPatrolPhotos() {
     if (!patrolState.photos || patrolState.photos.length === 0) { alert('삭제할 사진이 없습니다.'); return; }
-    if (!confirm('현재 일지 사진을 모두 삭제할까요?')) return;
+    if (!confirm('오늘(현재 선택된 일지) 사진만 삭제할까요?')) return;
     const cloud = window.__patrolCloud;
     if (cloud) {
       for (const photo of patrolState.photos) {
@@ -8793,7 +8824,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     patrolState.photos = [];
     renderPhotos();
     savePatrolState();
-    alert('사진을 모두 삭제했습니다.');
+    alert('오늘 사진만 삭제했습니다.');
   };
 </script>
 
