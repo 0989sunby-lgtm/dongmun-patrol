@@ -4194,7 +4194,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const remainderCredit = overpayDiff % fee;
           let autoPaidCount = 0;
           let cursorYear = currentYear;
-          let cursorMonth = endMonth; // 입금한 달 다음 달부터 완납 처리 (앞달 날짜 안 건드림)
+          let cursorMonth = 0; // 미납된 가장 이른 달부터 완납 처리
 
           // 초과 금액으로 채워지는 개월 수(예: 90,000원 -> 3개월) 자동 완납 처리
           while (autoPaidCount < fullExtraMonths && cursorYear === currentYear && cursorMonth < 12) {
