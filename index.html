@@ -1608,7 +1608,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <tr>
           <th class="bg-slate-100">순찰시간</th>
           <td colspan="4">
-            <input type="text" id="p-police-time" oninput="savePatrolState()" class="patrol-input" placeholder="예: 20:30 ~ 21:30" />
+            <input type="text" id="p-police-time" oninput="syncTimePickersFromText('p-police-time'); savePatrolState()" class="patrol-input font-bold" value="20:30~21:30" placeholder="예: 20:30~21:30" />
+            <div class="no-print flex items-center gap-1 mt-1">
+              <input type="time" id="p-police-time-start" value="20:30" onchange="updatePatrolTimeFromPickers('p-police-time')" class="px-1.5 py-0.5 border border-slate-300 rounded text-xs font-bold bg-white text-slate-900 cursor-pointer" />
+              <span class="text-xs font-bold text-slate-600">~</span>
+              <input type="time" id="p-police-time-end" value="21:30" onchange="updatePatrolTimeFromPickers('p-police-time')" class="px-1.5 py-0.5 border border-slate-300 rounded text-xs font-bold bg-white text-slate-900 cursor-pointer" />
+            </div>
           </td>
         </tr>
         <tr>
@@ -1627,7 +1632,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <tr>
           <th class="bg-slate-100">순찰시간</th>
           <td colspan="4">
-            <input type="text" id="p-self-time" oninput="savePatrolState()" class="patrol-input" placeholder="예: 21:30 ~ 22:30" />
+            <input type="text" id="p-self-time" oninput="syncTimePickersFromText('p-self-time'); savePatrolState()" class="patrol-input font-bold" value="21:30~22:30" placeholder="예: 21:30~22:30" />
+            <div class="no-print flex items-center gap-1 mt-1">
+              <input type="time" id="p-self-time-start" value="21:30" onchange="updatePatrolTimeFromPickers('p-self-time')" class="px-1.5 py-0.5 border border-slate-300 rounded text-xs font-bold bg-white text-slate-900 cursor-pointer" />
+              <span class="text-xs font-bold text-slate-600">~</span>
+              <input type="time" id="p-self-time-end" value="22:30" onchange="updatePatrolTimeFromPickers('p-self-time')" class="px-1.5 py-0.5 border border-slate-300 rounded text-xs font-bold bg-white text-slate-900 cursor-pointer" />
+            </div>
           </td>
         </tr>
         <tr>
@@ -7345,10 +7355,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       weather: '비',
       policeArea: '',
       policeWorkers: '',
-      policeTime: '20:30 ~ 21:30',
+      policeTime: '20:30~21:30',
       selfArea: '부여읍 관내 순찰',
       selfWorkers: '',
-      selfTime: '',
+      selfTime: '21:30~22:30',
       carNote: '',
       odoStart: '3482',
       odoEnd: '',
@@ -9736,6 +9746,40 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
     modal.style.display = 'flex';
   }
+</script>
+<script>
+  function updatePatrolTimeFromPickers(targetId) {
+    const startEl = document.getElementById(targetId + '-start');
+    const endEl = document.getElementById(targetId + '-end');
+    const textEl = document.getElementById(targetId);
+    if (!textEl) return;
+    const s = startEl ? String(startEl.value || '').trim() : '';
+    const e = endEl ? String(endEl.value || '').trim() : '';
+    textEl.value = (s && e) ? (s + '~' + e) : (s || e || '');
+    if (typeof savePatrolState === 'function') savePatrolState();
+  }
+
+  function syncTimePickersFromText(targetId) {
+    const textEl = document.getElementById(targetId);
+    const startEl = document.getElementById(targetId + '-start');
+    const endEl = document.getElementById(targetId + '-end');
+    if (!textEl || !startEl || !endEl) return;
+    const m = String(textEl.value || '').match(/(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/);
+    if (m) {
+      const pad = t => t.split(':').map(x => x.padStart(2, '0')).join(':');
+      startEl.value = pad(m[1]);
+      endEl.value = pad(m[2]);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    const p1 = document.getElementById('p-police-time');
+    const p2 = document.getElementById('p-self-time');
+    if (p1 && !p1.value.trim()) p1.value = '20:30~21:30';
+    if (p2 && !p2.value.trim()) p2.value = '21:30~22:30';
+    syncTimePickersFromText('p-police-time');
+    syncTimePickersFromText('p-self-time');
+  });
 </script>
 <style id="no-shadow-enforce">
 html, body, *, *::before, *::after,
