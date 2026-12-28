@@ -3768,7 +3768,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const _balM = _memberBalanceAtMonth(member, currentYear, m);
           const isPaid = !isWrittenOff && ((effM ? effM.status === 'paid' : isPaidRaw) || (_balM !== null && _balM >= fee));
           const paidDateStr = (effM && effM.date) || (isPaidRaw ? getMemberMonthPaidDate(ym, member.id) : '');
-          const shortDate = (paidDateStr && Number(String(paidDateStr).slice(5, 7)) > m && String(paidDateStr).startsWith(String(currentYear))) ? '' : formatShortDate(paidDateStr);
+          const shortDate = formatShortDate(paidDateStr);
           const isOverdueMonth = !isPaid && !isWrittenOff && m <= currentMonth;
           const canEdit = isAdmin && !isMatrixLocked;
           const lockVisualClass = canEdit
@@ -7123,7 +7123,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
             if (amtAnn) depHtmlAnn = `<div>${shortD}</div><div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${Math.round(amtAnn / 10000)}만원입금</div>`;
           }
-          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${depHtmlAnn || (isPaid ? '<div>○</div>' : `<div>${(overdue || isBlockedAnn) ? '미납' : '·'}</div>`)}</td>`;
+          return `<td class="border border-slate-300 text-center py-1.5 text-[9.5px] font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700' : (overdue ? 'bg-rose-50 text-rose-600' : 'text-slate-300')}">${depHtmlAnn || (isPaid ? `<div>${shortD || '○'}</div>` : `<div>${(overdue || isBlockedAnn) ? '미납' : '·'}</div>`)}</td>`;
         }).join('');
 
         return `
