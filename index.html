@@ -7107,7 +7107,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const customDatesAnn = Object.entries((appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {})
             .filter(([pd]) => String(pd).startsWith(String(currentYear)) && Number(String(pd).slice(5, 7)) === m);
           if (customDatesAnn.length) {
-            depHtmlAnn = customDatesAnn.map(([pd, amt]) => `<div>${formatShortDate(pd)}</div><div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${Math.round(parseAmount(amt) / 10000)}만원입금</div>`).join('');
+            const dedupAnn = {};
+            customDatesAnn.forEach(([pd, amt]) => { dedupAnn[parseAmount(amt)] = [pd, amt]; });
+            depHtmlAnn = Object.values(dedupAnn).map(([pd, amt]) => `<div>${formatShortDate(pd)}</div><div class="text-[8.5px] font-extrabold text-indigo-700 leading-tight mt-0.5">${Math.round(parseAmount(amt) / 10000)}만원입금</div>`).join('');
           } else if (depMonthAnn === m && paidDateAnn) {
             const customAnn = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
             let amtAnn = Object.prototype.hasOwnProperty.call(customAnn, paidDateAnn) ? parseAmount(customAnn[paidDateAnn]) : 0;
