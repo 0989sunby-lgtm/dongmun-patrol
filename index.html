@@ -4798,6 +4798,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
 
       const stats = getAttendanceStats(ev);
+      const _attOrder = { attend: 0, absent: 1, pending: 2, '': 3 };
+      stats.enriched = [...stats.enriched].sort((a, b) => (_attOrder[a.status] ?? 3) - (_attOrder[b.status] ?? 3));
       const half = Math.ceil(stats.enriched.length / 2);
       const leftCol = stats.enriched.slice(0, half);
       const rightCol = stats.enriched.slice(half);
