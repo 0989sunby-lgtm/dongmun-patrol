@@ -955,7 +955,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
-              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.29</span></h1>
+              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.30</span></h1>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
@@ -3452,28 +3452,65 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const fee = parseAmount(appData.settings.monthlyFee) || 30000;
       const custom = (appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {};
       const entries = [];
-      Object.entries(custom).forEach(([date, amount]) => {
-        if (!date || amount === '' || amount === null || amount === undefined) return;
-        entries.push({ date: String(date), amount: parseAmount(amount), custom: true, count: 0 });
-      });
-
       const groups = {};
+
+      // 실제 입금은 완납 표시된 달 묶음을 기준으로 한 번만 셉니다.
+      // 날짜를 바꿔 다시 저장하며 남은 옛 실입금액 기록은 합계에 넣지 않습니다.
       Object.entries(appData.payments || {}).forEach(([ym, ids]) => {
         if (!Array.isArray(ids) || !ids.includes(member.id)) return;
         const y = Number(String(ym).slice(0, 4));
         const m = Number(String(ym).slice(5, 7));
-        if (!y || !m || isDuesWrittenOff(member.id, y, m)) return;
-        const paidDate = getMemberMonthPaidDate(ym, member.id);
-        if (paidDate) {
-          groups[paidDate] = (groups[paidDate] || 0) + 1;
-        } else {
-          entries.push({ date: `${ym}-01`, amount: fee, custom: false, count: 1, noDate: true });
-        }
+        if (!y || !m) return;
+        if (isBeforeJoinMonth(member, y, m) || isAfterWithdrawalMonth(member, y, m)) return;
+        if (isDuesExemptInMonth(member, y, m) || isDuesWrittenOff(member.id, y, m)) return;
+        const paidDate = getMemberMonthPaidDate(ym, member.id) || '';
+        const key = paidDate || ym;
+        if (!groups[key]) groups[key] = { paidDate, months: [] };
+        groups[key].months.push({ year: y, month: m });
       });
-      Object.entries(groups).forEach(([date, count]) => {
-        const hasCustom = Object.prototype.hasOwnProperty.call(custom, date) &&
-          custom[date] !== '' && custom[date] !== null && custom[date] !== undefined;
-        if (!hasCustom) entries.push({ date, amount: count * fee, custom: false, count });
+
+      const usedCustomDates = new Set();
+      Object.values(groups).forEach(group => {
+        const paidDate = group.paidDate;
+        const hasCustom = paidDate &&
+          Object.prototype.hasOwnProperty.call(custom, paidDate) &&
+          custom[paidDate] !== '' && custom[paidDate] !== null && custom[paidDate] !== undefined;
+        if (hasCustom) {
+          // 실입금액이 있는 묶음은 입금한 날짜의 해에 한 번만 셉니다.
+          entries.push({
+            date: paidDate,
+            amount: parseAmount(custom[paidDate]),
+            custom: true,
+            count: group.months.length
+          });
+          usedCustomDates.add(paidDate);
+          return;
+        }
+        // 실입금액이 없으면 완납 표시된 달이 속한 해의 회비로 셉니다.
+        // 지난해 달을 올해 날짜로 일괄 표시해도 올해 입금으로 다시 세지 않습니다.
+        const byYear = {};
+        group.months.forEach(({ year, month }) => {
+          if (!byYear[year]) byYear[year] = [];
+          byYear[year].push(month);
+        });
+        Object.entries(byYear).forEach(([year, months]) => {
+          entries.push({
+            date: `${year}-${String(Math.min(...months)).padStart(2, '0')}-01`,
+            amount: months.length * fee,
+            custom: false,
+            count: months.length,
+            lump: group.months.length >= 2
+          });
+        });
+      });
+
+      // 한 달 회비보다 적은 부분 입금은 완납 달이 없어도 실제 입금으로 셉니다.
+      Object.entries(custom).forEach(([date, amount]) => {
+        const amt = parseAmount(amount);
+        if (!date || usedCustomDates.has(date)) return;
+        if (amt > 0 && amt < fee) {
+          entries.push({ date: String(date), amount: amt, custom: true, count: 0 });
+        }
       });
 
       entries.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -3493,7 +3530,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function _memberHasLumpDeposit(member, year) {
       return _memberDepositEntries(member).some(entry =>
-        Number(String(entry.date).slice(0, 4)) === Number(year) && (entry.custom || entry.count >= 2)
+        Number(String(entry.date).slice(0, 4)) === Number(year) && (entry.custom || entry.count >= 2 || entry.lump)
       );
     }
 
@@ -4334,7 +4371,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (overpayDiff < 0) {
             // 실입금액으로 덮이는 개월 수만 완납으로 남기고 나머지는 미납으로 되돌림 (0원이면 전부 미납)
             const coveredCount = Math.floor(effectiveTotal / fee);
-            processedMonths.slice(coveredCount).forEach(m => {
+            processedMonths.slice(Math.max(coveredCount, actualTotal > 0 ? 1 : 0)).forEach(m => {
               const ym2 = `${currentYear}-${String(m).padStart(2, '0')}`;
               if (appData.payments && appData.payments[ym2]) {
                 appData.payments[ym2] = appData.payments[ym2].filter(id => id !== memberId);
@@ -4366,6 +4403,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (!confirm(`⚠️ ${member.name}의 ${month}월 회비 납부 기록을 [미납으로 취소]하시겠습니까?`)) return;
 
       const ym = `${currentYear}-${String(month).padStart(2, '0')}`;
+      const canceledDate = getMemberMonthPaidDate(ym, memberId);
       if (appData.payments && appData.payments[ym]) {
         appData.payments[ym] = appData.payments[ym].filter(id => id !== memberId);
       }
@@ -4376,6 +4414,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       appData.transactions = (appData.transactions || []).filter(
         tx => !(tx.type === 'dues' && tx.memberId === memberId && tx.payKey === ym)
       );
+
+      if (canceledDate && appData.duesActualDeposits && appData.duesActualDeposits[memberId]) {
+        const stillUsed = Object.keys(appData.payments || {}).some(key =>
+          ((appData.payments[key] || []).includes(memberId)) &&
+          getMemberMonthPaidDate(key, memberId) === canceledDate
+        );
+        if (!stillUsed) delete appData.duesActualDeposits[memberId][canceledDate];
+      }
 
       closeDuesDateModal();
       renderAll();
@@ -7192,7 +7238,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const depMonthAnn = String(paidDateAnn).startsWith(String(currentYear)) ? Number(String(paidDateAnn).slice(5, 7)) : null;
           let depHtmlAnn = '';
           const customDatesAnn = Object.entries((appData.duesActualDeposits && appData.duesActualDeposits[member.id]) || {})
-            .filter(([pd]) => String(pd).startsWith(String(currentYear)) && Number(String(pd).slice(5, 7)) === m);
+            .filter(([pd, amt]) => {
+              if (!String(pd).startsWith(String(currentYear)) || Number(String(pd).slice(5, 7)) !== m) return false;
+              if (parseAmount(amt) > 0 && parseAmount(amt) < (parseAmount(appData.settings.monthlyFee) || 30000)) return true;
+              return Object.keys(appData.payments || {}).some(key =>
+                ((appData.payments[key] || []).includes(member.id)) &&
+                getMemberMonthPaidDate(key, member.id) === pd
+              );
+            });
           if (customDatesAnn.length) {
             const dedupAnn = {};
             customDatesAnn.forEach(([pd, amt]) => { dedupAnn[parseAmount(amt)] = [pd, amt]; });
