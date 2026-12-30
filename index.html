@@ -955,7 +955,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
-              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.30</span></h1>
+              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.35</span></h1>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
@@ -1851,12 +1851,215 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <section id="section-extra" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-1">애사(슬픈일, 주로 가족들이 돌아가신 장례)</h3>
+        <p class="text-[11px] text-slate-500 mb-3">대원·자문위원별 조의금 지급횟수는 2회까지입니다. 고인, 날짜, 금액을 기록합니다.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs mb-3">
+          <select id="bereavement-member" class="border border-slate-300 rounded-lg px-2 py-2 bg-white font-bold"></select>
+          <input type="text" id="bereavement-deceased" placeholder="고인 (예: 모친 故 문옥연님)" class="border border-slate-300 rounded-lg px-2 py-2 sm:col-span-2" />
+          <input type="date" id="bereavement-date" class="border border-slate-300 rounded-lg px-2 py-2" />
+          <div class="flex gap-2">
+            <input type="number" id="bereavement-amount" placeholder="금액" class="border border-slate-300 rounded-lg px-2 py-2 min-w-0 flex-1" />
+            <button type="button" onclick="addBereavementPayment()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer whitespace-nowrap">기록</button>
+          </div>
+        </div>
+        <div id="extra-bereavement-groups" class="space-y-2"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
+        <button type="button" onclick="toggleExtraCard('extra-bylaws',this)" class="w-full flex items-center justify-between text-sm font-extrabold text-slate-900 cursor-pointer"><span>📖 정관</span><span>펼치기 ▾</span></button>
+        <div id="extra-bylaws" class="hidden mt-3">
+          <div class="border border-slate-300 rounded-xl p-3 mb-3 bg-slate-50">
+            <div class="text-sm font-extrabold text-slate-900 mb-2">정관 개정사항 기록</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs mb-2">
+              <input type="date" id="bylaw-amendment-date" class="border border-slate-300 rounded-lg px-2 py-2 bg-white" />
+              <input type="text" id="bylaw-amendment-article" placeholder="조항 (예: 제18조)" class="border border-slate-300 rounded-lg px-2 py-2 bg-white" />
+              <input type="text" id="bylaw-amendment-content" placeholder="개정 내용 (예: 월 회비 30,000원)" class="border border-slate-300 rounded-lg px-2 py-2 bg-white sm:col-span-2" />
+            </div>
+            <div class="flex gap-2 text-xs">
+              <input type="text" id="bylaw-amendment-note" placeholder="비고 (예: 정기총회 의결)" class="border border-slate-300 rounded-lg px-2 py-2 bg-white flex-1 min-w-0" />
+              <button type="button" onclick="addBylawAmendment()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer whitespace-nowrap">기록</button>
+            </div>
+            <div id="bylaw-amendment-list" class="mt-3 space-y-1.5 text-xs"></div>
+          </div>
+          <div class="text-xs leading-6 text-slate-800 whitespace-pre-wrap break-words">정 관
+부여군 자율방범대 동문지대
+2017년 12월 29일
+제1장 총칙
+제1조(명칭)
+본회는 부여군 자율방범대 동문지대라 한다.
+제2조(목적)
+본회는 각종 범죄를 미연에 방지하고 자발적인 주민 방범태세를 강화함으로써 청소년 선도 및 지역사회봉사 활동을 목적으로 한다.
+제3조(사업)
+본회는 다음의 사업을 한다.
+1. 지역방범 업무(계몽, 선도, 봉사)
+2. 방범대책 수립
+3. 대원 상호간의 친목도모
+제2장 회원 및 회원의 권리와 의무
+제4조(회원의 자격)
+1. 부여군에 거주하거나 생활하고 있는 자.
+2. 본회의 목적에 찬성하고 봉사정신이 투철한 자.
+3. 전과 사실이 없고 근면 성실한 자.
+4. 기타 대장 및 대원이 적합하다고 인정하는 자.
+제5조(가입과 제명)
+1. 신규회원은 임원회의의 동의를 얻어 월례회의에서 결정한다.
+2. 회원으로써 특별한 이유 없이 회비, 근무 등 연속 3회 이상 불참하거나 미납할 경우.
+3. 상기 2항에 해당될 때 1회 경고 통보 후 시정이 되지 않을 시 제명 의로 간주한다.
+4. 본 방범대의 명예를 실추시켰다고 인정이 되고, 전체 임원의 2/3 이상 찬성할 경우 월례회의에서 제명한다.
+제6조(권리와 의무)
+본회의 회원은 다음과 같은 권리와 의무를 가진다.
+1. 직위와 신분의 차별을 받지 않고 평등한 권리를 가지며 평등한 토의 및 결의권을 가진다.
+2. 회비 납부의 의무
+3. 회칙 및 결의사항의 실천의 의무
+4. 방범활동(근무)의 의무
+제3장 조직
+제7조(기구)
+본회는 다음과 같은 기구 및 임원을 둔다.
+1. 대장 1명
+2. 부대장 2명
+3. 총무 1명
+4. 재무 1명
+5. 감사 1명
+6. 지도부장 1명
+7. 감찰부장 1명
+8. 교통부장 1명
+9. 행사부장 1명
+10. 상조부장 1명
+11. 명예대원 - 동문자율방범대원으로 활동했던 사람으로 하고 대원 구성은 본 방범대에서 한다.
+12. 고문 - 역대 대장을 역임한 분
+제8조(임원 선임 및 자격)
+대장, 부대장, 감사는 본 방범대 활동 중 타의 모범이 되고 결격 사유가 없어야 한다.
+1. 대장: 부대장을 역임한 대원으로 참석대원 2/3의 찬성으로 한다. (단, 필요 시 외부 인사를 영입할 수 있다.)
+2. 부대장: 임원을 역임한 대원으로 참석대원 2/3의 추대 및 찬성으로 한다.
+3. 감사: 정기총회나 임시총회에서 추천을 받아 참석대원 2/3의 추대 및 찬성으로 한다.
+4. 총무, 재무, 지도, 감찰, 교통, 행사, 상조부장: 대장이 임명한다.
+제9조(임원의 임기)
+1. 선거직 임원의 임기는 2년으로 한다.
+2. 임원으로 제반 임무를 다하지 못한 경우 대장 직권으로 잔여임기 동안의 임원을 재선임토록 한다.
+3. 대장이 맡은바 임무를 다하지 못한 경우 전 대원 과반수 이상 탄핵안을 제출하면 임시총회에서 전 대원 표결을 통하여 신임 안을 묻고 재신임이 안 되면 잔여 임기 동안의 대장을 재선임토록 한다.
+4. 보선자의 임기는 전자의 잔임 기간으로 한다.
+제10조(임원의 직무)
+1. 대장
+가. 대장은 본회를 총괄 지휘한다.
+나. 정기총회, 임시총회, 월례회의, 임원회의 등 모든 회의 의장이 된다.
+다. 본회의 의결사항을 행사하며 공포된 사항에 대한 권한과 책임을 진다.
+라. 경찰서, 파출소, 군청, 읍사무소, 방범연합회, 주민자치회 등 대외업무에 본 대를 대표하며 긴밀한 업무협조와 유대관계를 돈독히 하고 화합과 단결에 최선의 노력을 다한다.
+2. 부대장
+가. 대장을 보좌하며 유고 시 그 업무를 대행한다.
+나. 대원들의 화합과 단결에 노력하며 방범대원의 문제점을 파악 조사하여 대장에게 보고한다.
+다. 총무, 재무, 지도, 감찰, 교통, 체육차장의 업무지시와 의견을 종합하여 대장에게 보고한다.
+라. 대원 경조사를 담당한다.
+마. 본 방범대 사무실을 관리한다.
+3. 총무
+가. 회의 및 모임 시 연락, 회의준비, 회의내용 기록 및 보관업무를 담당한다.
+나. 순찰업무의 계획, 일정표, 결과정리 등 순찰행정에 관련된 업무를 담당한다.
+다. 회의, 모임, 행사일정 등을 대장에게 보고 후 연락을 담당한다.
+라. 대원의 신상 등 정보관리 업무를 담당한다.
+4. 재무
+가. 회비 및 통장을 관리하고 총무를 보좌한다.
+나. 회비 거출 및 지원금 등의 재원을 관리한다.
+다. 각종 행사 시 소요비용을 담당한다.
+5. 지도부장
+가. 대원 상호간의 유대강화와 신입대원의 참여향상 및 지도 업무를 담당한다.
+6. 감찰부장
+가. 각종 범죄를 미연에 방지하고 우범지역 순찰강화 감찰 업무를 담당한다.
+7. 교통부장
+가. 본대 대원의 교통지도, 차량일지 및 차량관리 업무를 담당한다.
+8. 행사부장
+가. 대원의 체력단련 및 대외 체육행사를 집행부의 결정에 따라 행사 진행 업무를 담당한다.
+6. 감사
+가. 본 방범대의 제반 사항을 감독한다.
+나. 본 방범대의 문제점 등이 발견되면 대장에게 보고 후 임시회의를 소집할 수 있다.
+다. 감사는 감사결과를 정기총회 시 전 대원에게 보고해야 한다.
+제4장 회의
+제11조(회의)
+본회는 다음의 회의를 둔다.
+1. 정기총회
+2. 월례회의
+3. 임시총회
+4. 임원회(임원회의)
+제12조(정기총회)
+정기총회는 회원 2/3으로 구성하고 연 1회 실시한다.
+1. 회무보고 및 사업계획 사항
+2. 예산 및 결산승인
+3. 임원 선출
+4. 회칙 개정
+5. 경과보고 및 재무보고
+6. 기타 중요사항
+제13조(월례회의)
+매월 29일 실시한다.
+1. 활동보고 및 안건 상정된 내용을 의결 처리한다.
+2. 임원건의사항
+3. 기타 안건
+제14조(임시총회)
+대장과 감사 또는 대원 과반수 이상 요청 시 소집한다.
+1. 회의소집 안건에 한하여 토론한다.
+2. 의결사항은 정기총회와 같은 효력을 갖는다.
+3. 회칙개정
+4. 임원선출
+제15조(임원회의)
+대장, 부대장, 총무, 재무, 지도, 감찰, 교통, 행사, 상조부장, 감사로 구성한다.
+1. 월례회의나 이미 회의를 소집하기가 시간적으로 불가능한 경우
+2. 안건이 미미하거나 자체적으로 해결 가능한 경우 또는 위임사항
+3. 임원회에서 결정된 안건은 월례회의나 정기회의에 보고하고 추인을 받아야 한다.
+제16조(의결정족수)
+총회는 총회원 과반수로 성원되고 참석회원 2/3의 찬성으로 선출하되 위임받은 회원은 참석회원으로 보고 의결한다. 가부동수일 때는 대장이 이를 결정한다.
+제5장 재정
+제17조(회계 연도)
+본회의 회계연도는 금년 1월 1일부터 시작하여 금년 12월 31일로 한다.
+제18조(재정)
+본회의 재정은 회비, 찬조금, 지원비, 신규회원 가입비로 한다.
+1. 회비: 1인당 월 20,000원
+2. 특별회비: 임원회의 결의에 의하여 별도로 징수한다.
+3. 지원비는 시의 별도 후원으로 인한다.
+4. 본 방범대 입회비는 피복비 포함 일금이십사만(240,000)원으로 한다.
+제6장 상벌제
+제19조(징계 결의)
+대원으로써 제반 의결 사항을 위반하거나 본회의 명예를 훼손케 할 때는 임원회의 결의에 의하여 제명, 징계한다.
+제20조(자격 상실)
+제6조에 의거 대원으로써 자격을 상실하고 본회에 대한 어떠한 이유를 제안할 수 없다. (일체의 회비 반환 없음)
+제21조(포상제)
+1. 6년 이상 근속자 및 대장 퇴임 시 소정의 기념품 증정 (대장: 공로패, 대원: 상패 증정)
+2. 자격 상실자(제명)는 제외.
+3. 감사패: 본회의 발전에 지대한 공로가 있는 개인 및 단체.
+4. 공로패: 5년 이상 활동 후 중도퇴임 할 경우.
+5. 전역패: 10년 이상 활동 후 퇴임 할 경우.
+6. 모범대원상: 대장이 추천하여 표창한다.
+7. 우수대원상: 부대장이 추천하고 임원회의에서 확정하여 표창한다. (단, 심의위원회를 구성하여 심의위원회 과반수 이상 동의를 얻어 지급한다.)
+제7장 상조회
+제22조(적용범위)
+1. 본회에서 지급하는 경우는 애사에 국한한다.
+제23조(적용대상)
+1. 정회원의 직계 존·비속 및 장인, 장모. (직계 부모를 우선으로 한다.)
+2. 지급횟수: 2회 (단, 지급횟수에서 본인은 포함되지 않는다.)
+3. 부모, 또는 처부모 모두 부재 시 본인의 희망에 의해서 지급한다.
+제24조(조의금)
+1. 지급 대상은 아래와 같다.
+가. 대원가족 애사 시는 화환3단 및 근조기 상조회에서(현 대원수×일만원)을 지급한다. (1인당 상조회비 일금일만원정)
+나. 대원 사망 시는 화환3단 및 상조회에서(현 대원수×오만원)을 지급한다. (1인당 상조회비 일금오만원정)
+다. 경사-본인결혼식, 직계 아기 돌, 칠순, 개업, 병문안, 본회에서(오만원)을 지급한다. {년2회 이하, 행사초청 시}
+라. 신규 가입자는 대원가입일로부터 6개월 이상 경과 시 지급대상이 된다.
+2. 지급시기: 애사 발생 시 발인 일까지 회원 본인에게 지급함을 원칙으로 한다.
+3. 지급방법: 현금으로 하며 본인이 수령할 수 없는 경우 배우자, 자녀, 부모, 형제, 자매 순으로 한다.
+제25조(참석기준)
+대원 애사 시 상가 조문 참석을 말하며 다음 각호와 같다.
+1. 발인일 장지에서 운구하는 것을 원칙으로 한다.(화장장 일 때 운구까지)
+2. 전 대원 참석을 원칙으로 하며, (전일 저녁8시 조문참석)을 기준으로 한다.
+3. 조문 및 운구 시 전대원은 제복을 입고 참석하는 것을 원칙으로 한다.(충남권)
+제26조(벌칙)
+1. 제25조 발인 및 장지 불참할 경우 이유불문하고 벌금 일금삼만(30,000)원, 조문불참 시 벌금 일금이만(20,000)원정을 부과한다.
+2. 애사 시 불참의 경우를 말하며 단, 해외출장 및 여행 또는 본인의 병원입원 등 부득이한 경우는 예외로 할 수 있다.
+부칙
+제27조 - 본 회의 규정은 총회에서 개정할 수 있다.
+제28조 - 본 회칙에 규정하지 않은 사항은 통상 관례에 의한다.
+제29조 - 본 회칙은 통과 일로부터 한다.</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-300 p-4">
         <h3 class="text-sm font-extrabold text-slate-900 mb-2">🧾 지출 영수증 사진 자동 정리</h3>
         <div id="extra-receipts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-300 p-4">
-        <h3 class="text-sm font-extrabold text-slate-900 mb-2">🏅 대원 등급 · 근속연수 자동 계산</h3>
-        <div id="extra-tenure" class="space-y-1 text-xs"></div>
+        <button type="button" onclick="toggleExtraCard('extra-tenure',this)" class="w-full flex items-center justify-between text-sm font-extrabold text-slate-900 cursor-pointer"><span>🏅 대원 등급 · 근속연수 자동 계산</span><span>펼치기 ▾</span></button>
+        <div id="extra-tenure" class="hidden space-y-1 text-xs mt-2"></div>
       </div>
 
       <div class="bg-white rounded-2xl p-4">
@@ -2466,7 +2669,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           regular: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.regular || {}) },
           advisor: { currentText: '', updatedAt: '', history: [], ...(parsed.notices?.advisor || {}) }
         },
-        reportItemOrders: parsed.reportItemOrders && typeof parsed.reportItemOrders === 'object' ? parsed.reportItemOrders : {}
+        reportItemOrders: parsed.reportItemOrders && typeof parsed.reportItemOrders === 'object' ? parsed.reportItemOrders : {},
+        bereavementPayments: Array.isArray(parsed.bereavementPayments) ? parsed.bereavementPayments : [],
+        bylawAmendments: Array.isArray(parsed.bylawAmendments) ? parsed.bylawAmendments : []
       };
     }
 
@@ -2585,7 +2790,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         notices: {
           regular: { currentText: '', updatedAt: '', history: [] },
           advisor: { currentText: '', updatedAt: '', history: [] }
-        }
+        },
+        bereavementPayments: [],
+        bylawAmendments: []
       };
     }
 
@@ -3199,7 +3406,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderAll() {
-      document.getElementById('header-group-name').textContent = appData.settings.groupName;
+      document.getElementById('header-group-name').textContent = appData.settings.groupName + ' v12.35';
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const duesTargets = getRegularMembers().filter(
@@ -3237,6 +3444,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       renderEventsList();
       renderAttendanceSection();
 
+      if (window.activeMainTab === 'extra' && typeof window.renderBereavementPayments === 'function') window.renderBereavementPayments();
       const awardsPanel = document.getElementById('awards-summary-panel');
       if (awardsPanel && !awardsPanel.classList.contains('hidden')) {
         renderAwardsSummaryTable();
@@ -9395,6 +9603,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 <script>
   window.renderExtraFeatures = async function renderExtraFeatures() {
     const app = window.appData || {};
+    if (typeof window.renderBereavementPayments === 'function') window.renderBereavementPayments();
+    if (typeof window.renderBylawAmendments === 'function') window.renderBylawAmendments();
     // 영수증
     const recEl = document.getElementById('extra-receipts');
     const receipts = (app.transactions || []).filter(t => t && (t.receiptBase64 || t.receiptId || t.receiptUrl));
@@ -10916,5 +11126,129 @@ button, button:hover, button:focus, button:active, button:disabled,
   }
 }
 </style>
+
+<script>
+(function(){
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function sourceMembers(){
+    let members=window.appData?.members||[];
+    if(!members.length){
+      try{const cached=JSON.parse(localStorage.getItem('dongmun_patrol_dues_cloud_cache_v4')||'{}'); if(Array.isArray(cached.members)) members=cached.members;}catch(e){}
+    }
+    if(!members.length && Array.isArray(window.__bereavementRosterMembers)) members=window.__bereavementRosterMembers;
+    if(!members.length && window.__patrolCloud && !window.__bereavementRosterLoading){
+      window.__bereavementRosterLoading=true;
+      window.__patrolCloud.getDoc(window.__patrolCloud.doc(window.__patrolCloud.db,'patrol_roster','current')).then(snap=>{
+        if(snap.exists() && Array.isArray(snap.data().members)) window.__bereavementRosterMembers=snap.data().members;
+      }).catch(()=>{}).finally(()=>{window.__bereavementRosterLoading=false; if(typeof window.renderBereavementPayments==='function') window.renderBereavementPayments();});
+    }
+    return members;
+  }
+  function people(){
+    const now=new Date(), y=now.getFullYear(), m=now.getMonth()+1;
+    return sourceMembers().filter(x=>['regular','advisor'].includes(x.group||'regular') && (typeof isAfterWithdrawalMonth!=='function' || !isAfterWithdrawalMonth(x,y,m)))
+      .sort((a,b)=>((a.group||'regular')==='advisor')-((b.group||'regular')==='advisor') || String(a.joinDate||'9999').localeCompare(String(b.joinDate||'9999')) || String(a.name||'').localeCompare(String(b.name||''),'ko'));
+  }
+  function recordsFor(member){
+    return (window.appData?.bereavementPayments||[]).filter(r=>r && (String(r.memberId||'')===String(member.id||'') || (!r.memberId && r.memberName===member.name && (r.group||'regular')===(member.group||'regular'))))
+      .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')) || Number(a.createdAt||0)-Number(b.createdAt||0));
+  }
+  function cell(r){
+    if(!r) return '<span class="text-slate-400">-</span>';
+    const amt=Number(r.amount||0).toLocaleString('ko-KR')+'원';
+    const del=window.isAdmin?` <button type="button" onclick="deleteBereavementPayment('${esc(r.id)}')" class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold cursor-pointer">삭제</button>`:'';
+    return `<div class="font-bold text-slate-900">${esc(r.deceased||'고인 미입력')}</div><div class="text-slate-600">${esc(r.date||'날짜 없음')} · <b>${amt}</b>${del}</div>`;
+  }
+  window.renderBereavementPayments=function(){
+    const wrap=document.getElementById('extra-bereavement-groups'); if(!wrap) return;
+    const list=people();
+    const sel=document.getElementById('bereavement-member');
+    if(sel){
+      const prev=sel.value;
+      sel.innerHTML='<option value="">대상 선택</option>'+list.map(x=>`<option value="${esc(x.id)}">${(x.group||'regular')==='advisor'?'자문위원':'대원'} · ${esc(x.name)}</option>`).join('');
+      if(prev && list.some(x=>String(x.id)===prev)) sel.value=prev;
+    }
+    const dateEl=document.getElementById('bereavement-date');
+    if(dateEl && !dateEl.value) dateEl.value=new Date().toISOString().slice(0,10);
+    const amtEl=document.getElementById('bereavement-amount');
+    if(amtEl && !amtEl.value){
+      const regularCount=list.filter(x=>(x.group||'regular')==='regular').length;
+      if(regularCount) amtEl.value=regularCount*10000;
+    }
+    if(!window.__bereavementOpen) window.__bereavementOpen={regular:false,advisor:false};
+    const groupBlock=(key,label)=>{
+      const rows=list.filter(x=>(x.group||'regular')===key);
+      const open=!!window.__bereavementOpen[key];
+      const paidCount=rows.reduce((sum,x)=>sum+recordsFor(x).length,0);
+      const table=open?`<div class="overflow-x-auto border border-slate-300 rounded-b-xl"><table class="w-full text-xs" style="min-width:680px"><thead><tr class="bg-slate-800 text-white"><th class="py-2 px-2 text-left w-24">이름</th><th class="py-2 px-2 text-left">1회차</th><th class="py-2 px-2 text-left">2회차</th><th class="py-2 px-2 text-center w-24">지급횟수</th><th class="py-2 px-2 text-center w-24">남은 횟수</th></tr></thead><tbody>${rows.length?rows.map(x=>{
+        const recs=recordsFor(x), count=recs.length, remain=Math.max(0,2-count);
+        return `<tr class="border-t border-slate-200 ${count>=2?'bg-rose-50':''}"><td class="py-2 px-2 font-extrabold whitespace-nowrap">${esc(x.name)}</td><td class="py-2 px-2">${cell(recs[0])}</td><td class="py-2 px-2">${cell(recs[1])}</td><td class="py-2 px-2 text-center font-extrabold ${count>=2?'text-rose-700':''}">${count} / 2회</td><td class="py-2 px-2 text-center font-extrabold">${remain}회</td></tr>`;
+      }).join(''):`<tr><td colspan="5" class="py-6 text-center text-slate-500">등록된 ${label}이 없습니다.</td></tr>`}</tbody></table></div>`:'';
+      return `<div><button type="button" onclick="toggleBereavementGroup('${key}')" class="w-full flex items-center justify-between px-3 py-2.5 ${open?'rounded-t-xl':'rounded-xl'} bg-slate-800 text-white font-extrabold cursor-pointer"><span>${label} ${rows.length}명 · 지급 ${paidCount}회</span><span>${open?'접기 ▴':'펼치기 ▾'}</span></button>${table}</div>`;
+    };
+    wrap.innerHTML=groupBlock('regular','대원')+groupBlock('advisor','자문위원');
+  };
+
+  window.renderBylawAmendments=function(){
+    const listEl=document.getElementById('bylaw-amendment-list'); if(!listEl) return;
+    const dateEl=document.getElementById('bylaw-amendment-date');
+    if(dateEl && !dateEl.value) dateEl.value=new Date().toISOString().slice(0,10);
+    const rows=[...(window.appData?.bylawAmendments||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || Number(b.createdAt||0)-Number(a.createdAt||0));
+    listEl.innerHTML=rows.length?rows.map(r=>`<div class="flex items-start justify-between gap-2 border border-slate-200 bg-white rounded-lg px-2.5 py-2"><div class="min-w-0"><b>${esc(r.date||'날짜 없음')}</b> · <b>${esc(r.article||'조항 미입력')}</b><div class="font-bold text-slate-900 break-words">${esc(r.content||'')}</div>${r.note?`<div class="text-slate-500 break-words">${esc(r.note)}</div>`:''}</div>${window.isAdmin?`<button type="button" onclick="deleteBylawAmendment('${esc(r.id)}')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold cursor-pointer shrink-0">삭제</button>`:''}</div>`).join(''):'<p class="text-slate-500">아직 기록된 개정사항이 없습니다.</p>';
+  };
+  window.addBylawAmendment=function(){
+    if(!window.isAdmin) return alert('관리자 인증 후 기록할 수 있습니다.');
+    const date=document.getElementById('bylaw-amendment-date')?.value||'';
+    const article=(document.getElementById('bylaw-amendment-article')?.value||'').trim();
+    const content=(document.getElementById('bylaw-amendment-content')?.value||'').trim();
+    const note=(document.getElementById('bylaw-amendment-note')?.value||'').trim();
+    if(!date) return alert('개정일을 선택해 주세요.');
+    if(!article) return alert('조항을 입력해 주세요.');
+    if(!content) return alert('개정 내용을 입력해 주세요.');
+    if(!Array.isArray(window.appData.bylawAmendments)) window.appData.bylawAmendments=[];
+    window.appData.bylawAmendments.push({id:'bylaw_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),date,article,content,note,createdAt:Date.now()});
+    document.getElementById('bylaw-amendment-article').value='';
+    document.getElementById('bylaw-amendment-content').value='';
+    document.getElementById('bylaw-amendment-note').value='';
+    if(typeof window.saveToCloud==='function') window.saveToCloud();
+    window.renderBylawAmendments();
+  };
+  window.deleteBylawAmendment=function(id){
+    if(!window.isAdmin) return alert('관리자 인증 후 삭제할 수 있습니다.');
+    if(!confirm('이 개정사항 기록을 삭제할까요?')) return;
+    window.appData.bylawAmendments=(window.appData.bylawAmendments||[]).filter(r=>String(r.id)!==String(id));
+    if(typeof window.saveToCloud==='function') window.saveToCloud();
+    window.renderBylawAmendments();
+  };
+  window.toggleExtraCard=function(id,btn){const el=document.getElementById(id);if(!el)return;const open=el.classList.toggle('hidden')===false;const label=btn.querySelector('span:last-child');if(label)label.textContent=open?'접기 ▴':'펼치기 ▾';};
+  window.toggleBereavementGroup=function(key){ if(!window.__bereavementOpen) window.__bereavementOpen={regular:false,advisor:false}; window.__bereavementOpen[key]=!window.__bereavementOpen[key]; window.renderBereavementPayments(); };
+  window.addBereavementPayment=function(){
+    if(!window.isAdmin) return alert('관리자 인증 후 기록할 수 있습니다.');
+    const id=document.getElementById('bereavement-member')?.value||'';
+    const member=people().find(x=>String(x.id)===String(id));
+    const deceased=(document.getElementById('bereavement-deceased')?.value||'').trim();
+    const date=document.getElementById('bereavement-date')?.value||'';
+    const amount=Number(document.getElementById('bereavement-amount')?.value||0);
+    if(!member) return alert('대원 또는 자문위원을 선택해 주세요.');
+    if(!deceased) return alert('고인이 누구인지 입력해 주세요.');
+    if(!date) return alert('날짜를 선택해 주세요.');
+    if(!amount || amount<0) return alert('금액을 입력해 주세요.');
+    if(recordsFor(member).length>=2) return alert(member.name+'님은 이미 2회 지급되어 더 기록할 수 없습니다.');
+    if(!Array.isArray(window.appData.bereavementPayments)) window.appData.bereavementPayments=[];
+    window.appData.bereavementPayments.push({id:'bereavement_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),memberId:member.id,memberName:member.name,group:member.group||'regular',deceased,date,amount,createdAt:Date.now()});
+    document.getElementById('bereavement-deceased').value='';
+    if(typeof window.saveToCloud==='function') window.saveToCloud();
+    window.renderBereavementPayments();
+  };
+  window.addEventListener('patrol-cloud-ready',()=>setTimeout(()=>window.renderBereavementPayments(),300));
+  window.deleteBereavementPayment=function(id){
+    if(!window.isAdmin) return alert('관리자 인증 후 삭제할 수 있습니다.');
+    if(!confirm('이 애사 지급 기록을 삭제할까요?')) return;
+    window.appData.bereavementPayments=(window.appData.bereavementPayments||[]).filter(r=>String(r.id)!==String(id));
+    if(typeof window.saveToCloud==='function') window.saveToCloud();
+    window.renderBereavementPayments();
+  };
+})();
+</script>
 </body>
 </html>
