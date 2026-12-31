@@ -955,7 +955,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
-              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.58</span></h1>
+              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.59</span></h1>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
@@ -3441,7 +3441,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderAll() {
-      document.getElementById('header-group-name').textContent = appData.settings.groupName + ' v12.58';
+      document.getElementById('header-group-name').textContent = appData.settings.groupName + ' v12.59';
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const duesTargets = getRegularMembers().filter(
@@ -11381,6 +11381,14 @@ button, button:hover, button:focus, button:active, button:disabled,
     if(val<0) return alert('이월액은 0원 이상으로 입력해 주세요.');
     cur.openingBalance=val; window.markSangjoDirty(); window.renderBereavementPayments();
     alert('이월액을 입력했습니다. 상조회비 저장 버튼을 눌러 주세요.');
+  };
+
+  window.editSangjoPaymentDate=function(memberId){
+    const cur=sangjoCurrent(); const pay=cur?.payments?.[memberId]; if(!pay) return;
+    const next=prompt('입금일을 입력하세요. 예: 2026-12-31',pay.date||'');
+    if(next===null) return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(next.trim())) return alert('날짜를 2026-12-31 형식으로 입력해 주세요.');
+    pay.date=next.trim(); window.markSangjoDirty(); window.renderBereavementPayments();
   };
 
   window.toggleSangjoPayment=function(memberId){
