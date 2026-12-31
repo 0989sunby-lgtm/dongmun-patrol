@@ -955,7 +955,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <div class="flex items-center gap-2">
               <div class="text-[10px] sm:text-xs font-black tracking-[0.35em] text-amber-300">KOREA CITIZENS ON PATROL</div>
-              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.35</span></h1>
+              <h1 id="header-group-name" class="text-base sm:text-lg font-extrabold tracking-tight">동문자율방범대 <span style="font-size:11px;color:#fbbf24">v12.58</span></h1>
             </div>
             <p class="hidden sm:block text-[11px] text-emerald-50/90">정기회비 · 후원금 · 행사정산 · 대원/자문위원 명단 · 근무 출석체크 · 표창/수상 통합 관리</p>
           </div>
@@ -1852,17 +1852,50 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <section id="section-extra" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-300 p-4">
         <h3 class="text-sm font-extrabold text-slate-900 mb-1">애사(슬픈일, 주로 가족들이 돌아가신 장례)</h3>
-        <p class="text-[11px] text-slate-500 mb-3">대원·자문위원별 조의금 지급횟수는 2회까지입니다. 고인, 날짜, 금액을 기록합니다.</p>
+        <p class="text-[11px] text-slate-500 mb-3">이름을 눌러 대상을 고르고, 고인·날짜·금액만 기록하세요. 지급은 2회까지입니다.</p>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs mb-3">
-          <select id="bereavement-member" class="border border-slate-300 rounded-lg px-2 py-2 bg-white font-bold"></select>
+          <input type="hidden" id="bereavement-member" /><input type="text" id="bereavement-member-name" readonly placeholder="아래에서 대원·자문위원 이름 클릭" class="border border-slate-300 rounded-lg px-2 py-2 bg-slate-50 font-bold" />
           <input type="text" id="bereavement-deceased" placeholder="고인 (예: 모친 故 문옥연님)" class="border border-slate-300 rounded-lg px-2 py-2 sm:col-span-2" />
           <input type="date" id="bereavement-date" class="border border-slate-300 rounded-lg px-2 py-2" />
           <div class="flex gap-2">
             <input type="number" id="bereavement-amount" placeholder="금액" class="border border-slate-300 rounded-lg px-2 py-2 min-w-0 flex-1" />
-            <button type="button" onclick="addBereavementPayment()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer whitespace-nowrap">기록</button>
+            <button type="button" id="bereavement-save-btn" onclick="addBereavementPayment()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer whitespace-nowrap">기록</button><button type="button" id="bereavement-cancel-btn" onclick="cancelBereavementEdit()" class="hidden px-3 py-2 rounded-lg bg-rose-600 text-white font-extrabold cursor-pointer whitespace-nowrap">취소</button>
           </div>
         </div>
         <div id="extra-bereavement-groups" class="space-y-2"></div>
+        <div class="grid grid-cols-2 gap-2 text-xs mt-3">
+          <button type="button" onclick="showBereavementReport('regular')" class="px-2 py-2.5 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer">대원 애사 현황</button>
+          <button type="button" onclick="showBereavementReport('advisor')" class="px-2 py-2.5 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer">자문위원 애사 현황</button>
+        </div>
+        <div id="bereavement-report-wrap" class="hidden mt-3">
+          <div class="overflow-x-auto border border-slate-300 rounded-xl bg-white"><div id="bereavement-report"></div></div>
+          <button type="button" onclick="saveBereavementReportImage()" class="w-full mt-2 px-3 py-2.5 rounded-lg bg-emerald-700 text-white font-extrabold cursor-pointer text-xs">애사 현황 이미지 저장</button>
+        </div>
+        <div id="sangjo-card" class="hidden">
+          <div class="text-sm font-extrabold text-slate-900 mb-1">상조회비 입금 현황</div>
+          <p class="text-[11px] text-slate-500 mb-2">이름을 눌러 입금/미입금을 표시하고 저장하세요. 1인당 20,000원입니다.</p>
+          <button type="button" onclick="document.getElementById('sangjo-manual').classList.toggle('hidden')" class="text-xs font-extrabold text-blue-800 underline cursor-pointer mb-2">상조통장 이월액 입력</button><div id="sangjo-manual" class="hidden"><div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs mb-2">
+            <input type="hidden" id="sangjo-title" placeholder="애사 건 (예: 김상범 자문위원 모친상)" class="border border-slate-300 rounded-lg px-2 py-2 bg-white sm:col-span-2" />
+            <input type="hidden" id="sangjo-date" class="border border-slate-300 rounded-lg px-2 py-2 bg-white" />
+            
+          </div>
+          <select id="sangjo-collection" onchange="selectSangjoCollection(this.value)" class="hidden"></select>
+          <div class="flex gap-2 text-xs mb-2">
+            <input type="number" id="sangjo-opening" placeholder="상조통장 이월액 (원)" class="border border-slate-300 rounded-lg px-2 py-2 bg-white flex-1 min-w-0" />
+            <button type="button" onclick="saveSangjoOpening()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer whitespace-nowrap">이월액 저장</button>
+          </div></div>
+          <div class="flex items-center gap-2 mb-2"><button type="button" onclick="saveSangjoCollections()" class="px-4 py-2.5 rounded-lg bg-blue-700 text-white font-extrabold cursor-pointer text-sm">💾 상조회비 저장</button><span id="sangjo-save-status" class="text-xs font-bold text-slate-500">입금 체크 후 저장 버튼을 눌러 주세요</span></div><div id="sangjo-summary" class="text-xs font-bold text-slate-800 mb-2"></div>
+          <div id="sangjo-members" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <div class="grid grid-cols-3 gap-2 text-xs mt-3">
+            <button type="button" onclick="toggleSangjoReport()" class="px-2 py-2.5 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer">보고서 보기</button>
+            <button type="button" onclick="saveSangjoReportImage()" class="px-2 py-2.5 rounded-lg bg-emerald-700 text-white font-extrabold cursor-pointer">이미지 저장</button>
+            <button type="button" onclick="copySangjoKakao()" class="px-2 py-2.5 rounded-lg bg-amber-400 text-slate-900 font-extrabold cursor-pointer">카톡 문구 복사</button>
+          </div>
+          
+        </div>
+      </div>
+      <div id="sangjo-report-wrap" class="hidden mt-3 overflow-x-auto border border-slate-300 rounded-xl bg-white"><div id="sangjo-report"></div></div>
+          <textarea id="sangjo-kakao" readonly rows="4" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white text-xs mt-3" placeholder="카톡 문구가 여기에 나옵니다"></textarea>
       </div>
       <div class="bg-white rounded-2xl border border-slate-300 p-4">
         <button type="button" onclick="toggleExtraCard('extra-bylaws',this)" class="w-full flex items-center justify-between text-sm font-extrabold text-slate-900 cursor-pointer"><span>📖 정관</span><span>펼치기 ▾</span></button>
@@ -2671,6 +2704,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         },
         reportItemOrders: parsed.reportItemOrders && typeof parsed.reportItemOrders === 'object' ? parsed.reportItemOrders : {},
         bereavementPayments: Array.isArray(parsed.bereavementPayments) ? parsed.bereavementPayments : [],
+        sangjoCollections: Array.isArray(parsed.sangjoCollections) ? parsed.sangjoCollections : [],
         bylawAmendments: Array.isArray(parsed.bylawAmendments) ? parsed.bylawAmendments : []
       };
     }
@@ -2792,6 +2826,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           advisor: { currentText: '', updatedAt: '', history: [] }
         },
         bereavementPayments: [],
+        sangjoCollections: [],
         bylawAmendments: []
       };
     }
@@ -3406,7 +3441,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderAll() {
-      document.getElementById('header-group-name').textContent = appData.settings.groupName + ' v12.35';
+      document.getElementById('header-group-name').textContent = appData.settings.groupName + ' v12.58';
       const ymPrefix = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const summary = calculateFinancialSummary(currentYear, currentMonth);
       const duesTargets = getRegularMembers().filter(
@@ -5410,7 +5445,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const tfoot = document.getElementById('ledger-tfoot');
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs sm:text-sm">${currentYear}년 ${currentMonth}월 입출금 내역이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs sm:text-sm">${currentYear}년 ${currentMonth}월 입출금 내역이 없습니다.</td></tr>`;
         if (tfoot) tfoot.innerHTML = '';
         return;
       }
@@ -6117,7 +6152,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="6" class="py-5 text-center text-slate-400 text-xs">이 행사에 연결된 수입/지출 내역이 아직 없습니다.</td></tr>`;
+          : `<tr><td colspan="5" class="py-5 text-center text-slate-400 text-xs">이 행사에 연결된 수입/지출 내역이 아직 없습니다.</td></tr>`;
 
         return `
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-100 space-y-3">
@@ -6824,7 +6859,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               </tr>
             `;
           }).join('')
-        : `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">해당 월에 등록된 입출금 내역이 없습니다.</td></tr>`;
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">해당 월에 등록된 입출금 내역이 없습니다.</td></tr>`;
 
       const eventSummarySectionHtml = eventSummaries.length > 0
         ? `
@@ -7002,7 +7037,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               </tr>
             `;
           }).join('')
-        : `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">이 행사에 연결된 입출금 내역이 없습니다.</td></tr>`;
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">이 행사에 연결된 입출금 내역이 없습니다.</td></tr>`;
 
       return `
         <div class="flex flex-col justify-between min-h-[1000px] space-y-6">
@@ -10693,7 +10728,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               <td style="text-align:right; font-weight:800; color:#d97706; white-space:nowrap;">${formatKRW(parseAmount(tx.amount))}</td>
               <td>${_sdmEscape(tx.memo || '-')}</td>
             </tr>`).join('')
-        : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 등록된 후원금 내역이 없습니다.</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 등록된 후원금 내역이 없습니다.</td></tr>`;
 
       bodyEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #fde68a; border-radius:10px; background:#fffbeb; margin-bottom:10px;">
@@ -10726,7 +10761,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               <td style="text-align:right; font-weight:800; color:#e11d48; white-space:nowrap;">${formatKRW(parseAmount(tx.amount))}</td>
               <td>${_sdmEscape(tx.memo || '-')}</td>
             </tr>`).join('')
-        : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 집행된 지출 내역이 없습니다.</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:24px;">${y}년 ${m}월에 집행된 지출 내역이 없습니다.</td></tr>`;
 
       bodyEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #fecdd3; border-radius:10px; background:#fff1f2; margin-bottom:10px;">
@@ -11153,21 +11188,15 @@ button, button:hover, button:focus, button:active, button:disabled,
     return (window.appData?.bereavementPayments||[]).filter(r=>r && (String(r.memberId||'')===String(member.id||'') || (!r.memberId && r.memberName===member.name && (r.group||'regular')===(member.group||'regular'))))
       .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')) || Number(a.createdAt||0)-Number(b.createdAt||0));
   }
-  function cell(r){
+  function cell(r,member){
     if(!r) return '<span class="text-slate-400">-</span>';
     const amt=Number(r.amount||0).toLocaleString('ko-KR')+'원';
     const del=window.isAdmin?` <button type="button" onclick="deleteBereavementPayment('${esc(r.id)}')" class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold cursor-pointer">삭제</button>`:'';
-    return `<div class="font-bold text-slate-900">${esc(r.deceased||'고인 미입력')}</div><div class="text-slate-600">${esc(r.date||'날짜 없음')} · <b>${amt}</b>${del}</div>`;
+    return `<button type="button" onclick="editBereavementPayment('${esc(r.id)}')" class="text-left cursor-pointer"><span class="block font-bold text-blue-800 underline">${esc(r.deceased||'고인 미입력')}</span><span class="block text-slate-600">${esc(r.date||'날짜 없음')} · <b>${amt}</b></span></button>${del}`;
   }
   window.renderBereavementPayments=function(){
     const wrap=document.getElementById('extra-bereavement-groups'); if(!wrap) return;
     const list=people();
-    const sel=document.getElementById('bereavement-member');
-    if(sel){
-      const prev=sel.value;
-      sel.innerHTML='<option value="">대상 선택</option>'+list.map(x=>`<option value="${esc(x.id)}">${(x.group||'regular')==='advisor'?'자문위원':'대원'} · ${esc(x.name)}</option>`).join('');
-      if(prev && list.some(x=>String(x.id)===prev)) sel.value=prev;
-    }
     const dateEl=document.getElementById('bereavement-date');
     if(dateEl && !dateEl.value) dateEl.value=new Date().toISOString().slice(0,10);
     const amtEl=document.getElementById('bereavement-amount');
@@ -11180,13 +11209,225 @@ button, button:hover, button:focus, button:active, button:disabled,
       const rows=list.filter(x=>(x.group||'regular')===key);
       const open=!!window.__bereavementOpen[key];
       const paidCount=rows.reduce((sum,x)=>sum+recordsFor(x).length,0);
-      const table=open?`<div class="overflow-x-auto border border-slate-300 rounded-b-xl"><table class="w-full text-xs" style="min-width:680px"><thead><tr class="bg-slate-800 text-white"><th class="py-2 px-2 text-left w-24">이름</th><th class="py-2 px-2 text-left">1회차</th><th class="py-2 px-2 text-left">2회차</th><th class="py-2 px-2 text-center w-24">지급횟수</th><th class="py-2 px-2 text-center w-24">남은 횟수</th></tr></thead><tbody>${rows.length?rows.map(x=>{
+      const sangjoCur=(window.appData?.sangjoCollections||[]).find(r=>String(r.id)===String(window.__sangjoSelectedId)) || [...(window.appData?.sangjoCollections||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0]; if(sangjoCur && !window.__sangjoSelectedId) window.__sangjoSelectedId=sangjoCur.id; const sangjoPayments=sangjoCur?.payments||{}; const table=open?`<div class="overflow-x-auto border border-slate-300 rounded-b-xl"><table class="w-full text-xs" style="min-width:680px"><thead><tr class="bg-slate-800 text-white"><th class="py-2 px-2 text-left w-24">이름</th><th class="py-2 px-2 text-left">1회차</th><th class="py-2 px-2 text-left">2회차</th><th class="py-2 px-2 text-center w-24">지급횟수</th><th class="py-2 px-2 text-center w-24">남은 횟수</th>''</tr></thead><tbody>${rows.length?rows.map(x=>{
         const recs=recordsFor(x), count=recs.length, remain=Math.max(0,2-count);
-        return `<tr class="border-t border-slate-200 ${count>=2?'bg-rose-50':''}"><td class="py-2 px-2 font-extrabold whitespace-nowrap">${esc(x.name)}</td><td class="py-2 px-2">${cell(recs[0])}</td><td class="py-2 px-2">${cell(recs[1])}</td><td class="py-2 px-2 text-center font-extrabold ${count>=2?'text-rose-700':''}">${count} / 2회</td><td class="py-2 px-2 text-center font-extrabold">${remain}회</td></tr>`;
+        const expanded=String(window.__sangjoExpandedPersonId||'')===String(x.id);
+        const detail=expanded?`<tr class="bg-blue-50"><td colspan="5" class="py-3 px-3">${sangjoCur && String(sangjoCur.recipientId||'')===String(x.id)?`<div class="font-extrabold text-slate-900 mb-1">${esc(sangjoCur.title||'상조회비 입금 현황')}</div><div class="text-[11px] font-bold text-slate-600 mb-2">입금 ${sangjoPayers(sangjoCur).filter(m=>sangjoPayments[String(m.id)]).length}명 · 미입금 ${sangjoPayers(sangjoCur).filter(m=>!SANGJO_NOT_JOINED.includes(m.name)&&!sangjoPayments[String(m.id)]).length}명 · 모인 금액 ${(sangjoPayers(sangjoCur).filter(m=>sangjoPayments[String(m.id)]).length*20000).toLocaleString('ko-KR')}원</div><div class="flex flex-wrap gap-1.5">${sangjoPayers(sangjoCur).map(m=>SANGJO_NOT_JOINED.includes(m.name)?`<span class="px-2 py-1.5 rounded-lg bg-slate-200 text-slate-600 font-bold">${esc(m.name)} 미가입</span>`:`<button type="button" onclick="toggleSangjoPayment('${esc(m.id)}')" class="px-2 py-1.5 rounded-lg font-extrabold cursor-pointer ${sangjoPayments[String(m.id)]?'bg-emerald-600 text-white':'bg-white border border-slate-300 text-slate-700'}">${sangjoPayments[String(m.id)]?'✓':'미입금'} ${esc(m.name)}</button>`).join('')}</div><div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="saveSangjoCollections()" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-extrabold cursor-pointer">💾 상조회비 저장</button><button type="button" onclick="toggleSangjoReport()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-extrabold cursor-pointer">보고서 보기</button><button type="button" onclick="saveSangjoReportImage()" class="px-3 py-2 rounded-lg bg-emerald-700 text-white font-extrabold cursor-pointer">이미지 저장</button><button type="button" onclick="copySangjoKakao()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-900 font-extrabold cursor-pointer">카톡 문구 복사</button></div><div class="flex gap-2 mt-2"><input type="number" id="sangjo-opening-inline" placeholder="상조통장 이월액" class="border border-slate-300 rounded-lg px-2 py-2 bg-white flex-1 min-w-0" /><button type="button" onclick="saveSangjoOpeningInline()" class="px-3 py-2 rounded-lg bg-slate-700 text-white font-extrabold cursor-pointer">이월액 입력</button></div>`:'<div class="font-bold text-slate-600">아직 연결된 애사 기록이 없습니다. 위에서 고인·날짜·금액을 기록하면 입금현황이 여기에 뜹니다.</div>'}</td></tr>`:'';
+        return `<tr class="border-t border-slate-200 ${count>=2?'bg-rose-50':''}"><td class="py-2 px-2 font-extrabold whitespace-nowrap"><button type="button" onclick="clickBereavementName('${esc(x.id)}')" class="font-extrabold text-blue-800 underline cursor-pointer">${esc(x.name)}</button>${sangjoBadge(x)?` <span class="text-[11px] text-slate-500">(${sangjoBadge(x)})</span>`:''}</td><td class="py-2 px-2">${cell(recs[0],x)}</td><td class="py-2 px-2">${cell(recs[1],x)}</td><td class="py-2 px-2 text-center font-extrabold ${count>=2?'text-rose-700':''}">${SANGJO_NOT_JOINED.includes(x.name)?'미가입 · 0회':count+' / 2회'}</td><td class="py-2 px-2 text-center font-extrabold">${SANGJO_NOT_JOINED.includes(x.name)?'0회':remain+'회'}</td></tr>${detail}`;
       }).join(''):`<tr><td colspan="5" class="py-6 text-center text-slate-500">등록된 ${label}이 없습니다.</td></tr>`}</tbody></table></div>`:'';
       return `<div><button type="button" onclick="toggleBereavementGroup('${key}')" class="w-full flex items-center justify-between px-3 py-2.5 ${open?'rounded-t-xl':'rounded-xl'} bg-slate-800 text-white font-extrabold cursor-pointer"><span>${label} ${rows.length}명 · 지급 ${paidCount}회</span><span>${open?'접기 ▴':'펼치기 ▾'}</span></button>${table}</div>`;
     };
     wrap.innerHTML=groupBlock('regular','대원')+groupBlock('advisor','자문위원');
+    if(typeof window.renderSangjoCollections==='function') window.renderSangjoCollections();
+  };
+
+  const SANGJO_ADVISOR_PAYERS=[]; const SANGJO_NOT_TARGET=['김완섭','김천희']; const SANGJO_NOT_JOINED=['이정규'];
+  function sangjoPayers(cur){ const excluded=new Set((cur?.excludedIds||[]).map(String)); const included=new Set((cur?.includedIds||[]).map(String)); return people().filter(x=>!excluded.has(String(x.id)) && (((x.group||'regular')==='regular' && !SANGJO_NOT_TARGET.includes(x.name)) || included.has(String(x.id)))); }
+  function sangjoBadge(x){ if(SANGJO_NOT_TARGET.includes(x.name)) return '자문위원쪽으로 납부'; if(SANGJO_NOT_JOINED.includes(x.name)) return '미가입'; return ''; }
+  function sangjoList(){ return [...(window.appData?.sangjoCollections||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || Number(b.createdAt||0)-Number(a.createdAt||0)); }
+  window.renderSangjoCollections=function(){
+    const sel=document.getElementById('sangjo-collection'); if(!sel) return;
+    const dateEl=document.getElementById('sangjo-date'); if(dateEl && !dateEl.value) dateEl.value=new Date().toISOString().slice(0,10);
+    const rows=sangjoList();
+    if(window.__sangjoNoSelection){ window.__sangjoSelectedId=''; } else if(!window.__sangjoSelectedId || !rows.some(r=>String(r.id)===String(window.__sangjoSelectedId))) window.__sangjoSelectedId=rows[0]?.id||'';
+    sel.innerHTML=(window.__sangjoNoSelection?'<option value="">새 애사 건 입금표</option>':'')+(rows.length?rows.map(r=>`<option value="${esc(r.id)}">${esc(r.date||'')} · ${esc(r.title||'애사 건')}</option>`).join(''):'<option value="">아직 만든 입금표가 없습니다</option>');
+    sel.value=window.__sangjoSelectedId;
+    const cur=rows.find(r=>String(r.id)===String(window.__sangjoSelectedId));
+    const sumEl=document.getElementById('sangjo-summary'), memEl=document.getElementById('sangjo-members'); const statusEl=document.getElementById('sangjo-save-status'); if(statusEl && window.__sangjoDirty){statusEl.textContent='아직 저장 안 됐습니다'; statusEl.className='text-xs font-extrabold text-rose-700';}
+    if(!cur){ if(sumEl)sumEl.textContent='위에서 애사 건을 입력하고 입금표를 만들어 주세요.'; if(memEl)memEl.innerHTML=''; if(typeof window.renderSangjoReport==='function')window.renderSangjoReport(); return; }
+    const regulars=sangjoPayers(cur);
+    const payments=cur.payments||{};
+    const paid=regulars.filter(x=>!(SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name)) && payments[String(x.id)]);
+    const unpaid=regulars.filter(x=>!(SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name)) && !payments[String(x.id)]);
+    const total=paid.length*20000; const opening=Number(cur.openingBalance||0); const reserve=paid.length*10000; const balance=opening+reserve; const openingEl=document.getElementById('sangjo-opening'); if(openingEl && document.activeElement!==openingEl) openingEl.value=opening||'';
+    if(sumEl)sumEl.innerHTML=`입금 <b>${paid.length}명</b> · 미입금 <b>${unpaid.length}명</b> · 모인 금액 <b>${total.toLocaleString('ko-KR')}원</b><br>전달 ${(paid.length*10000).toLocaleString('ko-KR')}원 · 이번 적립 ${reserve.toLocaleString('ko-KR')}원<br>상조통장 이월액 ${opening.toLocaleString('ko-KR')}원 · <span class="text-blue-800">총 상조회비 잔액 ${balance.toLocaleString('ko-KR')}원</span>${window.isAdmin?` <button type="button" onclick="deleteSangjoCollection()" class="ml-2 px-2 py-1 rounded bg-rose-600 text-white font-bold cursor-pointer">이 입금표 삭제</button>`:''}`;
+    if(memEl)memEl.innerHTML=regulars.map(x=>{
+      const rec=payments[String(x.id)]; const badge=sangjoBadge(x); const notJoined=SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name);
+      const removeBtn='';
+      if(notJoined) return `<div class="relative px-2 py-2.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-500 font-extrabold text-left">${removeBtn}<span class="block">${badge} · ${esc(x.name)}</span><span class="block text-[11px] font-bold">상조회비 대상 아님</span></div>`;
+      return `<div class="relative"><button type="button" onclick="toggleSangjoPayment('${esc(x.id)}')" class="w-full h-full px-2 py-2.5 rounded-lg border font-extrabold cursor-pointer text-left ${rec?'bg-emerald-600 border-emerald-700 text-white':'bg-white border-slate-300 text-slate-700'}"><span class="block">${rec?'✓ 입금':'미입금'} · ${esc(x.name)}${badge?` <span class="text-[11px]">(${badge})</span>`:''}</span><span class="block text-[11px] font-bold ${rec?'text-emerald-50':'text-slate-400'}">${rec?esc(rec.date||'')+' · 20,000원':'눌러서 입금 표시'}</span></button>${removeBtn}</div>`;
+    }).join('');
+    if(typeof window.renderSangjoReport==='function')window.renderSangjoReport();
+  };
+  function sangjoCurrent(){ return sangjoList().find(r=>String(r.id)===String(window.__sangjoSelectedId)); }
+  function sangjoData(){
+    const cur=sangjoCurrent(); if(!cur) return null;
+    const regulars=sangjoPayers(cur);
+    const payments=cur.payments||{};
+    const paid=regulars.filter(x=>!(SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name)) && payments[String(x.id)]), unpaid=regulars.filter(x=>!(SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name)) && !payments[String(x.id)]);
+    return {cur,regulars,paid,unpaid,payments};
+  }
+  window.renderSangjoReport=function(){
+    const el=document.getElementById('sangjo-report'), kakao=document.getElementById('sangjo-kakao'); if(!el) return;
+    const d=sangjoData();
+    if(!d){ el.innerHTML='<div style="padding:24px;text-align:center">입금표를 먼저 만들어 주세요.</div>'; if(kakao)kakao.value=''; return; }
+    const {cur,regulars,paid,unpaid,payments}=d;
+    const rows=regulars.map((x,i)=>{const rec=payments[String(x.id)];const badge=sangjoBadge(x);const notJoined=SANGJO_NOT_JOINED.includes(x.name)||SANGJO_NOT_TARGET.includes(x.name);return `<tr style="border-bottom:1px solid #cbd5e1"><td style="padding:7px 8px;text-align:center">${i+1}</td><td style="padding:7px 8px;font-weight:800">${esc(x.name)}${badge?` <span style="font-size:12px;color:#475569">(${badge})</span>`:''}</td><td style="padding:7px 8px;text-align:center;font-weight:800;color:${notJoined?'#64748b':rec?'#047857':'#be123c'}">${notJoined?badge:rec?'✓ 입금':'미입금'}</td><td style="padding:7px 8px;text-align:center">${rec?esc(rec.date||''):'-'}</td><td style="padding:7px 8px;text-align:right">${rec?'20,000원':'-'}</td></tr>`;}).join('');
+    el.innerHTML=`<div style="width:794px;min-height:1123px;background:#fff;color:#0f172a;padding:48px;box-sizing:border-box;font-family:sans-serif">
+      <div style="background:#0a1f38;color:#fff;padding:22px;text-align:center;border-bottom:5px solid #c9a227"><div style="font-size:13px;letter-spacing:2px;color:#fbbf24;font-weight:800">KOREA CITIZENS ON PATROL</div><div style="font-size:30px;font-weight:900;margin-top:6px">동문자율방범대 상조회비 입금 보고서</div></div>
+      <div style="display:flex;justify-content:space-between;margin:24px 0 14px;font-size:16px"><div><b>애사 건</b> ${esc(cur.title||'')}</div><div><b>날짜</b> ${esc(cur.date||'')}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;text-align:center">
+        <div style="border:1px solid #94a3b8;padding:14px"><div>입금</div><b style="font-size:22px">${paid.length}명</b></div>
+        <div style="border:1px solid #94a3b8;padding:14px"><div>미입금</div><b style="font-size:22px">${unpaid.length}명</b></div>
+        <div style="border:1px solid #94a3b8;padding:14px"><div>모인 금액</div><b style="font-size:20px">${(paid.length*20000).toLocaleString('ko-KR')}원</b></div>
+        <div style="border:1px solid #94a3b8;padding:14px"><div>1인당</div><b style="font-size:20px">20,000원</b></div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr style="background:#0a1f38;color:#fff"><th style="padding:9px">번호</th><th style="padding:9px;text-align:left">대원</th><th style="padding:9px">입금 여부</th><th style="padding:9px">입금일</th><th style="padding:9px;text-align:right">금액</th></tr></thead><tbody>${rows}</tbody></table>
+      <div style="margin-top:22px;border:2px solid #0a1f38;padding:16px;font-size:17px;line-height:1.8"><b>조의금 전달</b> ${(paid.length*10000).toLocaleString('ko-KR')}원<br><b>상조통장 이월액</b> ${Number(cur.openingBalance||0).toLocaleString('ko-KR')}원<br><b>이번 적립</b> ${(paid.length*10000).toLocaleString('ko-KR')}원<br><b>총 상조회비 잔액</b> ${(Number(cur.openingBalance||0)+paid.length*10000).toLocaleString('ko-KR')}원</div>
+      <div style="text-align:center;margin-top:28px;font-size:15px">위와 같이 상조회비 입금 현황을 보고드립니다.<br><b>동문자율방범대</b></div>
+    </div>`;
+    if(kakao)kakao.value=`대원 여러분, 상조회비 입금 안내드립니다.\n\n${cur.title||'애사 건'}\n1인당 상조회비 20,000원입니다.\n\n현재 입금 ${paid.length}명 / 전체 ${paid.length+unpaid.length}명\n모인 금액 ${(paid.length*20000).toLocaleString('ko-KR')}원\n상조통장 총 잔액 ${(Number(cur.openingBalance||0)+paid.length*10000).toLocaleString('ko-KR')}원\n${unpaid.length?`아직 입금 안 하신 분: ${unpaid.map(x=>x.name).join(', ')}\n확인 부탁드립니다.`:'전원 입금 완료됐습니다. 감사합니다.'}`;
+  };
+  window.toggleSangjoReport=function(){ const w=document.getElementById('sangjo-report-wrap'); if(!w)return; window.renderSangjoReport(); w.classList.toggle('hidden'); if(!w.classList.contains('hidden')) w.scrollIntoView({behavior:'smooth',block:'start'}); };
+  window.saveSangjoReportImage=async function(){
+    window.renderSangjoReport();
+    const el=document.getElementById('sangjo-report')?.firstElementChild; if(!el) return alert('입금표를 먼저 만들어 주세요.');
+    if(typeof html2canvas==='undefined') return alert('이미지 저장 기능을 불러오지 못했습니다.');
+    const clone=el.cloneNode(true); clone.style.width='794px'; clone.style.minHeight='1123px';
+    const holder=document.createElement('div'); holder.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;'; holder.appendChild(clone); document.body.appendChild(holder);
+    try{ const canvas=await html2canvas(clone,{scale:2,backgroundColor:'#ffffff',useCORS:true,width:794,windowWidth:900});
+      const name='동문자율방범대_상조회비입금보고서_'+new Date().toISOString().slice(0,10)+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'')+'.png';
+      if(typeof window.saveCanvasImage==='function') await window.saveCanvasImage(canvas,name);
+      else { const a=document.createElement('a'); a.href=canvas.toDataURL('image/png'); a.download=name; a.click(); }
+    }catch(e){ alert('이미지 저장에 실패했습니다: '+(e.message||e)); } finally{ holder.remove(); }
+  };
+  window.copySangjoKakao=async function(){
+    window.renderSangjoReport(); const el=document.getElementById('sangjo-kakao'); if(!el||!el.value) return alert('입금표를 먼저 만들어 주세요.');
+    try{ await navigator.clipboard.writeText(el.value); alert('카톡 문구를 복사했습니다.'); }
+    catch(e){ el.focus(); el.select(); document.execCommand('copy'); alert('카톡 문구를 복사했습니다.'); }
+  };
+  window.clickBereavementName=function(id){
+    const person=people().find(x=>String(x.id)===String(id)); if(!person) return;
+    const opening=String(window.__sangjoExpandedPersonId||'')!==String(id);
+    window.__sangjoExpandedPersonId=opening?id:'';
+    window.selectBereavementTarget(id);
+    const recs=recordsFor(person); const rec=recs[recs.length-1];
+    if(opening && rec) sangjoForRecord(rec,person,window.isAdmin);
+    window.renderBereavementPayments();
+    const nameEl=document.getElementById('bereavement-member-name'); if(nameEl) nameEl.value=((person.group||'regular')==='advisor'?'자문위원':'대원')+' · '+person.name;
+    const hidden=document.getElementById('bereavement-member'); if(hidden) hidden.value=person.id;
+  };
+
+  window.selectBereavementTarget=function(id){
+    const person=people().find(x=>String(x.id)===String(id)); if(!person) return;
+    const label=(person.group||'regular')==='advisor'?'자문위원':'대원';
+    const hidden=document.getElementById('bereavement-member'); if(hidden) hidden.value=person.id;
+    const nameEl=document.getElementById('bereavement-member-name'); if(nameEl) nameEl.value=label+' · '+person.name;
+    window.__sangjoRecipient={id:person.id,name:person.name}; if(!window.__bereavementEditingId){ window.__sangjoNoSelection=true; window.__sangjoSelectedId=''; }
+    const titleEl=document.getElementById('sangjo-title'); if(titleEl) titleEl.value=person.name+' '+label+' 애사'; if(typeof window.renderSangjoCollections==='function') window.renderSangjoCollections();
+    document.getElementById('bereavement-deceased')?.focus();
+  };
+
+  window.openSangjoForPerson=function(id,recordId){
+    const person=people().find(x=>String(x.id)===String(id)); if(!person) return;
+    const rec=recordId?(window.appData?.bereavementPayments||[]).find(r=>String(r.id)===String(recordId)):recordsFor(person)[recordsFor(person).length-1];
+    const label=(person.group||'regular')==='advisor'?'자문위원':'대원';
+    const title=rec?`${person.name} ${label} ${rec.deceased||'애사'}`:`${person.name} ${label} 애사`;
+    const found=sangjoList().find(r=>(String(r.recipientId||'')===String(id) && (!rec || String(r.title||'').includes(rec.deceased||''))) || String(r.title||'')===title || (rec && String(r.title||'').includes(person.name) && String(r.title||'').includes(rec.deceased||'')));
+    window.__sangjoRecipient={id:person.id,name:person.name};
+    const titleEl=document.getElementById('sangjo-title'); if(titleEl) titleEl.value=found?.title||title;
+    const dateEl=document.getElementById('sangjo-date'); if(dateEl && rec?.date) dateEl.value=rec.date;
+    if(found){
+      window.__sangjoSelectedId=found.id;
+    }else if(window.isAdmin){
+      if(!Array.isArray(window.appData.sangjoCollections)) window.appData.sangjoCollections=[];
+      const prev=sangjoList()[0]; const prevBalance=prev?Number(prev.openingBalance||0)+Object.keys(prev.payments||{}).length*10000:0;
+      const created={id:'sangjo_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),title,date:rec?.date||new Date().toISOString().slice(0,10),openingBalance:prevBalance,recipientId:person.id,recipientName:person.name,payments:{},createdAt:Date.now()};
+      window.appData.sangjoCollections.push(created); window.__sangjoNoSelection=false; window.__sangjoSelectedId=created.id;
+      if(typeof window.saveToCloud==='function') window.saveToCloud();
+    }
+    window.renderBereavementPayments();
+    const titleEl2=document.getElementById('sangjo-title'); if(titleEl2) titleEl2.value=found?.title||title;
+    document.getElementById('sangjo-card')?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  window.selectSangjoCollection=function(id){ window.__sangjoNoSelection=!id; window.__sangjoSelectedId=id; window.renderSangjoCollections(); };
+  window.addSangjoCollection=function(){
+    if(!window.isAdmin) return alert('관리자 인증 후 만들 수 있습니다.');
+    const title=(document.getElementById('sangjo-title')?.value||'').trim();
+    const date=document.getElementById('sangjo-date')?.value||'';
+    if(!title) return alert('애사 건을 입력해 주세요.');
+    if(!date) return alert('날짜를 선택해 주세요.');
+    if(!Array.isArray(window.appData.sangjoCollections)) window.appData.sangjoCollections=[];
+    const prev=sangjoList()[0]; const prevBalance=prev?Number(prev.openingBalance||0)+Object.keys(prev.payments||{}).length*10000:0; const openingInput=Number(document.getElementById('sangjo-opening')?.value||0); const rec={id:'sangjo_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),title,date,openingBalance:openingInput||prevBalance,recipientId:window.__sangjoRecipient?.id||'',recipientName:window.__sangjoRecipient?.name||'',payments:{},createdAt:Date.now()};
+    if(window.__bereavementEditingId) rec.bereavementRecordId=window.__bereavementEditingId; window.appData.sangjoCollections.push(rec); window.__sangjoNoSelection=false; window.__sangjoSelectedId=rec.id;
+    document.getElementById('sangjo-title').value='';
+    window.markSangjoDirty();
+    window.renderSangjoCollections();
+  };
+  window.saveSangjoOpening=function(){
+    if(!window.isAdmin) return alert('관리자 인증 후 저장할 수 있습니다.');
+    const cur=sangjoCurrent(); if(!cur) return alert('입금표를 먼저 만들어 주세요.');
+    const val=Number(document.getElementById('sangjo-opening')?.value||0);
+    if(val<0) return alert('이월액은 0원 이상으로 입력해 주세요.');
+    cur.openingBalance=val;
+    window.markSangjoDirty();
+    window.renderSangjoCollections();
+    alert('이월액을 입력했습니다. 아래 상조회비 저장 버튼을 눌러 주세요.');
+  };
+
+  window.markSangjoDirty=function(){ window.__sangjoDirty=true; const el=document.getElementById('sangjo-save-status'); if(el){el.textContent='아직 저장 안 됐습니다'; el.className='text-xs font-extrabold text-rose-700';} };
+  window.saveSangjoCollections=async function(){
+    try{
+      if(typeof window.saveToCloud==='function') await window.saveToCloud();
+      window.__sangjoDirty=false;
+      const el=document.getElementById('sangjo-save-status'); if(el){el.textContent='저장됐습니다 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}); el.className='text-xs font-extrabold text-emerald-700';}
+      alert('상조회비 입금 현황을 저장했습니다.');
+    }catch(e){ alert('저장에 실패했습니다: '+(e.message||e)); }
+  };
+
+  window.saveSangjoOpeningInline=function(){
+    const cur=sangjoCurrent(); if(!cur) return alert('애사 기록을 먼저 만들어 주세요.');
+    const val=Number(document.getElementById('sangjo-opening-inline')?.value||0);
+    if(val<0) return alert('이월액은 0원 이상으로 입력해 주세요.');
+    cur.openingBalance=val; window.markSangjoDirty(); window.renderBereavementPayments();
+    alert('이월액을 입력했습니다. 상조회비 저장 버튼을 눌러 주세요.');
+  };
+
+  window.toggleSangjoPayment=function(memberId){
+    if(!window.isAdmin) return alert('관리자 인증 후 입금 표시할 수 있습니다.');
+    const cur=(window.appData?.sangjoCollections||[]).find(r=>String(r.id)===String(window.__sangjoSelectedId));
+    if(!cur) return;
+    if(!cur.payments) cur.payments={};
+    const member=people().find(x=>String(x.id)===String(memberId)); if(member && (SANGJO_NOT_JOINED.includes(member.name)||SANGJO_NOT_TARGET.includes(member.name))) return alert(member.name+'님은 상조회비 대상이 아닙니다.');
+    if(cur.payments[String(memberId)]){
+      if(!confirm((member?.name||'대원')+'님 입금 표시를 취소할까요?')) return;
+      delete cur.payments[String(memberId)];
+    }else{
+      cur.payments[String(memberId)]={amount:20000,date:new Date().toISOString().slice(0,10),memberName:member?.name||''};
+    }
+    window.markSangjoDirty();
+    window.renderBereavementPayments();
+  };
+  window.deleteSangjoCollection=function(){
+    if(!window.isAdmin) return alert('관리자 인증 후 삭제할 수 있습니다.');
+    const cur=(window.appData?.sangjoCollections||[]).find(r=>String(r.id)===String(window.__sangjoSelectedId));
+    if(!cur || !confirm('이 상조회비 입금표를 삭제할까요?')) return;
+    window.appData.sangjoCollections=(window.appData.sangjoCollections||[]).filter(r=>String(r.id)!==String(cur.id));
+    window.__sangjoSelectedId='';
+    window.markSangjoDirty();
+    window.renderSangjoCollections();
+  };
+
+  window.showBereavementReport=function(key){
+    window.__bereavementReportKey=key;
+    const label=key==='advisor'?'자문위원':'대원';
+    const rows=people().filter(x=>(x.group||'regular')===key);
+    const cellText=r=>r?`${esc(r.deceased||'고인 미입력')}<br><span style="color:#475569">${esc(r.date||'날짜 없음')} · ${Number(r.amount||0).toLocaleString('ko-KR')}원</span>`:'-';
+    const body=rows.map((x,i)=>{const recs=recordsFor(x);return `<tr style="border-bottom:1px solid #cbd5e1"><td style="padding:6px;text-align:center">${i+1}</td><td style="padding:6px;font-weight:800;white-space:nowrap">${esc(x.name)}${sangjoBadge(x)?`<br><span style="font-size:11px;color:#475569">${sangjoBadge(x)}</span>`:''}</td><td style="padding:6px">${cellText(recs[0])}</td><td style="padding:6px">${cellText(recs[1])}</td><td style="padding:6px;text-align:center;font-weight:800">${SANGJO_NOT_JOINED.includes(x.name)?'미가입 · 0회':recs.length+' / 2회'}</td><td style="padding:6px;text-align:center;font-weight:800">${SANGJO_NOT_JOINED.includes(x.name)?'0회':Math.max(0,2-recs.length)+'회'}</td></tr>`;}).join('');
+    const el=document.getElementById('bereavement-report');
+    if(el) el.innerHTML=`<div style="width:794px;min-height:1123px;background:#fff;color:#0f172a;padding:42px;box-sizing:border-box;font-family:sans-serif"><div style="background:#0a1f38;color:#fff;padding:20px;text-align:center;border-bottom:5px solid #c9a227"><div style="font-size:12px;letter-spacing:2px;color:#fbbf24;font-weight:800">KOREA CITIZENS ON PATROL</div><div style="font-size:29px;font-weight:900;margin-top:5px">동문자율방범대 ${label} 애사 현황</div></div><div style="display:flex;justify-content:space-between;margin:18px 0 12px;font-size:15px"><div><b>${label}</b> ${rows.length}명</div><div><b>작성일</b> ${new Date().toISOString().slice(0,10)}</div></div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0a1f38;color:#fff"><th style="padding:8px">번호</th><th style="padding:8px;text-align:left">이름</th><th style="padding:8px;text-align:left">1회차</th><th style="padding:8px;text-align:left">2회차</th><th style="padding:8px">지급횟수</th><th style="padding:8px">남은 횟수</th></tr></thead><tbody>${body||'<tr><td colspan="6" style="padding:24px;text-align:center">등록된 명단이 없습니다.</td></tr>'}</tbody></table><div style="text-align:center;margin-top:24px;font-size:14px">위와 같이 ${label} 애사 현황을 보고드립니다.<br><b>동문자율방범대</b></div></div>`;
+    const wrap=document.getElementById('bereavement-report-wrap'); if(wrap){wrap.classList.remove('hidden'); wrap.scrollIntoView({behavior:'smooth',block:'start'});}
+  };
+  window.saveBereavementReportImage=async function(){
+    const el=document.getElementById('bereavement-report')?.firstElementChild; if(!el) return alert('먼저 애사 현황을 열어 주세요.');
+    if(typeof html2canvas==='undefined') return alert('이미지 저장 기능을 불러오지 못했습니다.');
+    const clone=el.cloneNode(true); const holder=document.createElement('div'); holder.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;'; holder.appendChild(clone); document.body.appendChild(holder);
+    try{ const canvas=await html2canvas(clone,{scale:2,backgroundColor:'#ffffff',useCORS:true,width:794,windowWidth:900});
+      const label=window.__bereavementReportKey==='advisor'?'자문위원':'대원';
+      const name='동문자율방범대_'+label+'애사현황_'+new Date().toISOString().slice(0,10)+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'')+'.png';
+      if(typeof window.saveCanvasImage==='function') await window.saveCanvasImage(canvas,name);
+      else {const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=name;a.click();}
+    }catch(e){alert('이미지 저장에 실패했습니다: '+(e.message||e));}finally{holder.remove();}
   };
 
   window.renderBylawAmendments=function(){
@@ -11222,6 +11463,43 @@ button, button:hover, button:focus, button:active, button:disabled,
   };
   window.toggleExtraCard=function(id,btn){const el=document.getElementById(id);if(!el)return;const open=el.classList.toggle('hidden')===false;const label=btn.querySelector('span:last-child');if(label)label.textContent=open?'접기 ▴':'펼치기 ▾';};
   window.toggleBereavementGroup=function(key){ if(!window.__bereavementOpen) window.__bereavementOpen={regular:false,advisor:false}; window.__bereavementOpen[key]=!window.__bereavementOpen[key]; window.renderBereavementPayments(); };
+  function sangjoForRecord(rec,person,create){
+    if(!rec) return null;
+    const label=(person?.group||rec.group||'regular')==='advisor'?'자문위원':'대원';
+    const title=`${person?.name||rec.memberName||''} ${label} ${rec.deceased||'애사'}`;
+    let found=sangjoList().find(r=>String(r.bereavementRecordId||'')===String(rec.id)) || sangjoList().find(r=>String(r.recipientId||'')===String(rec.memberId||person?.id||'') && String(r.title||'').includes(rec.deceased||''));
+    if(found && !found.bereavementRecordId) found.bereavementRecordId=rec.id;
+    if(!found && create){
+      if(!Array.isArray(window.appData.sangjoCollections)) window.appData.sangjoCollections=[];
+      const prev=sangjoList()[0]; const prevBalance=prev?Number(prev.openingBalance||0)+Object.keys(prev.payments||{}).length*10000:0;
+      found={id:'sangjo_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),title,date:rec.date||new Date().toISOString().slice(0,10),openingBalance:prevBalance,recipientId:rec.memberId||person?.id||'',recipientName:person?.name||rec.memberName||'',bereavementRecordId:rec.id,payments:{},createdAt:Date.now()};
+      window.appData.sangjoCollections.push(found);
+    }
+    if(found){ window.__sangjoNoSelection=false; window.__sangjoSelectedId=found.id; }
+    return found;
+  }
+
+  window.editBereavementPayment=function(id){
+    const rec=(window.appData?.bereavementPayments||[]).find(r=>String(r.id)===String(id)); if(!rec) return;
+    const person=people().find(x=>String(x.id)===String(rec.memberId)) || people().find(x=>x.name===rec.memberName && (x.group||'regular')===(rec.group||'regular'));
+    if(person) window.selectBereavementTarget(person.id);
+    window.__bereavementEditingId=rec.id;
+    document.getElementById('bereavement-deceased').value=rec.deceased||'';
+    document.getElementById('bereavement-date').value=rec.date||'';
+    document.getElementById('bereavement-amount').value=Number(rec.amount||0);
+    const btn=document.getElementById('bereavement-save-btn'); if(btn) btn.textContent='수정 저장';
+    const cancel=document.getElementById('bereavement-cancel-btn'); if(cancel) cancel.classList.remove('hidden');
+    const linked=sangjoForRecord(rec,person,window.isAdmin); const titleEl=document.getElementById('sangjo-title'); if(titleEl) titleEl.value=linked?.title||((person?.name||rec.memberName||'')+' '+((person?.group||rec.group||'regular')==='advisor'?'자문위원':'대원')+' '+(rec.deceased||'애사')); const sangjoDateEl=document.getElementById('sangjo-date'); if(sangjoDateEl) sangjoDateEl.value=linked?.date||rec.date||''; if(linked && typeof window.saveToCloud==='function') window.saveToCloud(); window.renderBereavementPayments(); const titleEl2=document.getElementById('sangjo-title'); if(titleEl2) titleEl2.value=linked?.title||titleEl?.value||'';
+    document.getElementById('bereavement-deceased')?.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('bereavement-deceased')?.focus();
+  };
+  window.cancelBereavementEdit=function(){
+    window.__bereavementEditingId='';
+    document.getElementById('bereavement-deceased').value='';
+    const btn=document.getElementById('bereavement-save-btn'); if(btn) btn.textContent='기록';
+    const cancel=document.getElementById('bereavement-cancel-btn'); if(cancel) cancel.classList.add('hidden');
+  };
+
   window.addBereavementPayment=function(){
     if(!window.isAdmin) return alert('관리자 인증 후 기록할 수 있습니다.');
     const id=document.getElementById('bereavement-member')?.value||'';
@@ -11229,14 +11507,22 @@ button, button:hover, button:focus, button:active, button:disabled,
     const deceased=(document.getElementById('bereavement-deceased')?.value||'').trim();
     const date=document.getElementById('bereavement-date')?.value||'';
     const amount=Number(document.getElementById('bereavement-amount')?.value||0);
-    if(!member) return alert('대원 또는 자문위원을 선택해 주세요.');
+    if(!member) return alert('아래 명단에서 대원 또는 자문위원 이름을 클릭해 주세요.');
     if(!deceased) return alert('고인이 누구인지 입력해 주세요.');
     if(!date) return alert('날짜를 선택해 주세요.');
-    if(!amount || amount<0) return alert('금액을 입력해 주세요.');
-    if(recordsFor(member).length>=2) return alert(member.name+'님은 이미 2회 지급되어 더 기록할 수 없습니다.');
+    if(amount<0) return alert('금액은 0원 이상으로 입력해 주세요.');
+    const editingId=window.__bereavementEditingId||''; if(!editingId && recordsFor(member).length>=2) return alert(member.name+'님은 이미 2회 지급되어 더 기록할 수 없습니다.');
     if(!Array.isArray(window.appData.bereavementPayments)) window.appData.bereavementPayments=[];
-    window.appData.bereavementPayments.push({id:'bereavement_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),memberId:member.id,memberName:member.name,group:member.group||'regular',deceased,date,amount,createdAt:Date.now()});
-    document.getElementById('bereavement-deceased').value='';
+    if(editingId){
+      const rec=window.appData.bereavementPayments.find(r=>String(r.id)===String(editingId));
+      if(rec){ Object.assign(rec,{memberId:member.id,memberName:member.name,group:member.group||'regular',deceased,date,amount}); const linked=sangjoForRecord(rec,member,true); if(linked){ linked.title=member.name+' '+((member.group||'regular')==='advisor'?'자문위원':'대원')+' '+deceased; linked.date=date; } }
+      window.cancelBereavementEdit();
+    }else{
+      const rec={id:'bereavement_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),memberId:member.id,memberName:member.name,group:member.group||'regular',deceased,date,amount,createdAt:Date.now()};
+      window.appData.bereavementPayments.push(rec);
+      sangjoForRecord(rec,member,true);
+      document.getElementById('bereavement-deceased').value='';
+    }
     if(typeof window.saveToCloud==='function') window.saveToCloud();
     window.renderBereavementPayments();
   };
